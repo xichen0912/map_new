@@ -363,7 +363,7 @@ const escX=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,
 function tag(p){
   const name=SHOW_NAMES?(p.n||'').trim():'',fs=14;tagCtx.font=`800 ${fs}px Nunito, system-ui, sans-serif`;
   const tw=name?Math.ceil(tagCtx.measureText(name).width)+8:0,n=p.skills.length,u=24,w=tw+n*u+16,h=26,x=p.x-w/2,y=p.y+6;
-  return `<g transform="translate(${x.toFixed(1)} ${y})"><rect width="${w}" height="${h}" rx="13" fill="#fbfaf7" fill-opacity=".94" stroke="${INK}" stroke-opacity=".55" stroke-width="1.2"/>${name?`<text x="10" y="${h/2+fs*.36}" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="${fs}" fill="${INK}">${escX(name)}</text>`:''}${p.skills.map((k,i)=>`<g transform="translate(${8+tw+u/2+i*u} ${h/2}) scale(.62)">${ICON[k]}</g>`).join('')}</g>`;
+  return `<g class="ftag" data-tag="${p.id}" transform="translate(${x.toFixed(1)} ${y})"><rect width="${w}" height="${h}" rx="13" fill="#fbfaf7" fill-opacity=".94" stroke="${INK}" stroke-opacity=".55" stroke-width="1.2"/>${name?`<text x="10" y="${h/2+fs*.36}" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="${fs}" fill="${INK}">${escX(name)}</text>`:''}${p.skills.map((k,i)=>`<g transform="translate(${8+tw+u/2+i*u} ${h/2}) scale(.62)">${ICON[k]}</g>`).join('')}</g>`;
 }
 function bubble(p,text){
   const fs=p.h>180?24:21;
@@ -553,6 +553,7 @@ function drawExtras(){
   const co=svg.querySelector('#callout'),lk=svg.querySelector('#link'),sp=svg.querySelector('#spot');co.innerHTML='';lk.innerHTML='';sp.innerHTML='';
   const j=justJoined(),hid=helperId(),pip=PEOPLE.find(p=>p.id==='pip'),hp=hid&&PEOPLE.find(p=>p.id===hid);
   const star=hp||j;
+  svg.querySelectorAll('.ftag').forEach(t=>t.style.display=star&&t.dataset.tag===star.id?'none':'');
   if(star){
     sp.innerHTML=`<ellipse cx="${star.x}" cy="${star.y-star.h*.35}" rx="${star.h*.75}" ry="${star.h*.62}" fill="url(#warm)" opacity=".9"/><ellipse cx="${star.x}" cy="${star.y}" rx="${star.h*.42}" ry="${star.h*.08}" fill="none" stroke="#fdb515" stroke-width="3" stroke-dasharray="7 6"/>`;
     const labels=star.skills.map(k=>k==='other'&&star.other?star.other:SKLABEL[k]);
