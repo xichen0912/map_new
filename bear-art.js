@@ -33,6 +33,10 @@ const NECK={
   beads:[[64,160],[71.2,164.9],[78.4,169.4],[85.6,172.9],[92.8,175.2],[100,176],[107.2,175.2],[114.4,172.9],[121.6,169.4],[128.8,164.9],[136,160]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" ${st('#fff',INK,3)}/>`).join('')
 };
 const ICON={
+  epipen:`<g transform="rotate(-40)"><rect x="-3.6" y="-12" width="7.2" height="17" rx="2.4" fill="#003262"/><rect x="-3.6" y="5" width="7.2" height="4" rx="1" fill="none" stroke="#003262" stroke-width="2.2"/><path d="M0 9v4" stroke="#003262" stroke-width="2.4" stroke-linecap="round"/></g>`,
+  tools:`<rect x="-11" y="-4" width="22" height="13" rx="2.4" fill="#003262"/><path d="M-5-4v-4h10v4" fill="none" stroke="#003262" stroke-width="2.4" stroke-linejoin="round"/><path d="M-11 2h22" stroke="#fff" stroke-width="1.8"/>`,
+  asl:`<path d="M-7 10V-1l-3-4a1.8 1.8 0 0 1 3-2l2 2v-7a1.8 1.8 0 0 1 3.6 0v6V-10a1.8 1.8 0 0 1 3.6 0v4-2a1.8 1.8 0 0 1 3.6 0v3-1a1.8 1.8 0 0 1 3.4 0V4c0 4-3 6-6 6Z" fill="#003262"/>`,
+  electronics:`<rect x="-7" y="-11.5" width="14" height="23" rx="3" fill="none" stroke="#003262" stroke-width="2.6"/><path d="M-2.5 8h5" stroke="#003262" stroke-width="2.4" stroke-linecap="round"/><path d="M2-5-2 1h3l-2 4" fill="none" stroke="#003262" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
   umbrella:`<path d="M-12 1a12 11 0 0 1 24 0Z" fill="#003262"/><path d="M0 1v8a3.2 3.2 0 0 1-6.4 0" fill="none" stroke="#003262" stroke-width="2.6" stroke-linecap="round"/><path d="M0-10v-2" stroke="#003262" stroke-width="2.6" stroke-linecap="round"/>`,
   charger:`<rect x="-7.5" y="-11" width="15" height="22" rx="3.5" fill="none" stroke="#003262" stroke-width="2.6"/><path d="M1.5-6.5-3.5 1h4l-1.5 5.5L4-1.5H0l1.5-5z" fill="#003262"/>`,
   other:`<path d="M0-11.5l3.3 6.7 7.4 1.1-5.4 5.2 1.3 7.3L0 5.3l-6.6 3.5 1.3-7.3-5.4-5.2 7.4-1.1z" fill="#003262"/>`,
@@ -88,8 +92,9 @@ function bearSVG(p,{umbrella=false,badges=true}={}){
 /* options the phone offers, in the app's order */
 const OPTIONS={bear:['polar','sun','grizzly','panda'],hat:['none','bucket','tophat','bow'],neck:['none','scarf','bowtie','beads'],face:['happy','dot','sleepy']};
 const SKILLS=[{id:'bike',kind:'bike',label:'Bike repair',sub:'Flats, chains, brakes'},{id:'firstaid',kind:'kit',label:'First aid',sub:'Bandages, staying calm, calling for help'},{id:'fixit',kind:'wrench',label:'Fix-it',sub:'Tools, loose screws, wobbly chairs'},{id:'nert',kind:'helmet',label:'NERT/CERT',sub:'Trained for campus emergencies'},{id:'umbrella',kind:'umbrella',label:'Spare umbrella',sub:'Can lend or share one when it rains'},{id:'charger',kind:'charger',label:'Power bank',sub:'Phone charger or battery to share'}];
+const EXTRA=[{id:'epipen',kind:'epipen',label:'Has an EpiPen'},{id:'tools',kind:'tools',label:'Tools to lend'},{id:'asl',kind:'asl',label:'Knows ASL'},{id:'electronics',kind:'electronics',label:'Fix electronics'}];
 const OTHER={id:'other',kind:'other',label:'Something else',sub:'Write what you can help with'};
 /* full SVG for one bear, for pages that just need a picture */
 function bearPicture(p,h){return `<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${BASE.body}"/></clipPath></defs>${bearSVG(p,{badges:false})}</svg>`;}
-return {INK,BASE,FUR,FACE,HAT,NECK,ICON,UMB_STYLES,umbrellaSVG,bearSVG,bearPicture,OPTIONS,SKILLS,OTHER};
+return {INK,BASE,FUR,FACE,HAT,NECK,ICON,UMB_STYLES,umbrellaSVG,bearSVG,bearPicture,OPTIONS,SKILLS,OTHER,EXTRA};
 })();

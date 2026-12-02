@@ -84,6 +84,8 @@ body.clean{cursor:none}
 .pop{animation:pop .9s cubic-bezier(.3,1.4,.5,1)}
 @keyframes pop{from{transform:translateY(14px);opacity:0}}
 body.ready .layer{transition:opacity 1.6s}
+.dash{animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
 .rip{animation:rip 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes rip{from{transform:scale(.2);opacity:.8}to{transform:scale(1.5);opacity:0}}
 .bird{animation:fly 48s linear infinite}
@@ -153,7 +155,7 @@ const NS='http://www.w3.org/2000/svg';
 const svg=document.getElementById('scene');
 const INK='#141414';
 
-const {BASE,ICON,UMB_STYLES,bearSVG}=window.BEAR;const SKILLS=[...window.BEAR.SKILLS,window.BEAR.OTHER];
+const {BASE,ICON,UMB_STYLES,bearSVG}=window.BEAR;const SKILLS=[...window.BEAR.SKILLS,...window.BEAR.EXTRA,window.BEAR.OTHER];
 
 /* ── slots on the plaza: front rows are bigger ── */
 const SLOTS=[
@@ -177,6 +179,10 @@ const SAY={
   firstaid:{any:['I know first aid','Need a bandage?'],rain:['Slipped? I have bandages'],night:['Walking late? I’ll come along'],fog:['I know first aid']},
   umbrella:{any:['Spare umbrella here','Caught without an umbrella?'],rain:['Borrow my umbrella','Room under my umbrella'],night:['Umbrella if you need one'],fog:['Spare umbrella here']},
   charger:{any:['Low battery? I have a power bank','Phone dying? Plug in here'],rain:['Phone dying? Plug in here'],night:['Need a charge before you go?'],fog:['Low battery? I have a power bank']},
+  epipen:{any:['I carry an EpiPen','Allergy scare? I have an EpiPen']},
+  tools:{any:['Tools to lend here','Need a screwdriver?']},
+  asl:{any:['I know ASL','I can sign']},
+  electronics:{any:['I can fix electronics','Cracked cable? I can help']},
   nert:{any:['I’m CERT trained','Trained for emergencies'],rain:['Stay off the slick steps'],night:['Here if anything goes wrong'],fog:['I’m CERT trained']},
   fixit:{any:['I can fix things','Wobbly chair? I have tools'],rain:['Spare umbrella here'],night:['Still in studio, ask me'],fog:['Need a hand?']},
   mood:{morning:['Morning, Jacobs','Coffee run, need anything?'],day:['Need a hand?'],evening:['Heading out soon, need a hand?'],night:['You okay up there?'],rain:['Sharing my umbrella'],cloudy:['Need a hand?'],fog:['Can’t see the bay either'],clear:['I’ve got you']}
@@ -330,8 +336,11 @@ function build(){
   </g>
   <circle id="sunwash" class="layer" r="1100" fill="url(#wash)" style="mix-blend-mode:screen;pointer-events:none"/>
   <g id="bears"></g>
+  <g id="spot"></g>
   <g id="rain" class="layer" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".5">${drops}</g>
   <g id="bubbles"></g>
+  <g id="link"></g>
+  <g id="callout"></g>
   <rect width="1600" height="900" filter="url(#grain)" opacity=".035" style="mix-blend-mode:multiply;pointer-events:none"/>`;
 }
 
@@ -371,7 +380,7 @@ function layoutBubble(g){
 let bubT=0;
 function cycleBubbles(first){
   const g=svg.querySelector('#bubbles');clearTimeout(bubT);
-  const order=[...PEOPLE].sort(()=>Math.random()-.5),pick=[];if(first){const f=PEOPLE.find(p=>p.id===first);if(f)pick.push(f)}
+  const busy=new Set(linkIds()),order=[...PEOPLE].filter(p=>!busy.has(p.id)).sort(()=>Math.random()-.5),pick=[];if(first&&!busy.has(first)){const f=PEOPLE.find(p=>p.id===first);if(f)pick.push(f)}
   for(const p of order){if(pick.length<3&&pick.every(q=>Math.abs(q.x-p.x)>280||Math.abs(q.y-p.y)>200))pick.push(p)}
   const has=g.children.length;[...g.children].forEach(n=>n.classList.add('off'));
   bubT=setTimeout(()=>{
@@ -482,7 +491,7 @@ const msgs={},slotOf={};let firstLive=true;
 function hashPick(id,arr){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return arr[h%arr.length]}
 function isLive(d){return !!(d&&typeof d==='object'&&Array.isArray(d.k)&&d.k.length&&(!d.until||d.until>Date.now()))}
 function toBear(id,d){const b=d.bear||{},O=window.BEAR.OPTIONS;
-  const skills=[...new Set(d.k.map(k=>KIND2SKILL[k]).filter(Boolean))].slice(0,2);
+  const skills=[...new Set(d.k.map(k=>KIND2SKILL[k]).filter(Boolean))].slice(0,3);
   return {id,live:true,n:String(d.n||'').slice(0,14),other:String(d.o||'').trim().slice(0,24),bear:O.bear.includes(b.b)?b.b:hashPick(id,O.bear),hat:O.hat.includes(b.h)?b.h:hashPick(id+'h',O.hat),neck:O.neck.includes(b.nk)?b.nk:hashPick(id+'n',O.neck),face:O.face.includes(b.f)?b.f:hashPick(id+'f',O.face),skills:skills.length?skills:['fixit']}}
 function realPeople(){const shown=[],quiet=[];for(const [id,d] of Object.entries(msgs)){if(!isLive(d))continue;(d.show?shown:quiet).push(toBear(id,d))}return {shown,quiet}}
 function recast(newId){
@@ -493,13 +502,15 @@ function recast(newId){
   const placed=[];for(const p of shown){if(slotOf[p.id]==null){const free=SLOTS.findIndex((_,i)=>!used.has(i));if(free<0)continue;slotOf[p.id]=free;used.add(free)}placed.push({...p,slot:slotOf[p.id],...SLOTS[slotOf[p.id]]})}
   const samples=(DEMO||!placed.length)?SAMPLE.filter(s=>!placed.some(p=>p.slot===SAMPLE.indexOf(s))).map((s,i)=>({...s,slot:SAMPLE.indexOf(s)})):[];
   PEOPLE=[...placed,...samples];
+  const helper=helperId();
+  if(helper&&!PEOPLE.some(p=>p.id==='pip')){const used2=new Set(PEOPLE.map(p=>p.slot));const fs=SLOTS.findIndex((_,i)=>!used2.has(i));const pip=SAMPLE.find(x=>x.id==='pip');if(pip&&fs>=0)PEOPLE.push({...pip,slot:fs,...SLOTS[fs]})}
   const real=[...shown,...quiet],counted=placed.length||quiet.length?real:samples;
   renderLegend(counted);
   document.getElementById('quiet').textContent=quiet.length;
   document.getElementById('sampleNote').hidden=!samples.length;
   document.getElementById('stashTxt').textContent=Math.min(100,23+seen.size);document.getElementById('stashBar').style.width=Math.min(100,23+seen.size)+'%';
   headline(counted.length);
-  renderBears();
+  renderBears();drawExtras();
   if(newId){const g=svg.querySelector(`#bears [data-id="${newId}"] .popw`);if(g){g.classList.add('pop')}cycleBubbles(newId)}else cycleBubbles();
 }
 const seen=new Set(JSON.parse((()=>{try{return localStorage.getItem('blo-bear-seen')||'[]'}catch(e){return '[]'}})()));
@@ -517,10 +528,42 @@ function onPerson(id,d){
   else if((was||wasQ)&&!now&&!nowQ&&was)pushEvent((who||'A bear')+' headed out · thanks for helping');
   recast(now&&!was?id:null);
 }
+/* ── W1/W2 beats: "Just joined" callout and Pip's ask linked to a helper ── */
+let manualLink=false;
+function helperId(){let best=null,ts=0;for(const [id,d] of Object.entries(msgs)){if(isLive(d)&&d.show&&d.help==='pip'&&(d.helpTs||0)>Date.now()-15*60e3&&(d.helpTs||0)>ts){best=id;ts=d.helpTs}}
+  if(!best&&manualLink){const j=justJoined();best=j?j.id:(PEOPLE.find(p=>p.id!=='pip')||{}).id||null}return best}
+function linkIds(){const h=helperId(),j=justJoined();return [...(h?['pip',h]:[]),...(j?[j.id]:[])]}
+function justJoined(){let best=null,ts=0;for(const p of PEOPLE){if(!p.live)continue;const d=msgs[p.id];if((d.ts||0)>ts){ts=d.ts;best=p}}return best&&ts>Date.now()-3*60e3?best:null}
+function pillSVG(x,y,label,items,gold){
+  tagCtx.font='800 22px Nunito, system-ui, sans-serif';const iw=items.length*34;
+  const tw=Math.ceil(tagCtx.measureText(label).width),w=iw+tw+46,h=54;x=Math.max(16,Math.min(1584-w,x-w/2));
+  return {w,x,svg:`<g transform="translate(${x.toFixed(1)} ${y})"><rect width="${w}" height="${h}" rx="27" fill="#fffdf6" stroke="${gold?'#fdb515':INK}" stroke-width="${gold?4:2}"/>${items.map((k,i)=>`<g transform="translate(${30+i*34} 27) scale(.95)"><circle r="14" fill="#fff" stroke="${INK}" stroke-width="2" stroke-dasharray="3.5 2.5"/><g transform="scale(.82)">${ICON[k]||ICON.other}</g></g>`).join('')}<text x="${18+iw+12}" y="35" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="22" fill="${INK}">${escX(label)}</text></g>`};
+}
+function drawExtras(){
+  const co=svg.querySelector('#callout'),lk=svg.querySelector('#link'),sp=svg.querySelector('#spot');co.innerHTML='';lk.innerHTML='';sp.innerHTML='';
+  const j=justJoined(),hid=helperId(),pip=PEOPLE.find(p=>p.id==='pip'),hp=hid&&PEOPLE.find(p=>p.id===hid);
+  const star=hp||j;
+  if(star){
+    sp.innerHTML=`<ellipse cx="${star.x}" cy="${star.y-star.h*.35}" rx="${star.h*.75}" ry="${star.h*.62}" fill="url(#warm)" opacity=".9"/><ellipse cx="${star.x}" cy="${star.y}" rx="${star.h*.42}" ry="${star.h*.08}" fill="none" stroke="#fdb515" stroke-width="3" stroke-dasharray="7 6"/>`;
+    const labels=star.skills.map(k=>k==='other'&&star.other?star.other:SKLABEL[k]);
+    const name=SHOW_NAMES&&star.n?star.n+' · ':'';
+    const top=(state.w==='rain'?star.y-(286+82)*(star.h/300):bearTop(star))-96;
+    const pl=pillSVG(star.x,top,name+labels.join(' · '),star.skills,true);
+    co.innerHTML=`<g transform="translate(${pl.x+14} ${top-26})"><rect width="${hp?156:132}" height="30" rx="15" fill="#fdb515" stroke="${INK}" stroke-width="2"/><text x="${hp?78:66}" y="21" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="15" letter-spacing="1.2" fill="${INK}">${hp?'OFFERED HELP':'JUST JOINED'}</text></g>`+pl.svg;
+    star._top=top;star._px=pl.x;star._pw=pl.w;
+  }
+  if(hp&&pip){
+    const top=bearTop(pip)-70,pl=pillSVG(pip.x,top,'Flat tire · Lobby',['bike'],true);
+    const sx=hp.x<pip.x?pl.x:pl.x+pl.w,sy=top+27,ex=hp._px+hp._pw/2,ey=hp._top;
+    const mx=(sx+ex)/2,my=Math.min(sy,ey)-140;
+    lk.innerHTML=`<path class="dash" d="M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="${sx}" cy="${sy}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/>`+pl.svg;
+    document.getElementById('headline').textContent=`Pip needs a hand, and ${SHOW_NAMES&&hp.n?hp.n:'a neighbor'} can help.`;
+  }
+}
 function headline(n){const {t,w}=state;document.getElementById('headline').textContent=n?`${W_WORD[w]} ${T_WORD[t]}. ${n} ${n===1?'person':'people'} nearby can lend a hand.`:`${W_WORD[w]} ${T_WORD[t]}. Be the first to check in.`}
 
 /* QR code to the phone page (keeps ?room=) */
-function drawQR(){try{const u=new URL('bear-join.html',location.href);u.search=location.search.replace(/([?&])demo(=[^&]*)?&?/,'$1').replace(/[?&]$/,'');
+function drawQR(){try{const u=new URL('demo.html',location.href);u.search=location.search.replace(/([?&])demo(=[^&]*)?&?/,'$1').replace(/[?&]$/,'');
   const q=qrcode(0,'M');q.addData(u.href);q.make();const n=q.getModuleCount();let r='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))r+=`M${x} ${y}h1v1h-1z`;
   document.getElementById('qr').innerHTML=`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${r}" fill="#141414"/></svg>`;document.getElementById('qr').title=u.href}catch(e){document.getElementById('qr').textContent='QR unavailable'}}
 build();
@@ -545,6 +588,7 @@ window.addEventListener('hashchange',()=>{if(fromHash()){apply();tick()}});
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
   const T={'1':'morning','2':'day','3':'evening','4':'night'},Wk={q:'clear',w:'cloudy',e:'rain',r:'fog'};
+  if(k==='p'){manualLink=!manualLink;recast();return}
   if(T[k]){state.auto=false;state.t=T[k];apply();tick()}
   else if(Wk[k]){state.auto=false;state.w=Wk[k];apply();tick()}
   else if(k==='a'){state.auto=!state.auto;if(state.auto){state.t=clockTime();fetchWx()}apply();tick()}

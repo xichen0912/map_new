@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ee">
+<title>Berkeley Looks Out · Live demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Built from Figma "Berkeley Looks Out — Onboarding Reel", page Demo — Live, frames D1–D6 */
+:root{--ink:#141414;--paper:#f5f3ee;--grey:#6e6b66;--grey-30:#beb9af;--blue:#003262;--gold:#fdb515;--gold-soft:#fff3d1;--meadow:#e3edd6;--leaf:#6f9f6a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#dcd8cf}
+body{font:700 16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.app{max-width:430px;min-height:100dvh;margin:0 auto;background:var(--paper);padding:calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;position:relative}
+section{display:flex;flex-direction:column;flex:1}
+section[hidden]{display:none}
+.kick{font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--blue);margin:0 0 8px;text-transform:uppercase}
+h1{font-weight:900;font-size:34px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+.lead{font-size:18px;color:var(--grey);margin:0 0 18px}
+.btn{display:block;width:100%;min-height:56px;border:3px solid var(--ink);border-radius:16px;background:var(--blue);color:#fff;font:900 18px Nunito,system-ui,sans-serif;box-shadow:0 4px 0 var(--ink);cursor:pointer;margin-top:auto}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);margin-top:14px}
+.btn[disabled]{opacity:.4}
+.spacer{flex:1;min-height:20px}
+/* D1 */
+.scene{border:3px solid var(--ink);border-radius:20px;background:var(--meadow);height:300px;position:relative;overflow:hidden;margin:8px 0 20px}
+.scene .tree{position:absolute;left:52%;top:10px;width:120px}
+.scene .b{position:absolute;bottom:14px}
+.ring{position:absolute;left:50%;bottom:18px;width:150px;height:34px;margin-left:-75px;border:3px dashed var(--gold);border-radius:50%;background:rgba(253,181,21,.12)}
+/* D2 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 20px}
+.card{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:12px 6px 14px;display:grid;justify-items:center;gap:4px;cursor:pointer;font:900 17px Nunito,system-ui,sans-serif;color:var(--ink);min-height:44px}
+.card[aria-pressed=true]{background:var(--gold-soft);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
+.nick:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.nick input:focus-visible{outline:none}
+.nick{display:flex;align-items:center;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:0 16px}
+.nick input{flex:1;border:0;outline:0;font:900 20px Nunito,system-ui,sans-serif;padding:14px 0;background:none;color:var(--ink)}
+.nick span{font-size:15px;color:var(--blue);text-decoration:underline}
+.small{font-size:14px;color:var(--grey);margin:8px 0 0}
+/* D3 */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
+.tile{position:relative;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:14px 4px 10px;display:grid;justify-items:center;gap:6px;cursor:pointer;font:900 13px/1.15 Nunito,system-ui,sans-serif;color:var(--ink);text-align:center;min-height:104px}
+.tile svg{width:40px;height:40px}
+.tile .chk,.chip .chk{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;display:grid;place-items:center}
+.tile[aria-pressed=true],.chip[aria-pressed=true]{background:var(--gold-soft);border-color:var(--gold)}
+.tile[aria-pressed=true] .chk,.chip[aria-pressed=true] .chk{background:var(--gold);border-color:var(--ink)}
+.tile[aria-pressed=true] .chk::after,.chip[aria-pressed=true] .chk::after{content:"";width:9px;height:5px;border-left:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(-45deg) translate(1px,-1px)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.chip{position:relative;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:12px 44px 12px 16px;font:900 16px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer;min-height:48px}
+.chip .chk{top:50%;transform:translateY(-50%);right:12px}
+.addbtn{border:3px dashed var(--ink);border-radius:16px;background:#fffdf8;font:900 18px Nunito,system-ui,sans-serif;color:var(--ink);padding:12px 18px;cursor:pointer;min-height:52px;display:inline-flex;align-items:center;gap:8px}
+.addbtn.wide{width:100%;justify-content:center}
+/* sheet + toast */
+.dim{position:fixed;inset:0;background:rgba(20,20,20,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.dim[hidden]{display:none}
+.sheet{width:100%;max-width:430px;background:#fff;border-radius:22px 22px 0 0;padding:12px 24px calc(env(safe-area-inset-bottom) + 24px)}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--grey-30);margin:0 auto 14px}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sheet h2{font-size:22px;font-weight:900;margin:0}
+.x{width:44px;height:44px;border:0;background:none;font:900 26px Nunito;cursor:pointer;color:var(--ink)}
+.sheet input{width:100%;border:3px solid var(--ink);border-radius:14px;background:var(--paper);font:700 17px Nunito,system-ui,sans-serif;padding:13px 14px;outline:0;margin-bottom:14px;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);width:min(342px,calc(100vw - 48px));background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:16px 18px;z-index:11;cursor:pointer}
+.toast[hidden]{display:none}
+.toast b{display:block;font-size:18px;font-weight:900;line-height:1.3}
+.toast small{color:var(--grey);font-size:13px}
+/* D4 */
+.oncard{border:3px solid var(--ink);border-radius:20px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:22px 16px 20px;display:grid;justify-items:center;gap:6px;margin:14px 0 26px}
+.oncard .nm{font-size:28px;font-weight:900}
+.oncard .sk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;font-size:15px;font-weight:900}
+.oncard .sk span{display:inline-flex;align-items:center;gap:6px}
+.oncard .sk svg{width:22px;height:22px}
+.oncard .pad{position:relative;display:grid;place-items:end center}
+.oncard .pad svg{position:relative;z-index:1}
+.oncard .pad::before{content:"";position:absolute;bottom:6px;left:50%;width:170px;height:38px;margin-left:-85px;border:3px dashed var(--gold);border-radius:50%;background:rgba(253,181,21,.18)}
+.center{text-align:center;font-size:19px;font-weight:900}
+/* D5 */
+.ask{border:3px solid var(--gold);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:14px 16px 12px;display:flex;gap:12px;align-items:flex-end;position:relative;margin-top:14px}
+.ask .k{position:absolute;top:12px;left:16px;font-size:12px;font-weight:900;letter-spacing:.06em;color:var(--blue)}
+.ask .bk{position:absolute;top:12px;right:14px;width:34px;height:34px}
+.ask b{font-size:22px;font-weight:900;display:block}
+.ask .w{font-size:17px;font-weight:900}
+.ask small{color:var(--grey);font-size:14px}
+/* D6 */
+.duo{border:3px solid var(--ink);border-radius:20px;background:var(--meadow);height:280px;position:relative;overflow:hidden;margin:6px 0 24px}
+.duo .b{position:absolute;bottom:14px}
+.duo .bub{position:absolute;top:24px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-weight:900;font-size:15px}
+.duo svg.arc{position:absolute;inset:0;width:100%;height:100%}
+.net{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:16px;font-size:12px;font-weight:800;color:var(--grey);display:flex;gap:6px;align-items:center}
+.net i{width:8px;height:8px;border-radius:50%;background:var(--grey-30)}
+.net.on i{background:#4caf7d}
+.link{background:none;border:0;font:800 14px Nunito,system-ui,sans-serif;color:var(--grey);text-decoration:underline;margin:14px auto 0;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){section:not([hidden]){animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(10px)}}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="net" id="net"><i></i><span id="netTxt">connecting</span></div>
+
+  <!-- D1 · Scanned -->
+  <section id="d1">
+    <p class="kick">Berkeley Looks Out</p>
+    <h1>You’re in The College of Environmental Design</h1>
+    <p class="lead">Get on the Living Wall.</p>
+    <div class="scene" id="scene1"></div>
+    <div class="spacer"></div>
+    <button class="btn" type="button" data-go="d2">Let’s go</button>
+  </section>
+
+  <!-- D2 · You -->
+  <section id="d2" hidden>
+    <p class="kick">Step 1 of 2</p>
+    <h1>Pick your bear</h1>
+    <div class="grid2" id="bears"></div>
+    <label class="f" for="nick">Nickname</label>
+    <div class="nick"><input id="nick" maxlength="14" autocomplete="nickname"><span aria-hidden="true">Edit</span></div>
+    <p class="small">Nobody sees your real name.</p>
+    <div class="spacer"></div>
+    <button class="btn" type="button" id="toD3">Next</button>
+  </section>
+
+  <!-- D3 · What can you share? -->
+  <section id="d3" hidden>
+    <p class="kick">Step 2 of 2</p>
+    <h1>What can you share?</h1>
+    <p class="lead">Your skills, your resources, or some of your time.</p>
+    <div class="grid3" id="tiles"></div>
+    <div class="chips" id="chips"></div>
+    <p class="small" style="margin-top:0">Pick or add as many as you like. No contribution is too small!</p>
+    <div class="spacer"></div>
+    <button class="btn" type="button" id="putMe" disabled>Put me on the wall</button>
+  </section>
+
+  <!-- D4 · Look up! -->
+  <section id="d4" hidden>
+    <h1 style="text-align:center;margin-top:16px">You’re on the wall!</h1>
+    <div class="oncard"><div class="pad" id="d4bear"></div><div class="nm" id="d4name"></div><div class="sk" id="d4skills"></div></div>
+    <p class="center">Look up at the screen.<br>Can you find yourself?</p>
+    <div class="spacer"></div>
+    <button class="btn" type="button" data-go="d5">Next</button>
+  </section>
+
+  <!-- D5 · What it opens up -->
+  <section id="d5" hidden>
+    <p class="kick">What it opens up</p>
+    <h1>Now anyone nearby can find you.</h1>
+    <div class="ask"><span class="k">OPEN ASK</span><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg><span id="pipPic"></span><div style="padding-bottom:10px"><b>Pip</b><span class="w">Needs a flat tire fixed</span><br><small>Jacobs lobby</small></div></div>
+    <div class="spacer"></div>
+    <button class="btn" type="button" id="canHelp">I can help</button>
+    <button class="btn ghost" type="button" id="notNow">Not now</button>
+  </section>
+
+  <!-- D6 · Connected -->
+  <section id="d6" hidden>
+    <div class="duo" id="duo"></div>
+    <h1>You’re connected with Pip.</h1>
+    <p class="lead">Two strangers, one reason to meet. Today a bike, tomorrow maybe an emergency.</p>
+    <div class="spacer"></div>
+    <button class="link" type="button" id="leave">Take me off the wall</button>
+  </section>
+</main>
+
+<div class="dim" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="grab"></div>
+  <div class="hd"><h2 id="sheetT">Add your own</h2><button class="x" type="button" id="closeSheet" aria-label="Close">×</button></div>
+  <input id="ownTxt" maxlength="24" placeholder="e.g. Can lend a phone charger" autocomplete="off">
+  <button class="btn" type="button" id="addOwn" style="margin-top:0">Add</button>
+</div></div>
+<div class="toast" id="toast" hidden role="status"><b>No problem — Pip’s ask stays on the wall for others.</b><small>Tap to close</small></div>
+
+<script src="vendor/mqtt.min.js"></script>
+<script src="live.js"></script>
+<script src="bear-art.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const B=window.BEAR;
+const store={get:k=>{try{return JSON.parse(localStorage.getItem('blo-demo-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('blo-demo-'+k,JSON.stringify(v))}catch(e){}}};
+const NICKS=['Spokes','Mochi','Tofu','Juniper','Basil','Remy','Wren','Maple','Biscuit','Pebble','Clover','Sesame'];
+let me=store.get('me')||{id:'d'+Math.random().toString(36).slice(2,10),n:NICKS[Math.floor(Math.random()*NICKS.length)],bear:'polar',k:['bike','firstaid'],own:[],ownOn:[]};
+const pic=(p,h,badges)=>`<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({bear:p.bear,hat:p.hat||'none',neck:p.neck||'none',face:p.face||'happy',skills:p.skills||[]},{badges:!!badges})}</svg>`;
+
+/* skills from the Figma tile set */
+const TILES=[
+  {id:'bike',label:'Fix a bike',ic:`<circle cx="-7" cy="4" r="6" fill="none" stroke="#141414" stroke-width="2.2"/><circle cx="8" cy="4" r="6" fill="none" stroke="#141414" stroke-width="2.2"/><path d="M-7 4l5-10h8l2 10M-2-6l4 10h6M-4-9h5" fill="none" stroke="#141414" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`},
+  {id:'firstaid',label:'First aid / CPR',ic:`<rect x="-11" y="-11" width="22" height="22" rx="4" fill="#fff" stroke="#141414" stroke-width="2.2"/><path d="M-3-7h6v4h4v6h-4v4h-6v-4h-4v-6h4z" fill="#003262"/>`},
+  {id:'tools',label:'Tools to lend',ic:`<rect x="-12" y="-3" width="24" height="14" rx="2.5" fill="#fff" stroke="#141414" stroke-width="2.2"/><path d="M-5-3v-4h10v4M-12 3h24" fill="none" stroke="#141414" stroke-width="2.2"/><rect x="-3" y="1" width="6" height="4" rx="1" fill="#fdb515" stroke="#141414" stroke-width="1.6"/>`},
+  {id:'epipen',label:'Has an EpiPen',ic:`<g transform="rotate(-40)"><rect x="-4" y="-13" width="8" height="18" rx="2.6" fill="#003262" stroke="#141414" stroke-width="2"/><rect x="-4" y="5" width="8" height="5" rx="1" fill="#fdb515" stroke="#141414" stroke-width="2"/><path d="M0 10v4" stroke="#141414" stroke-width="2.2" stroke-linecap="round"/></g>`},
+  {id:'asl',label:'Knows ASL',ic:`<path d="M-6 11V0l-3-4a1.8 1.8 0 0 1 3-2l1.5 1.5v-7a1.8 1.8 0 0 1 3.6 0v6-8a1.8 1.8 0 0 1 3.6 0v8-6a1.8 1.8 0 0 1 3.6 0v7-3a1.8 1.8 0 0 1 3.4 0V5c0 4-3 6-6 6Z" fill="#fdb515" stroke="#141414" stroke-width="2" stroke-linejoin="round"/>`},
+  {id:'electronics',label:'Fix electronics',ic:`<rect x="-8" y="-12" width="16" height="24" rx="3" fill="#003262" stroke="#141414" stroke-width="2"/><rect x="-5" y="-8" width="10" height="14" rx="1" fill="#a9c7df"/><path d="M5 6l7 7" stroke="#fdb515" stroke-width="4" stroke-linecap="round"/>`}
+];
+const LABEL=Object.fromEntries([...TILES.map(t=>[t.id,t.label]),['other','Your own']]);
+
+/* screens */
+const ORDER=['d1','d2','d3','d4','d5','d6'];
+function show(id){ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+const R={
+  d1(){ $('scene1').innerHTML=`<svg class="tree" viewBox="0 0 120 170"><rect x="52" y="90" width="16" height="80" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="60" cy="58" r="50" fill="#6f9f6a" stroke="#141414" stroke-width="3"/><circle cx="85" cy="40" r="24" fill="#6f9f6a" stroke="#141414" stroke-width="3"/></svg><div class="ring"></div><span class="b" style="left:6%">${pic({bear:'sun',skills:['firstaid']},150,1)}</span><span class="b" style="left:50%;margin-left:-58px;bottom:12px">${pic({bear:'polar'},210)}</span><span class="b" style="right:6%">${pic({bear:'panda',skills:['tools']},150,1)}</span>`},
+  d2(){ $('bears').innerHTML=B.OPTIONS.bear.map(b=>`<button class="card" type="button" data-b="${b}" aria-pressed="${me.bear===b}">${pic({bear:b},120)}<span>${b[0].toUpperCase()+b.slice(1)}</span></button>`).join('');$('nick').value=me.n},
+  d3(){ renderTiles()},
+  d4(){ const skills=me.k.filter(k=>k!=='other');
+    $('d4bear').innerHTML=pic({bear:me.bear,skills:skills.slice(0,2)},210,1);$('d4name').textContent=me.n;
+    $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('<span>·</span>')},
+  d5(){ $('pipPic').innerHTML=pic({bear:'panda',neck:'beads'},120);document.querySelector('.ask .bk').innerHTML=TILES[0].ic},
+  d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic({bear:me.bear,skills:me.k.filter(k=>k!=='other').slice(0,2)},170,1)}</span><span class="b" style="right:10%">${pic({bear:'panda',neck:'beads'},170)}</span>`}
+};
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* D2 */
+$('bears').onclick=e=>{const c=e.target.closest('.card');if(!c)return;me.bear=c.dataset.b;R.d2()};
+$('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14);store.set('me',me);show('d3')};
+
+/* D3 */
+function renderTiles(){
+  $('tiles').innerHTML=TILES.map(t=>`<button class="tile" type="button" data-k="${t.id}" aria-pressed="${me.k.includes(t.id)}"><span class="chk"></span><svg viewBox="-15 -15 30 30" aria-hidden="true">${t.ic}</svg><span>${t.label}</span></button>`).join('');
+  $('chips').innerHTML=me.own.map((o,i)=>`<button class="chip" type="button" data-o="${i}" aria-pressed="${me.ownOn.includes(o)}">${esc(o)}<span class="chk"></span></button>`).join('')+`<button class="addbtn${me.own.length?'':' wide'}" type="button" id="openSheet"><span style="font-size:24px">+</span> ${me.own.length?'Add':'Add your own'}</button>`;
+  $('openSheet').onclick=()=>{$('sheet').hidden=false;$('ownTxt').value='';setTimeout(()=>$('ownTxt').focus(),50)};
+  $('putMe').disabled=!(me.k.filter(k=>k!=='other').length||me.ownOn.length);
+}
+$('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k;me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];renderTiles()};
+$('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const o=me.own[+c.dataset.o];me.ownOn=me.ownOn.includes(o)?me.ownOn.filter(x=>x!==o):[...me.ownOn,o];renderTiles()};
+const closeSheet=()=>{$('sheet').hidden=true};
+$('closeSheet').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
+$('addOwn').onclick=()=>{const v=$('ownTxt').value.trim().slice(0,24);if(!v)return;if(!me.own.includes(v))me.own.push(v);if(!me.ownOn.includes(v))me.ownOn.push(v);closeSheet();renderTiles()};
+$('ownTxt').addEventListener('keydown',e=>{if(e.key==='Enter')$('addOwn').click()});
+
+/* live: same room and message format as the projection */
+let up=0;
+if(window.BLO&&window.mqtt){BLO.connect({subscribe:false,onStatus:n=>{up=n;$('net').classList.toggle('on',!!n);$('netTxt').textContent=n?'live':'connecting';if(n&&me.until>Date.now())publish()}})}else $('netTxt').textContent='offline';
+function publish(){
+  const k=[...me.k.filter(x=>x!=='other')];if(me.ownOn.length)k.push('other');
+  BLO.publish(me.id,{v:2,n:me.n,k,o:me.ownOn.join(', ').slice(0,24),show:true,until:me.until,ts:Date.now(),bear:{b:me.bear,h:'none',nk:'none',f:'happy'},...(me.help?{help:'pip',helpTs:me.help}:{})});
+  store.set('me',me);
+}
+$('putMe').onclick=()=>{me.until=Date.now()+2*3600e3;me.help=0;publish();show('d4')};
+$('canHelp').onclick=()=>{me.help=Date.now();publish();show('d6')};
+$('notNow').onclick=()=>{$('toast').hidden=false};
+$('toast').onclick=()=>{$('toast').hidden=true};
+$('leave').onclick=()=>{BLO.publish(me.id,null);me.until=0;me.help=0;store.set('me',me);show('d1')};
+
+const last=store.get('screen');show(ORDER.includes(last)&&last!=='d1'&&me.until>Date.now()?last:'d1');
+}
+</script>
+</body>
+</html>
