@@ -534,6 +534,16 @@ function helperId(){let best=null,ts=0;for(const [id,d] of Object.entries(msgs))
   if(!best&&manualLink){const j=justJoined();best=j?j.id:(PEOPLE.find(p=>p.id!=='pip')||{}).id||null}return best}
 function linkIds(){const h=helperId(),j=justJoined();return [...(h?['pip',h]:[]),...(j?[j.id]:[])]}
 function justJoined(){let best=null,ts=0;for(const p of PEOPLE){if(!p.live)continue;const d=msgs[p.id];if((d.ts||0)>ts){ts=d.ts;best=p}}return best&&ts>Date.now()-3*60e3?best:null}
+const SHORT={bike:'Bike',firstaid:'First aid',fixit:'Fix-it',nert:'NERT',umbrella:'Umbrella',charger:'Power bank',epipen:'EpiPen',tools:'Tools',asl:'ASL',electronics:'Tech',other:'Other'};
+function shortWord(k,p){return SHORT[k]||SKLABEL[k]||k}
+/* icon on top, one short word under each, no counts */
+function skillCardSVG(x,y,p){
+  tagCtx.font='800 19px Nunito, system-ui, sans-serif';
+  const cols=p.skills.map(k=>{const t=shortWord(k,p);return{k,t,w:Math.max(44,Math.ceil(tagCtx.measureText(t).width))}});
+  const gap=22,pad=24,inner=cols.reduce((a,c)=>a+c.w,0)+gap*(cols.length-1),w=inner+pad*2,h=88;x=Math.max(16,Math.min(1584-w,x-w/2));
+  let cx=pad;const body=cols.map(c=>{const m=cx+c.w/2;cx+=c.w+gap;return `<g transform="translate(${m} 32)"><circle r="17" fill="#fff" stroke="${INK}" stroke-width="2" stroke-dasharray="3.5 2.5"/><g transform="scale(1)">${ICON[c.k]||ICON.other}</g></g><text x="${m}" y="74" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="19" fill="${INK}">${escX(c.t)}</text>`}).join('');
+  return {w,h,x,svg:`<g transform="translate(${x.toFixed(1)} ${y})"><rect width="${w}" height="${h}" rx="24" fill="#fffdf6" stroke="#fdb515" stroke-width="4"/>${body}</g>`};
+}
 function pillSVG(x,y,label,items,gold){
   tagCtx.font='800 22px Nunito, system-ui, sans-serif';const iw=items.length*34;
   const tw=Math.ceil(tagCtx.measureText(label).width),w=iw+tw+46,h=54;x=Math.max(16,Math.min(1584-w,x-w/2));
@@ -548,9 +558,9 @@ function drawExtras(){
     const labels=star.skills.map(k=>k==='other'&&star.other?star.other:SKLABEL[k]);
     const name=SHOW_NAMES&&star.n?star.n+' · ':'';
     const top=(state.w==='rain'?star.y-(286+82)*(star.h/300):bearTop(star))-96;
-    const pl=pillSVG(star.x,top,name+(labels.length>1?`Can help with ${labels.length} things`:labels[0]),star.skills,true);
-    co.innerHTML=`<g transform="translate(${pl.x+14} ${top-26})"><rect width="${hp?156:132}" height="30" rx="15" fill="#fdb515" stroke="${INK}" stroke-width="2"/><text x="${hp?78:66}" y="21" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="15" letter-spacing="1.2" fill="${INK}">${hp?'OFFERED HELP':'JUST JOINED'}</text></g>`+pl.svg;
-    star._top=top;star._px=pl.x;star._pw=pl.w;
+    const pl=skillCardSVG(star.x,top-34,star);
+    co.innerHTML=`<g transform="translate(${pl.x+14} ${top-60})"><rect width="${hp?156:132}" height="30" rx="15" fill="#fdb515" stroke="${INK}" stroke-width="2"/><text x="${hp?78:66}" y="21" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="15" letter-spacing="1.2" fill="${INK}">${hp?'OFFERED HELP':'JUST JOINED'}</text></g>`+pl.svg;
+    star._top=top-34;star._px=pl.x;star._pw=pl.w;
   }
   if(hp&&pip){
     const top=bearTop(pip)-70,pl=pillSVG(pip.x,top,'Flat tire · Lobby',['bike'],true);
