@@ -101,6 +101,8 @@ body.ready .layer{transition:opacity 1.6s}
 @media (max-width:1100px){.ticker{display:none}}
 @media (prefers-reduced-motion:reduce){.rip,.bird,.bob,.drop,.drift,.star,.pop,.place i{animation:none}}
 @media (max-width:640px){.bottom{flex-direction:column;align-items:stretch}.stash{width:auto}}
+/* hidden on the projection (Dec 2): headline + skill counts, weather status, activity feed, quiet count */
+#headline,#skills,#src,.ticker,.quietline{display:none!important}
 </style>
 </head>
 <body class="day">
@@ -130,7 +132,7 @@ body.ready .layer{transition:opacity 1.6s}
     <div class="ticker"><i></i><span id="tick"></span></div>
     <div class="qrcard">
       <div class="qr" id="qr" aria-label="QR code to add your bear"></div>
-      <div class="qrtxt"><b>Scan to add your bear</b><span><b id="quiet">0</b> helping quietly</span><small id="sampleNote">Sample bears until someone checks in</small></div>
+      <div class="qrtxt"><b>Scan to add your bear</b><span class="quietline"><b id="quiet">0</b> helping quietly</span><small id="sampleNote">Sample bears until someone checks in</small></div>
     </div>
   </footer>
 
