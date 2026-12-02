@@ -10,10 +10,8 @@ const BASE={
   earL:'M70 100C77.7 100 84 93.7 84 86C84 78.3 77.7 72 70 72C62.3 72 56 78.3 56 86C56 93.7 62.3 100 70 100Z',
   earR:'M130 100C137.7 100 144 93.7 144 86C144 78.3 137.7 72 130 72C122.3 72 116 78.3 116 86C116 93.7 122.3 100 130 100Z',
   body:'M100 74C132 74 148 96 146 128C145 144 140 152 142 164C156 190 160 236 146 256C134 272 66 272 54 256C40 236 44 190 58 164C60 152 55 144 54 128C52 96 68 74 100 74Z',
-  armR:'M144 148C150 160 167 182 167 208C167 230 150 232 148 218C146 204 142 194 136 186C133 174 137 160 144 148Z',
-  armL:'M56 148C50 160 33 182 33 208C33 230 50 232 52 218C54 204 58 194 64 186C67 174 63 160 56 148Z',
-  armRs:'M144 148C150 160 167 182 167 208C167 230 150 232 148 218C146 204 142 194 136 186C134.5 181 134.5 176 136 172',
-  armLs:'M56 148C50 160 33 182 33 208C33 230 50 232 52 218C54 204 58 194 64 186C65.5 181 65.5 176 64 172',
+  armR:'M140 172C158 178 170 200 166 218C164 228 151 228 150 218C148 206 144 198 138 192L140 172Z',
+  armL:'M60 172C42 178 30 200 34 218C36 228 49 228 50 218C52 206 56 198 62 192L60 172Z',
   muzzle:'M100 150C111 150 120 143.7 120 136C120 128.3 111 122 100 122C89 122 80 128.3 80 136C80 143.7 89 150 100 150Z',
   nose:'M100 135.5C104.7 135.5 108.5 132.6 108.5 129C108.5 125.4 104.7 122.5 100 122.5C95.3 122.5 91.5 125.4 91.5 129C91.5 132.6 95.3 135.5 100 135.5Z'
 };
@@ -84,7 +82,7 @@ function bearSVG(p,{umbrella=false,badges=true}={}){
   <circle cx="70" cy="86" r="6" fill="${INK}" fill-opacity=".18"/><circle cx="130" cy="86" r="6" fill="${INK}" fill-opacity=".18"/>
   <path d="${BASE.body}" ${st(c.fur,INK,5)}/>
   <g clip-path="url(#bodyClip)" fill="${INK}" fill-opacity=".38">${dots.join('')}</g>
-  <path d="${BASE.armR}" fill="${c.limb}"/><path d="${BASE.armRs}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="${BASE.armL}" fill="${c.limb}"/><path d="${BASE.armLs}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${BASE.armR}" ${st(c.limb,INK,5)}/><path d="${BASE.armL}" ${st(c.limb,INK,5)}/>
   <path d="${BASE.muzzle}" fill="${c.muz}"/><path d="${BASE.nose}" fill="${INK}"/><ellipse cx="97.5" cy="127" rx="2.4" ry="1.5" fill="#fff"/>
   ${NECK[p.neck]||''}${badges?(p.skills||[]).slice(0,2).map((s,i)=>badge(s,i?101:67)).join(''):''}${FACE[p.face]||''}${HAT[p.hat]||''}${umbrella?umbrellaSVG(umbrella):''}`;
 }
