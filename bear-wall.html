@@ -548,7 +548,7 @@ function drawExtras(){
     const labels=star.skills.map(k=>k==='other'&&star.other?star.other:SKLABEL[k]);
     const name=SHOW_NAMES&&star.n?star.n+' · ':'';
     const top=(state.w==='rain'?star.y-(286+82)*(star.h/300):bearTop(star))-96;
-    const pl=pillSVG(star.x,top,name+labels[0]+(labels.length>1?'  +'+(labels.length-1):''),star.skills,true);
+    const pl=pillSVG(star.x,top,name+(labels.length>1?`Can help with ${labels.length} things`:labels[0]),star.skills,true);
     co.innerHTML=`<g transform="translate(${pl.x+14} ${top-26})"><rect width="${hp?156:132}" height="30" rx="15" fill="#fdb515" stroke="${INK}" stroke-width="2"/><text x="${hp?78:66}" y="21" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="15" letter-spacing="1.2" fill="${INK}">${hp?'OFFERED HELP':'JUST JOINED'}</text></g>`+pl.svg;
     star._top=top;star._px=pl.x;star._pw=pl.w;
   }
