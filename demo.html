@@ -161,6 +161,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="spacer"></div>
     <button class="link" type="button" id="leave">Take me off the wall</button>
   </section>
+
+  <!-- D7 · All set (after Not now) -->
+  <section id="d7" hidden>
+    <h1 style="text-align:center;margin-top:16px">You’re all set.</h1>
+    <div class="oncard"><div class="pad" id="d7bear"></div><div class="nm" id="d7name"></div></div>
+    <p class="center">No problem. Pip’s ask stays on the wall for others.<br>You’ll stay on the wall, so anyone nearby can still find you.</p>
+    <div class="spacer"></div>
+    <button class="btn ghost" type="button" data-go="d5">Back to Pip’s ask</button>
+    <button class="link" type="button" id="leave2">Take me off the wall</button>
+  </section>
 </main>
 
 <div class="dim" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
@@ -195,7 +205,7 @@ const TILES=[
 const LABEL=Object.fromEntries([...TILES.map(t=>[t.id,t.label]),['other','Your own']]);
 
 /* screens */
-const ORDER=['d1','d2','d3','d4','d5','d6'];
+const ORDER=['d1','d2','d3','d4','d5','d6','d7'];
 function show(id){ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 const R={
@@ -206,6 +216,7 @@ const R={
     $('d4bear').innerHTML=pic({bear:me.bear,skills:skills.slice(0,2)},210,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('<span>·</span>')},
   d5(){ $('pipPic').innerHTML=pic({bear:'panda',neck:'beads'},120);document.querySelector('.ask .bk').innerHTML=TILES[0].ic},
+  d7(){ $('d7bear').innerHTML=pic({bear:me.bear,skills:me.k.filter(k=>k!=='other').slice(0,2)},210,1);$('d7name').textContent=me.n},
   d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic({bear:me.bear,skills:me.k.filter(k=>k!=='other').slice(0,2)},170,1)}</span><span class="b" style="right:10%">${pic({bear:'panda',neck:'beads'},170)}</span>`}
 };
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -238,9 +249,9 @@ function publish(){
 }
 $('putMe').onclick=()=>{me.until=Date.now()+2*3600e3;me.help=0;publish();show('d4')};
 $('canHelp').onclick=()=>{me.help=Date.now();publish();show('d6')};
-$('notNow').onclick=()=>{$('toast').hidden=false};
+$('notNow').onclick=()=>{me.help=0;publish();show('d7')};
 $('toast').onclick=()=>{$('toast').hidden=true};
-$('leave').onclick=()=>{BLO.publish(me.id,null);me.until=0;me.help=0;store.set('me',me);show('d1')};
+$('leave').onclick=$('leave2').onclick=()=>{BLO.publish(me.id,null);me.until=0;me.help=0;store.set('me',me);show('d1')};
 
 const last=store.get('screen');show(ORDER.includes(last)&&last!=='d1'&&me.until>Date.now()?last:'d1');
 }
