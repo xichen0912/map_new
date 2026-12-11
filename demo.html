@@ -77,10 +77,16 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .oncard .pad::before{content:"";position:absolute;bottom:6px;left:50%;width:170px;height:38px;margin-left:-85px;border:3px dashed var(--gold);border-radius:50%;background:rgba(253,181,21,.18)}
 .center{text-align:center;font-size:19px;font-weight:900}
 /* D5 */
-.ask{border:3px solid var(--gold);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:10px 16px;display:flex;gap:14px;align-items:center;position:relative}
+.ask{border:3px solid var(--gold);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:10px 16px;display:flex;gap:12px;align-items:center;position:relative;padding-top:8px;padding-bottom:8px}
 .sec5{margin:18px 0 8px;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
 .ced{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ced span{display:flex;align-items:center;gap:10px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;padding:10px 12px;font-size:16px;font-weight:900}
+.ced button{display:flex;align-items:center;gap:9px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;padding:8px 10px;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit}
+.ced button span{display:grid;flex:1;min-width:0}.ced b{font-size:16px;font-weight:900;line-height:1.15}.ced small{white-space:nowrap;font-size:13px;font-weight:800;color:var(--grey)}
+.ced i{font-style:normal;font-size:18px;font-weight:900;color:var(--grey)}
+.how{margin:0;padding:0;list-style:none;counter-reset:h;display:grid;gap:12px}
+.how li{counter-increment:h;display:flex;gap:12px;align-items:flex-start;font-size:17px;font-weight:800;line-height:1.3}
+.how li::before{content:counter(h);flex:none;width:28px;height:28px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);display:grid;place-items:center;font-size:14px;font-weight:900}
+.where{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;color:var(--blue);margin:-6px 0 14px}
 .ced svg{width:28px;height:28px;flex:none}
 .ask .bk{width:26px;height:26px;vertical-align:-6px;margin-right:6px}
 .ask b{font-size:20px;font-weight:900;display:block;line-height:1.2}
@@ -279,7 +285,7 @@ h1{font-size:30px;margin:0 0 10px}
     <h1>Now people nearby can find you</h1>
     <p class="sec5">Someone needs a hand</p>
     <div class="ask"><span id="pipPic" class="av"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire<small> · Jacobs lobby</small></span></div></div>
-    <p class="sec5">CED has these to borrow</p>
+    <p class="sec5">CED has these · tap for how</p>
     <div class="ced" id="ced"></div>
     <div class="spacer"></div>
     <button class="btn" type="button" id="canHelp">I can help Lily</button>
@@ -343,6 +349,13 @@ h1{font-size:30px;margin:0 0 10px}
   <input id="ownTxt" maxlength="24" placeholder="e.g. Can lend a phone charger" autocomplete="off">
   <button class="btn" type="button" id="addOwn" style="margin-top:0">Add</button>
 </div></div>
+<div class="dim" id="sheet3" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s3T">
+  <div class="grab"></div>
+  <div class="hd"><h2 id="s3T"></h2><button class="x" type="button" id="close3" aria-label="Close">×</button></div>
+  <p class="where" id="s3W"></p>
+  <ol class="how" id="s3H"></ol>
+  <button class="btn" type="button" id="ok3">Got it</button>
+</div></div>
 <div class="dim" id="sheet2" hidden><div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="s2T" id="s2"></div></div>
 <div class="toast" id="toast" hidden role="status"><b id="toastT"></b><small id="toastS">Tap to see</small></div>
 
@@ -395,7 +408,7 @@ const R={
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('<span>·</span>')},
   d5(){ $('pipPic').innerHTML=ava({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},56);document.querySelector('.ask .bk').innerHTML=TILES[0].ic;
-    $('ced').innerHTML=CED.map(c=>`<span><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg>${c.t}</span>`).join('')},
+    $('ced').innerHTML=CED.map((c,i)=>`<button type="button" data-ced="${i}"><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span><b>${c.t}</b><small>${c.w}</small></span><i aria-hidden="true">›</i></button>`).join('')},
   g2(){ $('yesduo').innerHTML=`<span class="bub" style="left:10%">yes! ✓</span><span class="bub" style="right:10%">yes! ✓</span><span class="b" style="left:16%">${pic(meP(),92)}</span><span class="b" style="right:16%">${pic({kit:['firstaid'],face:'happy'},92)}</span>`},
   d8(){ $('toast').hidden=true;renderHub()},
   d7(){ $('d7bear').innerHTML=pic(meP(),160,1);$('d7name').textContent=me.n},
@@ -407,7 +420,7 @@ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 /* D2 */
 /* dress up: bear, hat, neck, face (same parts as the wall) */
 /* what the college provides (same list as the sign on the wall) */
-const CED=[{t:'AED',ic:'<path d="M0 10C-12 2-12-8-6-9c3-.5 5 1 6 3 1-2 3-3.5 6-3 6 1 6 11-6 19Z" fill="#e4574f" transform="scale(.8)"/><path d="M1-5-3 1h4l-2 6" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" transform="scale(.8)"/>'},{t:'First-aid kit',ic:`<g transform="scale(.75)">${B.ICON.firstaid}</g>`},{t:'Charging',ic:`<g transform="scale(.75)">${B.ICON.charger}</g>`},{t:'Bike pump',ic:`<g transform="scale(.75)">${B.ICON.bike}</g>`}];
+const CED=[{t:'AED',w:'Entrance',how:['Call 911 first, or ask someone to.','Open the wall cabinet. An alarm may sound; that is normal.','Turn it on and follow the voice.'],ic:'<path d="M0 10C-12 2-12-8-6-9c3-.5 5 1 6 3 1-2 3-3.5 6-3 6 1 6 11-6 19Z" fill="#e4574f" transform="scale(.8)"/><path d="M1-5-3 1h4l-2 6" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" transform="scale(.8)"/>'},{t:'First aid',w:'Front office',how:['Ask at the front office desk.','Take what you need: bandages, gauze, cold packs.','Tell staff what you used so they can restock.'],ic:`<g transform="scale(.75)">${B.ICON.firstaid}</g>`},{t:'Charging',w:'Lobby',how:['Use the charging station in the lobby.','Cables are attached; plug in and wait nearby.','Free, no sign-up.'],ic:`<g transform="scale(.75)">${B.ICON.charger}</g>`},{t:'Bike pump',w:'Bike racks',how:['The pump is fixed to the bike racks outside.','Match the head to your valve (Presta or Schrader).','Free to use, any time.'],ic:`<g transform="scale(.75)">${B.ICON.bike}</g>`}];
 const NAMES={cream:'Honey',white:'Polar',grey:'Grey',brown:'Brown',accessories:'Everyday',bike:'Bike repair',firstaid:'First aid',multilingual:'Languages',nert:'NERT',tech:'Tech repair',tools:'Tools',fixit:'Fix-it',none:'None',smile:'Smile',happy:'Happy',wink:'Wink',sleepy:'Sleepy',wow:'Wow',hardhat:'Hard hat',medkit:'First-aid kit',wrench:'Wrench',flashlight:'Flashlight'};
 function optRow(id,key,opts,mk){$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${meP()[key]===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')}
 const zoom=(svg,vb)=>svg.replace('viewBox="22 34 156 156"',`viewBox="${vb}"`);
@@ -433,6 +446,8 @@ function renderTiles(){
 $('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k,was=myOutfit();me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];renderTiles();if(myOutfit()!==was){const u=$('unl');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop')}};
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const o=me.own[+c.dataset.o];me.ownOn=me.ownOn.includes(o)?me.ownOn.filter(x=>x!==o):[...me.ownOn,o];renderTiles()};
 const closeSheet=()=>{$('sheet').hidden=true};
+$('ced').onclick=e=>{const b=e.target.closest('[data-ced]');if(!b)return;const c=CED[+b.dataset.ced];$('s3T').textContent=c.t;$('s3W').innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-7.6 8-13a8 8 0 0 0-16 0c0 5.4 8 13 8 13Z" fill="#fdb515" stroke="#141414" stroke-width="2"/></svg>${c.w}`;$('s3H').innerHTML=c.how.map(h=>`<li>${h}</li>`).join('');$('sheet3').hidden=false};
+$('close3').onclick=$('ok3').onclick=()=>{$('sheet3').hidden=true};$('sheet3').onclick=e=>{if(e.target===$('sheet3'))$('sheet3').hidden=true};
 $('closeSheet').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
 $('addOwn').onclick=()=>{const v=$('ownTxt').value.trim().slice(0,24);if(!v)return;if(!me.own.includes(v))me.own.push(v);if(!me.ownOn.includes(v))me.ownOn.push(v);closeSheet();renderTiles()};
 $('ownTxt').addEventListener('keydown',e=>{if(e.key==='Enter')$('addOwn').click()});
