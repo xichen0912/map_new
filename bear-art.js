@@ -82,7 +82,7 @@ const STICKER={"accessories":{"W":411,"H":698,"L":[162.0,214.0,22],"R":[249.0,21
 const OUTFIT={bike:'bike',firstaid:'firstaid',nert:'nert',electronics:'tech',fixit:'fixit',tools:'tools',asl:'multilingual'};
 function outfitOf(skills){for(const k of (skills||[]))if(OUTFIT[k])return OUTFIT[k];return 'accessories'}
 const FACES=['smile','happy','wink','sleepy','wow'];
-const ACCS=['none','acorn','heart','bandaid'];
+const ACCS=['none','hardhat','medkit','wrench','flashlight'];
 function faceLayer(m,face){
   const [lx,ly,ew]=m.L,[rx,ry]=m.R,d=rx-lx,e=ew,sw=(e*.3).toFixed(1),I=INK;
   const hide=(x,y)=>`<circle cx="${x}" cy="${y}" r="${(e*.78).toFixed(1)}" fill="${m.fur}"/>`;
@@ -95,24 +95,24 @@ function faceLayer(m,face){
   if(face==='wow'&&mo)return `<ellipse cx="${mo[0]}" cy="${mo[1]}" rx="${(mo[2]*.62).toFixed(1)}" ry="${(mo[3]*.9).toFixed(1)}" fill="${m.muz}"/><ellipse cx="${mo[0]}" cy="${mo[1]+1}" rx="${(e*.3).toFixed(1)}" ry="${(e*.38).toFixed(1)}" fill="${I}"/>`;
   return '';
 }
-function accLayer(m,acc){
-  const [lx,ly,ew]=m.L,[rx,ry]=m.R,d=rx-lx,e=ew,I=INK,f=v=>v.toFixed(1);
-  const sw=f(e*.12),cx=rx+d*.1,cy=m.nose[1]+d*1.35; /* chest pin spot */
-  /* acorn pin: the wall pays helpers in acorns */
-  if(acc==='acorn'){const R=e*1.45;return `<g transform="translate(${f(cx)} ${f(cy)}) rotate(-12)" stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"><path d="M${f(-R*.8)} ${f(-R*.1)}Q${f(-R*.8)} ${f(R*1.25)} 0 ${f(R*1.45)}Q${f(R*.8)} ${f(R*1.25)} ${f(R*.8)} ${f(-R*.1)}Z" fill="#D29A5A"/><path d="M${f(-R)} ${f(-R*.05)}Q${f(-R)} ${f(-R*.95)} 0 ${f(-R*.95)}Q${f(R)} ${f(-R*.95)} ${f(R)} ${f(-R*.05)}Z" fill="#7A4E2A"/><path d="M0 ${f(-R*.95)}L${f(R*.15)} ${f(-R*1.45)}" fill="none"/></g>`}
-  /* heart pin: kindness */
-  if(acc==='heart'){const R=e*1.4;return `<path transform="translate(${f(cx)} ${f(cy)})" d="M0 ${f(R*1.1)}C${f(-R*1.6)} ${f(R*.1)} ${f(-R*1.1)} ${f(-R*1.15)} 0 ${f(-R*.35)}C${f(R*1.1)} ${f(-R*1.15)} ${f(R*1.6)} ${f(R*.1)} 0 ${f(R*1.1)}Z" fill="#E4574F" stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"/>`}
-  /* band-aid on the cheek: first aid */
-  if(acc==='bandaid'){const w=e*3.4,h=e*1.25,x=rx+d*.42,y=ry+e*1.35;return `<g transform="translate(${f(x)} ${f(y)}) rotate(-28)" stroke="${I}" stroke-width="${f(e*.1)}"><rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(h/2)}" fill="#F0C28E"/><rect x="${f(-w*.17)}" y="${f(-h/2)}" width="${f(w*.34)}" height="${f(h)}" fill="#F8E2C4"/><g fill="${I}" stroke="none">${[-1,1].map(k=>`<circle cx="${f(k*w*.3)}" cy="0" r="${f(e*.07)}"/>`).join('')}</g></g>`}
-  /* whistle on a cord: safety, call for help */
-  if(acc==='whistle'){const R=e*1.25,x=(lx+rx)/2-R*.4,y=m.nose[1]+d*1.55,t=m.nose[1]+d*.7,hx=x+R*.45,hy=y-R*.55;return `<g stroke-linejoin="round" stroke-linecap="round"><path d="M${f(lx-d*.32)} ${f(t)}Q${f(lx-d*.1)} ${f(hy-d*.1)} ${f(hx)} ${f(hy)}Q${f(rx+d*.1)} ${f(hy-d*.1)} ${f(rx+d*.32)} ${f(t)}" fill="none" stroke="#2A6FDB" stroke-width="${f(e*.32)}"/><g transform="translate(${f(x)} ${f(y)})" stroke="${I}" stroke-width="${sw}"><path d="M${f(-R)} ${f(-R*.55)}H${f(R*1.9)}V${f(R*.15)}H${f(R*.55)}A${f(R*.9)} ${f(R*.9)} 0 1 1 ${f(-R)} ${f(-R*.55)}Z" fill="#FDB515"/><circle cx="${f(-R*.15)}" cy="${f(R*.2)}" r="${f(R*.28)}" fill="${I}" stroke="none"/></g></g>`}
+function accLayer(m,acc,key){
+  const [lx,ly]=m.L,[rx,ry]=m.R,d=rx-lx,I=INK,f=v=>v.toFixed(1),sw=f(d*.055);
+  const cx=(lx+rx)/2,ey=(ly+ry)/2,ny=m.nose[1];
+  /* yellow hard hat with a white cross: "I help on the ground" */
+  if(acc==='hardhat'){const capped=['accessories','bike','nert'].includes(key),w=d*(capped?1.4:1.25),base=ey-d*(capped?.5:.42),top=base-d*(capped?1.5:.95),bw=w*1.24;return `<g stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"><path d="M${f(cx-w)} ${f(base)}C${f(cx-w)} ${f(top)} ${f(cx+w)} ${f(top)} ${f(cx+w)} ${f(base)}Z" fill="#FDB515"/><path d="M${f(cx-w*.18)} ${f(base)}C${f(cx-w*.2)} ${f(top+d*.25)} ${f(cx+w*.2)} ${f(top+d*.25)} ${f(cx+w*.18)} ${f(base)}" fill="#F2A000"/><rect x="${f(cx-bw)}" y="${f(base-d*.04)}" width="${f(bw*2)}" height="${f(d*.2)}" rx="${f(d*.1)}" fill="#FDB515"/><g transform="translate(${f(cx+w*.55)} ${f(base-d*.38)})" fill="#fff" stroke="none"><rect x="${f(-d*.07)}" y="${f(-d*.2)}" width="${f(d*.14)}" height="${f(d*.4)}"/><rect x="${f(-d*.2)}" y="${f(-d*.07)}" width="${f(d*.4)}" height="${f(d*.14)}"/></g></g>`}
+  /* first-aid kit held at the side */
+  if(acc==='medkit'){const x=lx-d*1.2,y=ny+d*1.9,w=d*1.3,h=d*1.0;return `<g transform="translate(${f(x)} ${f(y)}) rotate(-6)" stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"><path d="M${f(-w*.22)} ${f(-h/2)}V${f(-h*.82)}H${f(w*.22)}V${f(-h/2)}" fill="none"/><rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(d*.12)}" fill="#E4574F"/><g fill="#fff" stroke="none"><rect x="${f(-d*.11)}" y="${f(-d*.33)}" width="${f(d*.22)}" height="${f(d*.66)}"/><rect x="${f(-d*.33)}" y="${f(-d*.11)}" width="${f(d*.66)}" height="${f(d*.22)}"/></g></g>`}
+  /* big wrench */
+  if(acc==='wrench'){const x=lx-d*1.15,y=ny+d*1.55,L=d*2.0,t=d*.28,R=d*.45;return `<g transform="translate(${f(x)} ${f(y)}) rotate(-30)" stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"><path d="M${f(-t/2)} ${f(-L/2+R*.6)}V${f(L/2)}A${f(t/2)} ${f(t/2)} 0 0 0 ${f(t/2)} ${f(L/2)}V${f(-L/2+R*.6)}Z" fill="#B9C0C8"/><path d="M${f(-R*.35)} ${f(-L/2-R*.9)}A${f(R)} ${f(R)} 0 1 0 ${f(R*.35)} ${f(-L/2-R*.9)}V${f(-L/2-R*.15)}H${f(-R*.35)}Z" fill="#B9C0C8"/></g>`}
+  /* flashlight with a little beam */
+  if(acc==='flashlight'){const x=lx-d*1.1,y=ny+d*1.75,L=d*1.3,t=d*.36;return `<g transform="translate(${f(x)} ${f(y)}) rotate(-35)"><path d="M${f(-t*.75)} ${f(-L/2)}L${f(-t*2.6)} ${f(-L*1.45)}Q0 ${f(-L*1.7)} ${f(t*2.6)} ${f(-L*1.45)}L${f(t*.75)} ${f(-L/2)}Z" fill="#FFE27A" opacity=".75"/><g stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"><rect x="${f(-t/2)}" y="${f(-L/2+t*.6)}" width="${f(t)}" height="${f(L-t*.6)}" rx="${f(t*.3)}" fill="#2A6FDB"/><path d="M${f(-t*.75)} ${f(-L/2)}H${f(t*.75)}L${f(t/2)} ${f(-L/2+t*.7)}H${f(-t/2)}Z" fill="#FDB515"/></g></g>`}
   return '';
 }
 /* Drawn in the same 0 -60 200 360 box as before: eyes centered at x=100, y=114, feet at y=284. */
 function bearSVG(p,{umbrella=false,badges=true}={}){
   const key=p.outfit||outfitOf(p.kit||p.skills),m=STICKER[key];
   const ex=(m.L[0]+m.R[0])/2,ey=(m.L[1]+m.R[1])/2,s=(284-114)/(m.bottom-ey),tx=100-ex*s,ty=114-ey*s;
-  return `<g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${s.toFixed(4)})"><image href="${ART_DIR}stickers/${key}.png" width="${m.W}" height="${m.H}"/>${faceLayer(m,p.face)}${accLayer(m,p.acc)}</g>${umbrella?umbrellaSVG(umbrella):''}`;
+  return `<g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${s.toFixed(4)})"><image href="${ART_DIR}stickers/${key}.png" width="${m.W}" height="${m.H}"/>${faceLayer(m,p.face)}${accLayer(m,p.acc,key)}</g>${umbrella?umbrellaSVG(umbrella):''}`;
 }
 
 

@@ -379,29 +379,29 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.g
 document.querySelectorAll('.dots').forEach(d=>{const n=+d.dataset.step;d.innerHTML=[0,1,2,3].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')});
 document.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>show(store.get('safety')?'d8':'g2'));
 const R={
-  d1(){ $('scene1').innerHTML=`<svg class="tree" viewBox="0 0 120 170"><rect x="52" y="90" width="16" height="80" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="60" cy="58" r="50" fill="#6f9f6a" stroke="#141414" stroke-width="3"/><circle cx="85" cy="40" r="24" fill="#6f9f6a" stroke="#141414" stroke-width="3"/></svg><div class="ring"></div><span class="b" style="left:6%">${pic({kit:['firstaid'],face:'happy'},150,1)}</span><span class="b" style="left:50%;margin-left:-58px;bottom:12px">${pic({kit:[],face:'smile',acc:'acorn'},210)}</span><span class="b" style="right:6%">${pic({kit:['tools'],face:'wink'},150,1)}</span>`},
+  d1(){ $('scene1').innerHTML=`<svg class="tree" viewBox="0 0 120 170"><rect x="52" y="90" width="16" height="80" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="60" cy="58" r="50" fill="#6f9f6a" stroke="#141414" stroke-width="3"/><circle cx="85" cy="40" r="24" fill="#6f9f6a" stroke="#141414" stroke-width="3"/></svg><div class="ring"></div><span class="b" style="left:6%">${pic({kit:['firstaid'],face:'happy'},150,1)}</span><span class="b" style="left:50%;margin-left:-58px;bottom:12px">${pic({kit:[],face:'smile',acc:'hardhat'},210)}</span><span class="b" style="right:6%">${pic({kit:['tools'],face:'wink'},150,1)}</span>`},
   d2(){ renderDress();$('nick').value=me.n},
   d3(){ renderTiles()},
   d4(){ const skills=me.k.filter(k=>k!=='other');
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('<span>·</span>')},
-  d5(){ $('pipPic').innerHTML=pic({kit:['fixit'],face:'smile',acc:'heart'},120);document.querySelector('.ask .bk').innerHTML=TILES[0].ic},
+  d5(){ $('pipPic').innerHTML=pic({kit:['fixit'],face:'smile',acc:'wrench'},120);document.querySelector('.ask .bk').innerHTML=TILES[0].ic},
   g2(){ $('yesduo').innerHTML=`<span class="bub" style="left:10%">yes! ✓</span><span class="bub" style="right:10%">yes! ✓</span><span class="b" style="left:16%">${pic(meP(),92)}</span><span class="b" style="right:16%">${pic({kit:['firstaid'],face:'happy'},92)}</span>`},
   d8(){ $('toast').hidden=true;renderHub()},
   d7(){ $('d7bear').innerHTML=pic(meP(),160,1);$('d7name').textContent=me.n},
-  d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic(meP(),170,1)}</span><span class="b" style="right:10%">${pic({kit:['fixit'],face:'smile',acc:'heart'},170)}</span>`}
+  d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic(meP(),170,1)}</span><span class="b" style="right:10%">${pic({kit:['fixit'],face:'smile',acc:'wrench'},170)}</span>`}
 };
 const ava=(p,h=56)=>`<svg viewBox="22 34 156 156" height="${h}" width="${h}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit},{badges:false})}</svg>`;
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 /* D2 */
 /* dress up: bear, hat, neck, face (same parts as the wall) */
-const NAMES={none:'None',smile:'Smile',happy:'Happy',wink:'Wink',sleepy:'Sleepy',wow:'Wow',acorn:'Acorn pin',heart:'Heart pin',bandaid:'Band-aid',whistle:'Safety whistle'};
+const NAMES={none:'None',smile:'Smile',happy:'Happy',wink:'Wink',sleepy:'Sleepy',wow:'Wow',hardhat:'Hard hat',medkit:'First-aid kit',wrench:'Wrench',flashlight:'Flashlight'};
 function renderDress(){
   $('preview').innerHTML=`<div class="ring"></div>${pic(meP(),225)}`;
   const row=(id,key,opts,mk)=>{$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${meP()[key]===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')};
   row('oFace','face',B.FACES,o=>ava(meP({face:o,acc:'none'}),60).replace('viewBox="22 34 156 156"','viewBox="50 70 100 100"'));
-  row('oAcc','acc',B.ACCS,o=>o==='none'?'<span style="font:900 12px Nunito,system-ui,sans-serif;color:var(--grey);align-self:center">None</span>':ava(meP({acc:o}),60).replace('viewBox="22 34 156 156"','viewBox="40 44 120 120"'));
+  row('oAcc','acc',B.ACCS,o=>o==='none'?'<span style="font:900 12px Nunito,system-ui,sans-serif;color:var(--grey);align-self:center">None</span>':ava(meP({acc:o}),60).replace('viewBox="22 34 156 156"','viewBox="-5 25 210 210"'));
 }
 document.querySelector('#d2').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;me[b.dataset.k]=b.dataset.v;store.set('me',me);renderDress()});
 $('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14);me.until=Date.now()+2*3600e3;me.help=0;store.set('me',me);publish();show('d4')};
