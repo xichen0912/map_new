@@ -242,6 +242,7 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="preview" id="preview"><div class="ring"></div></div>
     <div class="opt"><label class="f">Face</label><div class="optrow" id="oFace"></div></div>
     <div class="opt"><label class="f">Color</label><div class="optrow" id="oColor"></div></div>
+    <div class="opt"><label class="f">Extra</label><div class="optrow" id="oAcc"></div></div>
     <div class="nick"><input id="nick" maxlength="14" autocomplete="nickname" aria-label="Nickname"><span aria-hidden="true">Edit</span></div>
     <div class="spacer"></div>
     <button class="btn" type="button" id="toD3">Next</button>
@@ -251,24 +252,13 @@ h1{font-size:30px;margin:0 0 10px}
   <section id="d3" hidden>
     <div class="tut"><span class="dots" data-step="3"></span><span></span></div>
     <h1>What can you share?</h1>
-    <p class="lead">Each skill unlocks an outfit.</p>
+    <p class="lead">Your bear wears your skill.</p>
     <div class="preview kit" id="kitPrev"><div class="ring"></div></div><div class="unl" id="unl" aria-live="polite"></div>
     <div class="grid3" id="tiles"></div>
     <div class="chips" id="chips"></div>
     <p class="small" style="margin-top:0">Pick or add as many as you like. No contribution is too small!</p>
     <div class="spacer"></div>
-    <button class="btn" type="button" id="putMe" disabled>Next</button>
-  </section>
-
-  <!-- DO · Step 3: outfit from unlocked skills -->
-  <section id="dO" hidden>
-    <div class="tut"><span class="dots" data-step="4"></span><span></span></div>
-    <h1>Pick your outfit</h1>
-    <div class="preview" id="oPrev"><div class="ring"></div></div>
-    <div class="opt"><label class="f">Outfit</label><div class="optrow" id="oOutfit"></div></div>
-    <div class="opt"><label class="f">Extra</label><div class="optrow" id="oAcc"></div></div>
-    <div class="spacer"></div>
-    <button class="btn" type="button" id="toWall">Put me on the wall</button>
+    <button class="btn" type="button" id="putMe" disabled>Put me on the wall</button>
   </section>
 
   <!-- D4 · Look up! -->
@@ -360,8 +350,8 @@ const B=window.BEAR;
 const store={get:k=>{try{return JSON.parse(localStorage.getItem('blo-demo-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('blo-demo-'+k,JSON.stringify(v))}catch(e){}}};
 const NICKS=['Spokes','Mochi','Tofu','Juniper','Basil','Remy','Wren','Maple','Biscuit','Pebble','Clover','Sesame'];
 let me=store.get('me')||{face:'smile',acc:'none',color:'cream',id:'d'+Math.random().toString(36).slice(2,10),n:NICKS[Math.floor(Math.random()*NICKS.length)],bear:'polar',k:['bike','firstaid'],own:[],ownOn:[]};
-const myOutfit=()=>B.unlocked(me.k).includes(me.outfit)?me.outfit:B.outfitOf(me.k);
-const meP=(x={})=>{const outfit=x.outfit||myOutfit();return{kit:me.k,skills:me.k,outfit,color:B.COLORS.includes(me.color)?me.color:'cream',face:B.FACES.includes(me.face)?me.face:'smile',acc:B.accsFor(outfit).includes(me.acc)?me.acc:'none',...x}};
+const myOutfit=()=>B.outfitOf([...me.k].reverse());
+const meP=(x={})=>{const outfit=x.outfit||myOutfit();return{kit:me.k,skills:me.k,outfit,color:B.COLORS.includes(me.color)?me.color:'cream',face:B.FACES.includes(me.face)?me.face:'smile',acc:B.ACCS.includes(me.acc)?me.acc:'none',...x}};
 const pic=(p,h,_b,badges=false)=>`<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit,color:p.color},{badges:false})}</svg>`;
 
 /* skills from the Figma tile set */
@@ -376,9 +366,9 @@ const TILES=[
 const LABEL=Object.fromEntries([...TILES.map(t=>[t.id,t.label]),['other','Your own']]);
 
 /* screens */
-const ORDER=['d1','g1','d2','d3','dO','d4','d5','d6','d7','g2','d8'];
+const ORDER=['d1','g1','d2','d3','d4','d5','d6','d7','g2','d8'];
 /* back: remembers the screens you came through; after a reload it falls back to the usual previous step */
-const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',dO:'d3',d4:'dO',d5:'d4',d6:'d5',d7:'d5',g2:'d5',d8:'d5'};
+const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',d4:'d3',d5:'d4',d6:'d5',d7:'d5',g2:'d5',d8:'d5'};
 let CUR=null;
 function show(id,back){if(!back&&CUR&&CUR!==id)HIST.push(CUR);CUR=id;ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
 function goBack(){let t=HIST.pop();while(t&&t===CUR)t=HIST.pop();show(t||PREV[CUR]||'d1',true)}
@@ -388,12 +378,11 @@ ORDER.filter(id=>id!=='d1').forEach(id=>{const sec=$(id);let bar=sec.querySelect
   const b=document.createElement('button');b.type='button';b.className='back';b.setAttribute('aria-label','Back');b.innerHTML=BACK_ICON;b.onclick=goBack;
   const left=document.createElement('div');left.className='tleft';left.append(b);const first=bar.firstElementChild;if(first&&first.classList.contains('dots'))left.append(first);bar.prepend(left)});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
-document.querySelectorAll('.dots').forEach(d=>{const n=+d.dataset.step;d.innerHTML=[0,1,2,3,4].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')});
+document.querySelectorAll('.dots').forEach(d=>{const n=+d.dataset.step;d.innerHTML=[0,1,2,3].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')});
 document.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>show(store.get('safety')?'d8':'g2'));
 const R={
   d1(){ $('scene1').innerHTML=`<svg class="tree" viewBox="0 0 120 170"><rect x="52" y="90" width="16" height="80" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="60" cy="58" r="50" fill="#6f9f6a" stroke="#141414" stroke-width="3"/><circle cx="85" cy="40" r="24" fill="#6f9f6a" stroke="#141414" stroke-width="3"/></svg><div class="ring"></div><span class="b" style="left:6%">${pic({kit:['firstaid'],face:'happy'},150,1)}</span><span class="b" style="left:50%;margin-left:-58px;bottom:12px">${pic({kit:[],face:'smile',acc:'hardhat'},210)}</span><span class="b" style="right:6%">${pic({kit:['tools'],face:'wink'},150,1)}</span>`},
   d2(){ renderDress();$('nick').value=me.n},
-  dO(){ renderOutfit()},
   d3(){ renderTiles()},
   d4(){ const skills=me.k.filter(k=>k!=='other');
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
@@ -412,20 +401,15 @@ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const NAMES={cream:'Honey',white:'Polar',grey:'Grey',brown:'Brown',accessories:'Everyday',bike:'Bike repair',firstaid:'First aid',multilingual:'Languages',nert:'NERT',tech:'Tech repair',tools:'Tools',fixit:'Fix-it',none:'None',smile:'Smile',happy:'Happy',wink:'Wink',sleepy:'Sleepy',wow:'Wow',hardhat:'Hard hat',medkit:'First-aid kit',wrench:'Wrench',flashlight:'Flashlight'};
 function optRow(id,key,opts,mk){$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${meP()[key]===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')}
 const zoom=(svg,vb)=>svg.replace('viewBox="22 34 156 156"',`viewBox="${vb}"`);
+const BASE_OUTFIT='tech'; // no hat, holds nothing: every extra shows on it
 function renderDress(){
-  $('preview').innerHTML=`<div class="ring"></div>${pic(meP({outfit:'accessories',acc:'none'}),225)}`;
-  optRow('oFace','face',B.FACES,o=>zoom(ava(meP({outfit:'accessories',face:o,acc:'none'}),60),'50 70 100 100'));
+  $('preview').innerHTML=`<div class="ring"></div>${pic(meP({outfit:BASE_OUTFIT}),210)}`;
+  optRow('oFace','face',B.FACES,o=>zoom(ava(meP({outfit:BASE_OUTFIT,face:o,acc:'none'}),60),'50 70 100 100'));
   optRow('oColor','color',B.COLORS,o=>`<span class="sw" style="background:${B.BODY[o][0]}"></span>`);
+  optRow('oAcc','acc',B.ACCS,o=>o==='none'?'<span style="font:900 12px Nunito,system-ui,sans-serif;color:var(--grey);align-self:center">None</span>':zoom(ava(meP({outfit:BASE_OUTFIT,acc:o}),60),'-5 25 210 210'));
 }
 document.querySelector('#d2').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;me[b.dataset.k]=b.dataset.v;store.set('me',me);renderDress()});
 $('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14);store.set('me',me);show('d3')};
-function renderOutfit(){
-  const p=meP();$('oPrev').innerHTML=`<div class="ring"></div>${pic(p,225)}`;
-  optRow('oOutfit','outfit',B.unlocked(me.k),o=>zoom(ava(meP({outfit:o,acc:'none'}),60),'0 62 200 200'));
-  optRow('oAcc','acc',B.accsFor(p.outfit),o=>o==='none'?'<span style="font:900 12px Nunito,system-ui,sans-serif;color:var(--grey);align-self:center">None</span>':zoom(ava(meP({acc:o}),60),'-5 25 210 210'));
-}
-document.querySelector('#dO').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;me[b.dataset.k]=b.dataset.v;store.set('me',me);renderOutfit()});
-$('toWall').onclick=()=>{me.outfit=myOutfit();me.until=Date.now()+2*3600e3;me.help=0;store.set('me',me);publish();show('d4')};
 
 /* D3 */
 function renderTiles(){
@@ -433,10 +417,10 @@ function renderTiles(){
   $('chips').innerHTML=me.own.map((o,i)=>`<button class="chip" type="button" data-o="${i}" aria-pressed="${me.ownOn.includes(o)}">${esc(o)}<span class="chk"></span></button>`).join('')+`<button class="addbtn${me.own.length?'':' wide'}" type="button" id="openSheet"><span style="font-size:24px">+</span> ${me.own.length?'Add':'Add your own'}</button>`;
   $('openSheet').onclick=()=>{$('sheet').hidden=false;$('ownTxt').value='';setTimeout(()=>$('ownTxt').focus(),50)};
   $('putMe').disabled=!(me.k.filter(k=>k!=='other').length||me.ownOn.length);
-  const un=B.unlocked(me.k),newest=un[un.length-1];$('kitPrev').innerHTML=`<div class="ring"></div>${pic(meP({outfit:newest,acc:'none'}),185)}`;
-  const n=un.length-1;$('unl').textContent=n?`${n} outfit${n>1?'s':''} unlocked`:'';
+  $('kitPrev').innerHTML=`<div class="ring"></div>${pic(meP(),185)}`;
+  const o=myOutfit();$('unl').textContent=o==='accessories'?'':`${NAMES[o]} outfit`;
 }
-$('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k,had=B.unlocked(me.k).length;me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];const gained=B.unlocked(me.k).length>had;if(gained)me.outfit=B.unlocked(me.k).slice(-1)[0];renderTiles();if(gained){const u=$('unl');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop')}};
+$('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k,was=myOutfit();me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];renderTiles();if(myOutfit()!==was){const u=$('unl');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop')}};
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const o=me.own[+c.dataset.o];me.ownOn=me.ownOn.includes(o)?me.ownOn.filter(x=>x!==o):[...me.ownOn,o];renderTiles()};
 const closeSheet=()=>{$('sheet').hidden=true};
 $('closeSheet').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
@@ -565,7 +549,7 @@ function openAccept(fid,r){if(!r)return;let spot=SPOTS[0],mins=0;
   })}
 
 $('gotIt').onclick=()=>{store.set('safety',1);show('d8')};
-$('putMe').onclick=()=>{store.set('me',me);show('dO')};
+$('putMe').onclick=()=>{me.until=Date.now()+2*3600e3;me.help=0;store.set('me',me);publish();show('d4')};
 $('canHelp').onclick=()=>{me.help=Date.now();publish();show('d6')};
 $('notNow').onclick=()=>{me.help=0;publish();show('d7')};
 $('toast').onclick=()=>{$('toast').hidden=true;if(!$('toastT').textContent.startsWith('+1'))show(store.get('safety')?'d8':'g2')};
