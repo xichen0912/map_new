@@ -189,7 +189,7 @@ const SAY={
   fixit:{any:['I can fix things','Wobbly chair? I have tools'],rain:['Spare umbrella here'],night:['Still in studio, ask me'],fog:['Need a hand?']},
   mood:{morning:['Morning, Jacobs','Coffee run, need anything?'],day:['Need a hand?'],evening:['Heading out soon, need a hand?'],night:['You okay up there?'],rain:['Sharing my umbrella'],cloudy:['Need a hand?'],fog:['Can’t see the bay either'],clear:['I’ve got you']}
 };
-function linesFor(p,t,w){if(p.oem)return OEM_LINES.slice();const o=[];if(p.skills.includes('other')&&p.other)o.push(`I can help with ${p.other}`,`Ask me about ${p.other}`,`I can help with ${p.other}`);for(const s of p.skills){const S=SAY[s];if(!S)continue;o.push(...S.any);if(S[w])o.push(...S[w]);if(t==='night')o.push(...S.night,...S.night)}o.push(...(SAY.mood[t]||[]),...(SAY.mood[w]||[]));return o}
+function linesFor(p,t,w){if(p.oem)return OEM_LINES.slice();const o=[];if(p.skills.includes('other')&&p.other)o.push(`I can help with ${p.other}`,`Ask me about ${p.other}`,`I can help with ${p.other}`);for(const s of p.skills){const S=SAY[s];if(!S)continue;o.push(...S.any);if(S[w])o.push(...S[w]);if(t==='night'&&S.night)o.push(...S.night,...S.night)}o.push(...(SAY.mood[t]||[]),...(SAY.mood[w]||[]));return o}
 
 /* palettes: sky stops, facade, glass, plaza, foliage, ambient tint */
 // one hue family per time of day; ramp c0 (lightest) → c4 (darkest)
@@ -388,7 +388,7 @@ function cycleBubbles(first){
   for(const p of order){if(pick.length<3&&pick.every(q=>Math.abs(q.x-p.x)>280||Math.abs(q.y-p.y)>200))pick.push(p)}
   const has=g.children.length;[...g.children].forEach(n=>n.classList.add('off'));
   bubT=setTimeout(()=>{
-    const used=new Set();g.innerHTML=pick.map(p=>{let L=linesFor(p,state.t,state.w).filter(x=>!used.has(x));if(!L.length)L=p.skills.flatMap(k=>SAY[k].any);const line=L[Math.floor(Math.random()*L.length)];used.add(line);return bubble(p,line)}).join('');
+    const used=new Set();g.innerHTML=pick.map(p=>{let L=linesFor(p,state.t,state.w).filter(x=>!used.has(x));if(!L.length)L=p.skills.flatMap(k=>(SAY[k]||{}).any||[]);const line=L[Math.floor(Math.random()*L.length)];used.add(line);return bubble(p,line)}).join('');
     g.querySelectorAll('.bub').forEach(layoutBubble);
     requestAnimationFrame(()=>requestAnimationFrame(()=>g.querySelectorAll('.bub').forEach(n=>n.classList.remove('off'))));
   },has?700:0);
