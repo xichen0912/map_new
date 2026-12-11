@@ -74,18 +74,20 @@ function umbrellaSVG(st){
     <path d="M0 ${top}v-12" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="${top-13}" r="3.5" fill="${st.tip||'#fdb515'}" stroke="${INK}" stroke-width="2"/></g>`;
 }
 
+/* The bear's body is the team's fixed artwork (art/bear-<type>.png, Dec 11): fur, arms, legs, dots and the happy face are in the picture.
+   Hats, neckwear, other faces and umbrellas are still drawn on top, so every combination works.
+   The PNGs were cut from a 600×1080 render of this same 0 -60 200 360 box (3px per unit), crop starting at (80,376). */
+const ART_DIR=(typeof window!=='undefined'&&window.BEAR_ART_DIR)||'art/';
+const ART_BOX={x:80/3,y:376/3-60,w:466/3,h:704/3};
+function faceSwap(p,c){
+  if(!p.face||p.face==='happy')return '';
+  /* paint over the happy eyes and smile in the picture, then draw the chosen face */
+  return `<g><ellipse cx="84" cy="114" rx="10" ry="7" fill="${c.fur}"/><ellipse cx="116" cy="114" rx="10" ry="7" fill="${c.fur}"/><ellipse cx="100" cy="144" rx="10" ry="5.5" fill="${c.muz}"/></g>${FACE[p.face]||''}`;
+}
 function bearSVG(p,{umbrella=false,badges=true}={}){
-  const c=FUR[p.bear];
-  const dots=[];for(let y=226;y<=262;y+=6)for(let x=58;x<=142;x+=6){const k=(y-220)/44;dots.push(`<circle cx="${x+((y/6)%2?3:0)}" cy="${y}" r="${(0.6+k*1.1).toFixed(2)}"/>`)}
-  return `<path d="${BASE.shadow}" fill="${INK}" fill-opacity=".1"/>
-  <path d="${BASE.legL}" ${st(c.limb,INK,5)}/><path d="${BASE.legR}" ${st(c.limb,INK,5)}/>
-  <path d="${BASE.earL}" ${st(c.limb,INK,5)}/><path d="${BASE.earR}" ${st(c.limb,INK,5)}/>
-  <circle cx="70" cy="86" r="6" fill="${INK}" fill-opacity=".18"/><circle cx="130" cy="86" r="6" fill="${INK}" fill-opacity=".18"/>
-  <path d="${BASE.body}" ${st(c.fur,INK,5)}/>
-  <g clip-path="url(#bodyClip)" fill="${INK}" fill-opacity=".38">${dots.join('')}</g>
-  <path d="${BASE.armR}" ${st(c.limb,INK,5)}/><path d="${BASE.armL}" ${st(c.limb,INK,5)}/>
-  <path d="${BASE.muzzle}" fill="${c.muz}"/><path d="${BASE.nose}" fill="${INK}"/><ellipse cx="97.5" cy="127" rx="2.4" ry="1.5" fill="#fff"/>
-  ${NECK[p.neck]||''}${badges?(p.skills||[]).slice(0,2).map((s,i)=>badge(s,i?101:67)).join(''):''}${FACE[p.face]||''}${HAT[p.hat]||''}${umbrella?umbrellaSVG(umbrella):''}`;
+  const c=FUR[p.bear]||FUR.polar,b=FUR[p.bear]?p.bear:'polar';
+  return `<image href="${ART_DIR}bear-${b}.png" x="${ART_BOX.x.toFixed(3)}" y="${ART_BOX.y.toFixed(3)}" width="${ART_BOX.w.toFixed(3)}" height="${ART_BOX.h.toFixed(3)}" preserveAspectRatio="none"/>
+  ${faceSwap(p,c)}${NECK[p.neck]||''}${badges?(p.skills||[]).slice(0,2).map((s,i)=>badge(s,i?101:67)).join(''):''}${HAT[p.hat]||''}${umbrella?umbrellaSVG(umbrella):''}`;
 }
 
 
