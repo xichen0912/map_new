@@ -82,7 +82,7 @@ const STICKER={"accessories":{"W":411,"H":698,"L":[162.0,214.0,22],"R":[249.0,21
 const OUTFIT={bike:'bike',firstaid:'firstaid',nert:'nert',electronics:'tech',fixit:'fixit',tools:'tools',asl:'multilingual'};
 function outfitOf(skills){for(const k of (skills||[]))if(OUTFIT[k])return OUTFIT[k];return 'accessories'}
 const FACES=['smile','happy','wink','sleepy','wow'];
-const ACCS=['none','acorn','heart','bandaid','whistle'];
+const ACCS=['none','acorn','heart','bandaid'];
 function faceLayer(m,face){
   const [lx,ly,ew]=m.L,[rx,ry]=m.R,d=rx-lx,e=ew,sw=(e*.3).toFixed(1),I=INK;
   const hide=(x,y)=>`<circle cx="${x}" cy="${y}" r="${(e*.78).toFixed(1)}" fill="${m.fur}"/>`;
