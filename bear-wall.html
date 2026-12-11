@@ -112,7 +112,7 @@ body.ready .layer{transition:opacity 1.6s}
 
   <header class="hud top">
     <div>
-      <p class="place"><i id="liveDot"></i><span id="liveTxt">Jacobs Hall courtyard · connecting…</span></p>
+      <p class="place"><i id="liveDot"></i><span id="liveTxt">Jacobs Hall courtyard</span></p>
       <h1>Berkeley Looks Out</h1>
       <p id="headline"></p>
       <div class="skills" id="skills"></div>
@@ -430,7 +430,7 @@ function apply(){
   svg.querySelector('#wetG').style.opacity=w==='rain'?1:0;
   recast();
   
-  document.getElementById('wx').innerHTML=WXICON[w](t)+`<span>${W_WORD[w]} ${T_WORD[t]}${state.auto&&wxInfo&&wxInfo.temp!=null?` · ${wxInfo.temp}°F`:''}</span>`;renderSrc();
+  document.getElementById('wx').innerHTML=WXICON[w](t)+`<span>${W_WORD[w]} ${T_WORD[t]}${state.auto&&wxInfo&&wxInfo.temp!=null?` ${wxInfo.temp}°F`:''}</span>`;renderSrc();
   document.querySelectorAll('#segTime button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
   document.querySelectorAll('#segWx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));
   document.getElementById('autoBtn').setAttribute('aria-pressed',state.auto);
@@ -631,7 +631,7 @@ setInterval(tick,15000);fetchWx();setInterval(fetchWx,10*60e3);setInterval(()=>c
 drawQR();
 if(new URLSearchParams(location.search).has('test'))window.__onPerson=onPerson;
 const lt=document.getElementById('liveTxt'),ld=document.getElementById('liveDot');
-if(window.BLO&&window.mqtt){BLO.subscribe('req/+/+');BLO.subscribe('acorn/+');BLO.connect({subscribe:true,onOther,onStatus:(up)=>{lt.textContent='Jacobs Hall courtyard · '+(up?'live':'connecting…');ld.classList.toggle('off',!up)},onMessage:onPerson})}else{lt.textContent='Jacobs Hall courtyard · offline';ld.classList.add('off')}
+if(window.BLO&&window.mqtt){BLO.subscribe('req/+/+');BLO.subscribe('acorn/+');BLO.connect({subscribe:true,onOther,onStatus:(up)=>{ld.classList.toggle('off',!up)},onMessage:onPerson})}else{lt.textContent='Jacobs Hall courtyard · offline';ld.classList.add('off')}
 if(document.fonts)document.fonts.ready.then(()=>{renderBears();svg.querySelectorAll('#bubbles .bub').forEach(layoutBubble)});
 
 const panel=document.getElementById('panel'),ctlBtn=document.getElementById('ctlBtn');
