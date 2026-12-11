@@ -452,7 +452,7 @@ function apply(){
   svg.querySelector('#wetG').style.opacity=w==='rain'?1:0;
   recast();
   
-  document.getElementById('wx').innerHTML=WXICON[w](t)+`<span>${W_WORD[w]} ${T_WORD[t]}${state.auto&&wxInfo&&wxInfo.temp!=null?` ${wxInfo.temp}°F`:''}</span>`;renderSrc();
+  document.getElementById('wx').innerHTML=WXICON[w](t)+`<span>${state.auto&&wxInfo&&wxInfo.temp!=null?`${wxInfo.temp}°F`:''}</span>`;renderSrc();
   document.querySelectorAll('#segTime button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
   document.querySelectorAll('#segWx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));
   document.getElementById('autoBtn').setAttribute('aria-pressed',state.auto);
