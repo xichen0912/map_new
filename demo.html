@@ -121,6 +121,7 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .req .acts .sbtn{width:100%;min-height:48px;font-size:16px}
 .meet{display:flex;gap:10px;align-items:center;margin-top:10px;border:3px dashed var(--gold);border-radius:14px;background:var(--gold-soft);padding:10px 12px}
 .meet svg{flex:none;width:26px;height:26px}
+.meet .maps{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:900 14px Nunito,system-ui,sans-serif;text-decoration:none}
 .meet b{display:block;font-size:17px;font-weight:900;line-height:1.2}
 .meet span{font-size:14px;color:var(--grey)}
 .empty{border:3px dashed var(--grey-30);border-radius:18px;padding:18px;text-align:center;color:var(--grey);font-size:15px}
@@ -316,6 +317,12 @@ const bearOf=d=>{const b=(d&&d.bear)||{};return{bear:b.b||'polar',hat:b.h||'none
 const myBear=()=>({b:me.bear,h:'none',nk:'none',f:'happy'});
 const others={},incoming={},outgoing={},seen={},FRESH=3*3600e3;
 const reqTopic=(to,from)=>'req/'+to+'/'+from;
+/* meeting places in Bauer Wurster Hall (room numbers from CED / UC Berkeley Library pages) */
+const SPOTS=['Main entrance · west side, ground level','Env. Design Library · room 210','Material Store · room 277, by the Fab Shop','Ramona’s Café · inside Wurster','1914 Fountain · just south of Wurster'];
+const MAPS='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Bauer Wurster Hall, Berkeley, CA');
+/* every finished help adds one acorn to the building's weekly stash (shown on the wall) */
+function acorn(r,a,b){const key=(r.id||((r.ts||0)+''))+'';BLO.send('acorn/'+key.replace(/[^a-z0-9._-]/gi,''),{ts:Date.now(),a,b});
+  $('toastT').textContent='+1 acorn for the building';$('toastS').textContent='Thanks for looking out. Watch the wall.';$('toast').hidden=false;clearTimeout(acorn.t);acorn.t=setTimeout(()=>{$('toast').hidden=true},3500)}
 const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const onWall=()=>!!me.until&&me.until>Date.now();
 const isLive=d=>!!(d&&d.show&&d.k&&d.k.length&&(!d.until||d.until>Date.now()));
@@ -339,7 +346,7 @@ function onOther(rel,d){
   if(!$('d8').hidden)renderHub();
 }
 const PIN=`<svg viewBox="0 0 26 26"><path d="M13 24s8-7.6 8-13a8 8 0 0 0-16 0c0 5.4 8 13 8 13Z" fill="#fdb515" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13" cy="11" r="3" fill="#fff" stroke="#141414" stroke-width="2"/></svg>`;
-const meetBox=r=>`<div class="meet">${PIN}<div><b>${esc(r.spot||'')}</b><span>${r.at&&r.at>Date.now()+60e3?'at '+hhmm(r.at):'now'}</span></div></div>`;
+const meetBox=r=>`<div class="meet">${PIN}<div style="flex:1"><b>${esc(r.spot||'')}</b><span>${r.at&&r.at>Date.now()+60e3?'at '+hhmm(r.at):'now'}</span></div><a class="maps" href="${MAPS}" target="_blank" rel="noopener">Map</a></div>`;
 const whoRow=(d,h3)=>`<div class="who"><span class="pic">${ava(bearOf(d),52)}</span><h3>${h3}</h3></div>`;
 function renderHub(){
   /* incoming */
@@ -374,9 +381,9 @@ $('d8').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.da
   if(D.ask)openAsk(D.ask,others[D.ask]);
   else if(D.acc)openAccept(D.acc,incoming[D.acc]);
   else if(D.dec)answer(D.dec,incoming[D.dec],{status:'declined'});
-  else if(D.doneIn){BLO.send(reqTopic(me.id,D.doneIn),null);delete incoming[D.doneIn];renderHub()}
+  else if(D.doneIn){const r=incoming[D.doneIn];if(r)acorn(r,me.id,D.doneIn);BLO.send(reqTopic(me.id,D.doneIn),null);delete incoming[D.doneIn];renderHub()}
   else if(D.otw){const r=outgoing[D.otw];const n={...r,status:'otw',ts:Date.now()};outgoing[D.otw]=n;BLO.send(reqTopic(D.otw,me.id),n);renderHub()}
-  else if(D.clear){BLO.send(reqTopic(D.clear,me.id),null);delete outgoing[D.clear];renderHub()}
+  else if(D.clear){const r=outgoing[D.clear];if(r&&(r.status==='accepted'||r.status==='otw')&&b.textContent.trim()==='Done')acorn(r,D.clear,me.id);BLO.send(reqTopic(D.clear,me.id),null);delete outgoing[D.clear];renderHub()}
   else if(b.id==='toggleMe'){if(onWall()){BLO.publish(me.id,null);me.until=0;me.help=0;store.set('me',me)}else{me.until=Date.now()+2*3600e3;publish()}renderHub()}
 };
 /* bottom sheets */
@@ -394,19 +401,19 @@ function openAsk(id,d){if(!d)return;let kind=d.k[0];
     <button class="btn" type="button" id="sendAsk">Send request</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
     s.querySelector('#kChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;kind=c.dataset.k;pick(s.querySelector('#kChips'),c)};
-    s.querySelector('#sendAsk').onclick=()=>{const r={v:1,from:{n:me.n,k:myK(),o:me.ownOn.join(', ').slice(0,24),bear:myBear()},to:{n:d.n,bear:d.bear},kind,note:s.querySelector('#askNote').value.trim().slice(0,80),status:'pending',ts:Date.now()};
+    s.querySelector('#sendAsk').onclick=()=>{const r={v:1,id:me.id.slice(0,6)+Date.now().toString(36),from:{n:me.n,k:myK(),o:me.ownOn.join(', ').slice(0,24),bear:myBear()},to:{n:d.n,bear:d.bear},kind,note:s.querySelector('#askNote').value.trim().slice(0,80),status:'pending',ts:Date.now()};
       outgoing[id]=r;BLO.send(reqTopic(id,me.id),r);closeSheet2();renderHub()};
   })}
-function openAccept(fid,r){if(!r)return;let spot=BLO.SPOTS[0],mins=0;
+function openAccept(fid,r){if(!r)return;let spot=SPOTS[0],mins=0;
   openSheet2(`<div class="hd"><h2 id="s2T">Where should you meet?</h2><button class="x" type="button" data-x aria-label="Close">×</button></div>
     <p class="small">${esc((r.from&&r.from.n)||'They')} will see this right away.</p>
     <label class="f">Place in the building</label>
-    <div class="chips col" id="spotChips">${BLO.SPOTS.map((p,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===0}">${esc(p)}<span class="chk"></span></button>`).join('')}</div>
+    <div class="chips col" id="spotChips">${SPOTS.map((p,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===0}">${esc(p)}<span class="chk"></span></button>`).join('')}</div>
     <label class="f">When</label>
     <div class="chips" id="whenChips">${[[0,'Now'],[10,'In 10 min'],[30,'In 30 min']].map(([m,t])=>`<button class="chip" type="button" data-m="${m}" aria-pressed="${m===0}">${t}<span class="chk"></span></button>`).join('')}</div>
     <button class="btn" type="button" id="sendPlace">Send place</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
-    s.querySelector('#spotChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;spot=BLO.SPOTS[+c.dataset.i];pick(s.querySelector('#spotChips'),c)};
+    s.querySelector('#spotChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;spot=SPOTS[+c.dataset.i];pick(s.querySelector('#spotChips'),c)};
     s.querySelector('#whenChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;mins=+c.dataset.m;pick(s.querySelector('#whenChips'),c)};
     s.querySelector('#sendPlace').onclick=()=>{answer(fid,r,{status:'accepted',spot,at:Date.now()+mins*60e3});closeSheet2()};
   })}
@@ -414,7 +421,7 @@ function openAccept(fid,r){if(!r)return;let spot=BLO.SPOTS[0],mins=0;
 $('putMe').onclick=()=>{me.until=Date.now()+2*3600e3;me.help=0;publish();show('d4')};
 $('canHelp').onclick=()=>{me.help=Date.now();publish();show('d6')};
 $('notNow').onclick=()=>{me.help=0;publish();show('d7')};
-$('toast').onclick=()=>{$('toast').hidden=true;show('d8')};
+$('toast').onclick=()=>{$('toast').hidden=true;if(!$('toastT').textContent.startsWith('+1'))show('d8')};
 $('leave').onclick=$('leave2').onclick=$('leave3').onclick=()=>{BLO.publish(me.id,null);me.until=0;me.help=0;store.set('me',me);show('d1')};
 
 const last=store.get('screen');show(ORDER.includes(last)&&last!=='d1'&&me.until>Date.now()?last:'d1');

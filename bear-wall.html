@@ -103,6 +103,7 @@ body.ready .layer{transition:opacity 1.6s}
 @media (max-width:640px){.bottom{flex-direction:column;align-items:stretch}.stash{width:auto}}
 /* hidden on the projection (Dec 2): headline + skill counts, weather status, activity feed, quiet count */
 #headline,#skills,#src,.ticker,.quietline{display:none!important}
+#pinUI{position:fixed;inset:0;z-index:99999;user-select:none;-webkit-user-select:none}body.pinning{user-select:none;-webkit-user-select:none}#pinUI .h{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fdb515;border:3px solid #141414;cursor:grab;touch-action:none}#pinUI .hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#141414;color:#fff;font:800 18px Nunito,system-ui,sans-serif;padding:12px 18px;border-radius:14px}
 </style>
 </head>
 <body class="day">
@@ -126,7 +127,7 @@ body.ready .layer{transition:opacity 1.6s}
 
   <footer class="hud bottom">
     <div class="stash">
-      <div class="row"><span><b id="stashTxt">24</b> of 100 acorns this week</span><span>Jacobs stash</span></div>
+      <div class="row"><span><b id="stashTxt">24</b> of 100 acorns this week</span><span>1 acorn = 1 help</span></div>
       <div class="bar"><i id="stashBar"></i></div>
     </div>
     <div class="ticker"><i></i><span id="tick"></span></div>
@@ -162,7 +163,7 @@ const {BASE,ICON,UMB_STYLES,bearSVG}=window.BEAR;const SKILLS=[...window.BEAR.SK
 /* ── slots on the plaza: front rows are bigger ── */
 const SLOTS=[
   {x:560,y:640,h:150},{x:1110,y:635,h:150},{x:820,y:700,h:172},{x:1300,y:700,h:178},{x:330,y:748,h:196},
-  {x:1010,y:758,h:200},{x:690,y:612,h:132},{x:960,y:606,h:132},{x:175,y:690,h:172}
+  {x:1010,y:758,h:200},{x:690,y:612,h:132},{x:960,y:606,h:132}
 ];
 /* sample bears from the playtest app: shown only until a real person checks in (or always with ?demo=1) */
 const SAMPLE=[
@@ -189,7 +190,7 @@ const SAY={
   fixit:{any:['I can fix things','Wobbly chair? I have tools'],rain:['Spare umbrella here'],night:['Still in studio, ask me'],fog:['Need a hand?']},
   mood:{morning:['Morning, Jacobs','Coffee run, need anything?'],day:['Need a hand?'],evening:['Heading out soon, need a hand?'],night:['You okay up there?'],rain:['Sharing my umbrella'],cloudy:['Need a hand?'],fog:['Can’t see the bay either'],clear:['I’ve got you']}
 };
-function linesFor(p,t,w){const o=[];if(p.skills.includes('other')&&p.other)o.push(`I can help with ${p.other}`,`Ask me about ${p.other}`,`I can help with ${p.other}`);for(const s of p.skills){const S=SAY[s];if(!S)continue;o.push(...S.any);if(S[w])o.push(...S[w]);if(t==='night')o.push(...S.night,...S.night)}o.push(...(SAY.mood[t]||[]),...(SAY.mood[w]||[]));return o}
+function linesFor(p,t,w){if(p.oem)return OEM_LINES.slice();const o=[];if(p.skills.includes('other')&&p.other)o.push(`I can help with ${p.other}`,`Ask me about ${p.other}`,`I can help with ${p.other}`);for(const s of p.skills){const S=SAY[s];if(!S)continue;o.push(...S.any);if(S[w])o.push(...S[w]);if(t==='night')o.push(...S.night,...S.night)}o.push(...(SAY.mood[t]||[]),...(SAY.mood[w]||[]));return o}
 
 /* palettes: sky stops, facade, glass, plaza, foliage, ambient tint */
 // one hue family per time of day; ramp c0 (lightest) → c4 (darkest)
@@ -337,11 +338,13 @@ function build(){
     <rect x="-100" y="520" width="1800" height="120" rx="60" opacity=".45"/>
   </g>
   <circle id="sunwash" class="layer" r="1100" fill="url(#wash)" style="mix-blend-mode:screen;pointer-events:none"/>
+  <g id="uni"></g>
   <g id="spot"></g>
   <g id="bears"></g>
   <g id="rain" class="layer" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".5">${drops}</g>
   <g id="bubbles"></g>
   <g id="link"></g>
+  <g id="meets"></g>
   <g id="callout"></g>
   <rect width="1600" height="900" filter="url(#grain)" opacity=".035" style="mix-blend-mode:multiply;pointer-events:none"/>`;
 }
@@ -352,11 +355,11 @@ function bearTop(p){return p.y-(286-(p.hat==='tophat'?14:p.hat?60:72))*(p.h/300)
 function renderBears(){
   const g=svg.querySelector('#bears'),umb=state.w==='rain',night=state.t==='night';
   g.innerHTML=[...PEOPLE].sort((a,b)=>a.y-b.y).map((p,i)=>{const s=p.h/300,tr=`translate(${p.x-100*s} ${p.y-286*s}) scale(${s})`;
-    const R=PAL[state.t].ramp,st0=UMB_STYLES[(p.slot??PEOPLE.indexOf(p))%UMB_STYLES.length];const art=bearSVG(p,{umbrella:umb?{...st0,a:state.t==='night'?'#3b6a95':R[4],b:state.t==='night'?'#6b9bc1':R[3]}:false,badges:false});
+    const R=PAL[state.t].ramp,st0=UMB_STYLES[(p.slot??PEOPLE.indexOf(p))%UMB_STYLES.length];let art=bearSVG(p,{umbrella:umb&&!p.oem?{...st0,a:state.t==='night'?'#3b6a95':R[4],b:state.t==='night'?'#6b9bc1':R[3]}:false,badges:false});if(p.oem)art=art+VEST+HELMET;
     const refl=umb?`<g transform="translate(${p.x-100*s} ${p.y+286*s-10}) scale(${s} ${-s})" opacity=".16">${art}</g>`:'';
     const dir={morning:1,day:.15,evening:-1,night:0}[state.t],sh=(state.w==='clear'?1:state.w==='cloudy'?.45:0)*(dir?1:0);
     const lshadow=sh?`<ellipse cx="${(p.x+dir*p.h*.34).toFixed(1)}" cy="${(p.y-3).toFixed(1)}" rx="${(p.h*(Math.abs(dir)>.5?.42:.2)).toFixed(1)}" ry="${(p.h*.05).toFixed(1)}" fill="${INK}" opacity="${(.14*sh).toFixed(2)}"/>`:'';
-    return `${lshadow}${refl}<g data-id="${p.id}" transform="${tr}"><g class="popw">${night||state.t==='evening'?`<ellipse cx="100" cy="282" rx="110" ry="34" fill="url(#warm)"/>`:''}<g class="bob" style="animation-delay:-${(i*.61).toFixed(2)}s">${art}</g></g></g>${tag(p)}`}).join('');
+    return `${lshadow}${refl}<g data-id="${p.id}" transform="${tr}"><g class="popw">${night||state.t==='evening'?`<ellipse cx="100" cy="282" rx="110" ry="34" fill="url(#warm)"/>`:''}<g class="bob" style="animation-delay:-${(i*.61).toFixed(2)}s">${art}</g></g></g>${p.oem?oemTag(p):tag(p)}`}).join('');
 }
 
 const SHOW_NAMES=false; // nicknames stay on the phone only
@@ -503,14 +506,14 @@ function recast(newId){
   shown.sort((a,b)=>(msgs[a.id].ts||0)-(msgs[b.id].ts||0));
   const placed=[];for(const p of shown){if(slotOf[p.id]==null){const free=SLOTS.findIndex((_,i)=>!used.has(i));if(free<0)continue;slotOf[p.id]=free;used.add(free)}placed.push({...p,slot:slotOf[p.id],...SLOTS[slotOf[p.id]]})}
   const samples=(DEMO||!placed.length)?SAMPLE.filter(s=>!placed.some(p=>p.slot===SAMPLE.indexOf(s))).map((s,i)=>({...s,slot:SAMPLE.indexOf(s)})):[];
-  PEOPLE=[...placed,...samples];
+  PEOPLE=[...placed,...samples,OEM];
   const helper=helperId();
   if(helper&&!PEOPLE.some(p=>p.id==='pip')){const used2=new Set(PEOPLE.map(p=>p.slot));const fs=SLOTS.findIndex((_,i)=>!used2.has(i));const pip=SAMPLE.find(x=>x.id==='pip');if(pip&&fs>=0)PEOPLE.push({...pip,slot:fs,...SLOTS[fs]})}
   const real=[...shown,...quiet],counted=placed.length||quiet.length?real:samples;
   renderLegend(counted);
   document.getElementById('quiet').textContent=quiet.length;
   document.getElementById('sampleNote').hidden=!samples.length;
-  document.getElementById('stashTxt').textContent=Math.min(100,23+seen.size);document.getElementById('stashBar').style.width=Math.min(100,23+seen.size)+'%';
+  renderStash();
   headline(counted.length);
   renderBears();drawExtras();
   if(newId){const g=svg.querySelector(`#bears [data-id="${newId}"] .popw`);if(g){g.classList.add('pop')}cycleBubbles(newId)}else cycleBubbles();
@@ -534,8 +537,8 @@ function onPerson(id,d){
 let manualLink=false;
 function helperId(){let best=null,ts=0;for(const [id,d] of Object.entries(msgs)){if(isLive(d)&&d.show&&d.help==='pip'&&(d.helpTs||0)>Date.now()-15*60e3&&(d.helpTs||0)>ts){best=id;ts=d.helpTs}}
   if(!best&&manualLink){const j=justJoined();best=j?j.id:(PEOPLE.find(p=>p.id!=='pip')||{}).id||null}return best}
-function linkIds(){const h=helperId(),j=justJoined();return [...(h?['pip',h]:[]),...(j?[j.id]:[])]}
-function justJoined(){let best=null,ts=0;for(const p of PEOPLE){if(!p.live)continue;const d=msgs[p.id];if((d.ts||0)>ts){ts=d.ts;best=p}}return best&&ts>Date.now()-3*60e3?best:null}
+function linkIds(){const h=helperId(),j=justJoined();return [...(h?['pip',h]:[]),...(j?[j.id]:[]),...meetIds()]}
+function justJoined(){let best=null,ts=0;const mt=new Set(meetIds());for(const p of PEOPLE){if(!p.live||mt.has(p.id))continue;const d=msgs[p.id];if((d.ts||0)>ts){ts=d.ts;best=p}}return best&&ts>Date.now()-3*60e3?best:null}
 const SHORT={bike:'Bike',firstaid:'First aid',fixit:'Fix-it',nert:'NERT',umbrella:'Umbrella',charger:'Power bank',epipen:'EpiPen',tools:'Tools',asl:'ASL',electronics:'Tech',other:'Other'};
 function shortWord(k,p){return SHORT[k]||SKLABEL[k]||k}
 /* icon on top, one short word under each, no counts */
@@ -550,6 +553,45 @@ function pillSVG(x,y,label,items,gold){
   tagCtx.font='800 22px Nunito, system-ui, sans-serif';const iw=items.length*34;
   const tw=Math.ceil(tagCtx.measureText(label).width),w=iw+tw+46,h=54;x=Math.max(16,Math.min(1584-w,x-w/2));
   return {w,x,svg:`<g transform="translate(${x.toFixed(1)} ${y})"><rect width="${w}" height="${h}" rx="27" fill="#fffdf6" stroke="${gold?'#fdb515':INK}" stroke-width="${gold?4:2}"/>${items.map((k,i)=>`<g transform="translate(${30+i*34} 27) scale(.95)"><circle r="14" fill="#fff" stroke="${INK}" stroke-width="2" stroke-dasharray="3.5 2.5"/><g transform="scale(.82)">${ICON[k]||ICON.other}</g></g>`).join('')}<text x="${18+iw+12}" y="35" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="22" fill="${INK}">${escX(label)}</text></g>`};
+}
+/* ── OEM "Mama Bear": a resource, not an overseer. Fixed spot, own lines ── */
+const OEM={id:'oem',oem:true,n:'OEM',bear:'grizzly',hat:'none',neck:'none',face:'happy',skills:[],x:150,y:700,h:176};
+const OEM_LINES=['Ask me what this building has','I know where the AED is','First-aid kit? I can point you','In an emergency, follow the signs out','I share resources, you share skills'];
+const HELMET=`<g><path d="M48 116C46 70 154 70 152 116Z" fill="#fdb515" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M100 76V114M74 82l-4 32M126 82l4 32" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".55"/><rect x="34" y="110" width="132" height="14" rx="7" fill="#fdb515" stroke="${INK}" stroke-width="5"/></g>`;
+const VEST=`<g clip-path="url(#bodyClip)"><path d="M40 170L84 150L100 200L116 150L160 170V270H40Z" fill="#f08a24" opacity=".92"/><path d="M48 214H152M48 236H152" stroke="#fff6c8" stroke-width="8"/></g>`;
+function oemTag(p){const w=74,h=26,x=p.x-w/2,y=p.y+6;return `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="13" fill="${'#003262'}" stroke="${INK}" stroke-width="1.5"/><text x="${w/2}" y="18" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="13" letter-spacing="1" fill="#fff">OEM</text></g>`}
+/* ── things the university provides and maintains: fixed points, separate from student bears ── */
+const UNI=[{x:1512,y:640,k:'bike',t:'Bike pump'},{x:742,y:552,k:'firstaid',t:'AED + first aid'},{x:430,y:566,k:'charger',t:'Charging'}];
+function drawUni(){svg.querySelector('#uni').innerHTML=UNI.map(u=>{tagCtx.font='800 12px Nunito, system-ui, sans-serif';const tw=Math.ceil(tagCtx.measureText(u.t).width),w=tw+40,h=24;
+  return `<g transform="translate(${u.x} ${u.y})"><path d="M0 0V-34" stroke="${INK}" stroke-width="3"/><ellipse cx="0" cy="1" rx="12" ry="3" fill="${INK}" opacity=".2"/><g transform="translate(0 -48)"><rect x="${-w/2}" y="-${h/2}" width="${w}" height="${h}" rx="${h/2}" fill="#003262" stroke="${INK}" stroke-width="1.5"/><g transform="translate(${-w/2+14} 0) scale(.5)"><circle r="16" fill="#fff"/>${ICON[u.k]}</g><text x="${-w/2+28}" y="4" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="12" fill="#fff">${escX(u.t)}</text></g></g>`}).join('')}
+/* ── meet-ups from the phones: req/<to>/<from>; accepted ones are drawn as a link between the two bears ── */
+const reqs={},acorns={};
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
+function acornCount(){const ws=weekStart();return Object.values(acorns).filter(a=>a&&a.ts>=ws).length}
+function renderStash(){const n=Math.min(100,23+acornCount());document.getElementById('stashTxt').textContent=n;document.getElementById('stashBar').style.width=n+'%'}
+function onOther(rel,d){
+  let m=rel.match(/^req\/([^/]+)\/([^/]+)$/);
+  if(m){const key=m[1]+'/'+m[2];const p=reqs[key];if(d&&p&&(p.ts||0)>(d.ts||0))return;if(d)reqs[key]={...d,to_id:m[1],from_id:m[2]};else delete reqs[key];drawExtras();cycleBubbles();return}
+  m=rel.match(/^acorn\/(.+)$/);
+  if(m){const isNew=d&&!acorns[m[1]];if(d)acorns[m[1]]=d;else delete acorns[m[1]];renderStash();
+    if(isNew&&d.ts>Date.now()-60e3){const pair=[d.a,d.b].map(id=>svg.querySelector(`#bears [data-id="${id}"] .popw`)).filter(Boolean);(pair.length?pair:[]).forEach(g=>{g.classList.remove('pop');void g.getBBox();g.classList.add('pop')})}}
+}
+function activeMeets(){const now=Date.now();return Object.values(reqs).filter(r=>(r.status==='accepted'||r.status==='otw')&&now-(r.ts||0)<90*60e3).sort((a,b)=>(b.ts||0)-(a.ts||0))}
+function meetIds(){return activeMeets().flatMap(r=>[r.to_id,r.from_id])}
+function drawMeets(){
+  const g=svg.querySelector('#meets');if(!g)return;let out='';const used=new Set();
+  for(const r of activeMeets()){
+    const a=PEOPLE.find(p=>p.id===r.to_id),b=PEOPLE.find(p=>p.id===r.from_id);if(!a||!b||used.has(a.id)||used.has(b.id))continue;used.add(a.id);used.add(b.id);
+    const top=p=>(state.w==='rain'?p.y-(286+82)*(p.h/300):bearTop(p))-8;
+    const sx=a.x,sy=top(a),ex=b.x,ey=top(b),mx=(sx+ex)/2,my=Math.min(sy,ey)-120;
+    const spot=String(r.spot||'').split('·')[0].trim()||'Here';
+    const when=r.status==='otw'?'on the way':(r.at&&r.at>Date.now()+60e3?'in '+Math.round((r.at-Date.now())/60e3)+' min':'now');
+    tagCtx.font='800 17px Nunito, system-ui, sans-serif';const label=`Meeting · ${spot} · ${when}`,tw=Math.ceil(tagCtx.measureText(label).width),pw=tw+52,ph=36;
+    const lx=Math.max(16,Math.min(1584-pw,mx-pw/2)),ly=(sy+ey)/4+my/2-ph/2-6;
+    out+=`<path class="dash" d="M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="${sx}" cy="${sy}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/>`
+      +`<g transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)})"><rect width="${pw}" height="${ph}" rx="${ph/2}" fill="#fffdf6" stroke="#fdb515" stroke-width="3"/><path transform="translate(14 7) scale(.85)" d="M13 24s8-7.6 8-13a8 8 0 0 0-16 0c0 5.4 8 13 8 13Z" fill="#fdb515" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="25" cy="16.4" r="2.6" fill="#fff" stroke="${INK}" stroke-width="1.6"/><text x="40" y="24" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="17" fill="${INK}">${escX(label)}</text></g>`;
+  }
+  g.innerHTML=out;
 }
 function drawExtras(){
   const co=svg.querySelector('#callout'),lk=svg.querySelector('#link'),sp=svg.querySelector('#spot');co.innerHTML='';lk.innerHTML='';sp.innerHTML='';
@@ -572,6 +614,7 @@ function drawExtras(){
     lk.innerHTML=`<path class="dash" d="M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="${sx}" cy="${sy}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/>`+pl.svg;
     document.getElementById('headline').textContent=`Pip needs a hand, and ${SHOW_NAMES&&hp.n?hp.n:'a neighbor'} can help.`;
   }
+  drawMeets();
 }
 function headline(n){const {t,w}=state;document.getElementById('headline').textContent=n?`${W_WORD[w]} ${T_WORD[t]}. ${n} ${n===1?'person':'people'} nearby can lend a hand.`:`${W_WORD[w]} ${T_WORD[t]}. Be the first to check in.`}
 
@@ -579,7 +622,7 @@ function headline(n){const {t,w}=state;document.getElementById('headline').textC
 function drawQR(){try{const u=new URL('demo.html',location.href);u.search=location.search.replace(/([?&])demo(=[^&]*)?&?/,'$1').replace(/[?&]$/,'');
   const q=qrcode(0,'M');q.addData(u.href);q.make();const n=q.getModuleCount();let r='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))r+=`M${x} ${y}h1v1h-1z`;
   document.getElementById('qr').innerHTML=`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${r}" fill="#141414"/></svg>`;document.getElementById('qr').title=u.href}catch(e){document.getElementById('qr').textContent='QR unavailable'}}
-build();
+build();drawUni();
 state.auto=true;
 fromHash();if(state.auto)state.t=clockTime();
 apply();tick();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ready')));
@@ -587,9 +630,31 @@ setInterval(tick,15000);fetchWx();setInterval(fetchWx,10*60e3);setInterval(()=>c
 drawQR();
 if(new URLSearchParams(location.search).has('test'))window.__onPerson=onPerson;
 const lt=document.getElementById('liveTxt'),ld=document.getElementById('liveDot');
-if(window.BLO&&window.mqtt){BLO.connect({subscribe:true,onStatus:(up)=>{lt.textContent='Jacobs Hall courtyard · '+(up?'live':'connecting…');ld.classList.toggle('off',!up)},onMessage:onPerson})}else{lt.textContent='Jacobs Hall courtyard · offline';ld.classList.add('off')}
+if(window.BLO&&window.mqtt){BLO.subscribe('req/+/+');BLO.subscribe('acorn/+');BLO.connect({subscribe:true,onOther,onStatus:(up)=>{lt.textContent='Jacobs Hall courtyard · '+(up?'live':'connecting…');ld.classList.toggle('off',!up)},onMessage:onPerson})}else{lt.textContent='Jacobs Hall courtyard · offline';ld.classList.add('off')}
 if(document.fonts)document.fonts.ready.then(()=>{renderBears();svg.querySelectorAll('#bubbles .bub').forEach(layoutBubble)});
 
+/* ── corner pin: drag 4 corners so the projection fits a physical model (K toggles, 0 resets) ── */
+let pin=(()=>{try{return JSON.parse(localStorage.getItem('blo-pin'))}catch(e){return null}})(),pinOn=false,pinUI=null;
+function adj(m){return[m[4]*m[8]-m[5]*m[7],m[2]*m[7]-m[1]*m[8],m[1]*m[5]-m[2]*m[4],m[5]*m[6]-m[3]*m[8],m[0]*m[8]-m[2]*m[6],m[2]*m[3]-m[0]*m[5],m[3]*m[7]-m[4]*m[6],m[1]*m[6]-m[0]*m[7],m[0]*m[4]-m[1]*m[3]]}
+function mm(a,b){const c=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){let s=0;for(let k=0;k<3;k++)s+=a[3*i+k]*b[3*k+j];c[3*i+j]=s}return c}
+function mv(m,v){return[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]]}
+function basis(p){const m=[p[0][0],p[1][0],p[2][0],p[0][1],p[1][1],p[2][1],1,1,1],v=mv(adj(m),[p[3][0],p[3][1],1]);return mm(m,[v[0],0,0,0,v[1],0,0,0,v[2]])}
+function applyPin(){const b=document.body,W=innerWidth,H=innerHeight;
+  if(!pin){b.style.transform='';return}
+  const src=[[0,0],[W,0],[0,H],[W,H]],dst=pin.map(([x,y])=>[x*W,y*H]);
+  let t=mm(basis(dst),adj(basis(src)));t=t.map(v=>v/t[8]);
+  b.style.transformOrigin='0 0';b.style.transform=`matrix3d(${[t[0],t[3],0,t[6],t[1],t[4],0,t[7],0,0,1,0,t[2],t[5],0,t[8]].join(',')})`}
+function drawPin(){if(!pinUI)return;const P=pin||[[0,0],[1,0],[0,1],[1,1]],W=innerWidth,H=innerHeight;
+  pinUI.querySelectorAll('.h').forEach((h,i)=>{h.style.left=(P[i][0]*W)+'px';h.style.top=(P[i][1]*H)+'px'});
+  const o=[0,1,3,2].map(i=>`${P[i][0]*W},${P[i][1]*H}`).join(' ');pinUI.querySelector('polygon').setAttribute('points',o)}
+function pinMode(on){pinOn=on;document.body.classList.toggle('pinning',on);if(pinUI){pinUI.remove();pinUI=null}if(!on)return;
+  pinUI=document.createElement('div');pinUI.id='pinUI';
+  pinUI.innerHTML=`<svg style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none"><polygon fill="none" stroke="#fdb515" stroke-width="3" stroke-dasharray="10 8"/></svg>${[0,1,2,3].map(i=>`<div class="h" data-i="${i}"></div>`).join('')}<div class="hint">Drag the 4 corners onto the model · K to finish · 0 to reset</div>`;
+  document.documentElement.appendChild(pinUI);drawPin();
+  pinUI.querySelectorAll('.h').forEach(h=>h.addEventListener('pointerdown',e=>{e.preventDefault();h.setPointerCapture(e.pointerId);const i=+h.dataset.i;
+    const mv2=ev=>{pin=pin||[[0,0],[1,0],[0,1],[1,1]];pin[i]=[Math.min(1,Math.max(0,ev.clientX/innerWidth)),Math.min(1,Math.max(0,ev.clientY/innerHeight))];applyPin();drawPin();try{localStorage.setItem('blo-pin',JSON.stringify(pin))}catch(err){}};
+    h.addEventListener('pointermove',mv2);h.addEventListener('pointerup',()=>h.removeEventListener('pointermove',mv2),{once:true})}))}
+applyPin();addEventListener('resize',()=>{applyPin();drawPin()});
 const panel=document.getElementById('panel'),ctlBtn=document.getElementById('ctlBtn');
 ctlBtn.addEventListener('click',()=>{panel.hidden=!panel.hidden;ctlBtn.setAttribute('aria-expanded',!panel.hidden)});
 document.getElementById('segTime').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.auto=false;state.t=b.dataset.t;apply();tick()});
@@ -601,6 +666,8 @@ window.addEventListener('hashchange',()=>{if(fromHash()){apply();tick()}});
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
   const T={'1':'morning','2':'day','3':'evening','4':'night'},Wk={q:'clear',w:'cloudy',e:'rain',r:'fog'};
+  if(k==='k'){pinMode(!pinOn);return}
+  if(pinOn&&k==='0'){pin=null;try{localStorage.removeItem('blo-pin')}catch(err){}applyPin();drawPin();return}
   if(k==='p'){manualLink=!manualLink;recast();return}
   if(T[k]){state.auto=false;state.t=T[k];apply();tick()}
   else if(Wk[k]){state.auto=false;state.w=Wk[k];apply();tick()}
