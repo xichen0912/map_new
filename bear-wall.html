@@ -26,6 +26,7 @@ body.evening{--scrim:rgba(20,22,48,.35);--scrim-b:rgba(20,18,30,.55)}
 body.night{--scrim:rgba(3,8,20,.4);--scrim-b:rgba(3,8,20,.6)}
 .hud{position:absolute;left:0;right:0;pointer-events:none;padding:clamp(16px,2.8vw,48px) clamp(18px,3.4vw,60px);display:flex;justify-content:space-between;gap:24px;color:var(--hud);transition:color 1s}
 .top{top:0;align-items:flex-start}
+.place[hidden]{display:none!important}
 .place{margin:0 0 .5em;font-size:clamp(12px,1vw,16px);font-weight:600;color:var(--hud-2);display:flex;align-items:center;gap:.6em}
 .place i{width:.55em;height:.55em;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(253,181,21,.25);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(253,181,21,0)}}
@@ -116,7 +117,7 @@ body.ready .layer{transition:opacity 1.6s}
 
   <header class="hud top">
     <div>
-      <p class="place"><i id="liveDot"></i><span id="liveTxt">Jacobs Hall courtyard</span></p>
+      <p class="place" hidden><i id="liveDot"></i><span id="liveTxt">Jacobs Hall courtyard</span></p>
       <h1>Berkeley Looks Out</h1>
       <p id="headline"></p>
       <div class="skills" id="skills"></div>
