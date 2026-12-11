@@ -166,12 +166,12 @@ const SLOTS=[
 ];
 /* sample bears from the playtest app: shown only until a real person checks in (or always with ?demo=1) */
 const SAMPLE=[
-  {id:'spokes',n:'Spokes',bear:'polar',hat:'bucket',neck:'scarf',face:'happy',skills:['bike','firstaid']},
-  {id:'remy',n:'Remy',bear:'sun',hat:'tophat',neck:'bowtie',face:'happy',skills:['firstaid','fixit']},
-  {id:'basil',n:'Basil',bear:'grizzly',hat:'bucket',neck:'none',face:'dot',skills:['bike','fixit']},
-  {id:'wren',n:'Wren',bear:'panda',hat:'tophat',neck:'bowtie',face:'dot',skills:['fixit']},
-  {id:'pip',n:'Pip',bear:'panda',hat:'none',neck:'beads',face:'happy',skills:['fixit']},
-  {id:'juniper',n:'Juniper',bear:'grizzly',hat:'bow',neck:'beads',face:'sleepy',skills:['firstaid']}
+  {id:'spokes',n:'Spokes',face:'happy',acc:'none',skills:['bike','firstaid']},
+  {id:'remy',n:'Remy',face:'smile',acc:'blush',skills:['firstaid','fixit']},
+  {id:'basil',n:'Basil',face:'wink',acc:'glasses',skills:['electronics','fixit']},
+  {id:'wren',n:'Wren',face:'smile',acc:'none',skills:['asl']},
+  {id:'pip',n:'Pip',face:'smile',acc:'flower',skills:['fixit']},
+  {id:'juniper',n:'Juniper',face:'sleepy',acc:'star',kit:['umbrella'],skills:['umbrella']}
 ].map((p,i)=>({...p,sample:true,...SLOTS[i]}));
 const DEMO=new URLSearchParams(location.search).has('demo');
 let PEOPLE=SAMPLE.slice();
@@ -354,7 +354,7 @@ function bearTop(p){return p.y-(286-(p.hat==='tophat'?14:p.hat?60:72))*(p.h/300)
 function renderBears(){
   const g=svg.querySelector('#bears'),umb=state.w==='rain',night=state.t==='night';
   g.innerHTML=[...PEOPLE].sort((a,b)=>a.y-b.y).map((p,i)=>{const s=p.h/300,tr=`translate(${p.x-100*s} ${p.y-286*s}) scale(${s})`;
-    const R=PAL[state.t].ramp,st0=UMB_STYLES[(p.slot??PEOPLE.indexOf(p))%UMB_STYLES.length];let art=bearSVG(p,{umbrella:umb&&!p.oem?{...st0,a:state.t==='night'?'#3b6a95':R[4],b:state.t==='night'?'#6b9bc1':R[3]}:false,badges:false});if(p.oem)art=art+VEST+HELMET;
+    const R=PAL[state.t].ramp,st0=UMB_STYLES[(p.slot??PEOPLE.indexOf(p))%UMB_STYLES.length];let art=bearSVG(p,{umbrella:umb&&!p.oem?{...st0,a:state.t==='night'?'#3b6a95':R[4],b:state.t==='night'?'#6b9bc1':R[3]}:false,badges:false});
     const refl=umb?`<g transform="translate(${p.x-100*s} ${p.y+286*s-10}) scale(${s} ${-s})" opacity=".16">${art}</g>`:'';
     const dir={morning:1,day:.15,evening:-1,night:0}[state.t],sh=(state.w==='clear'?1:state.w==='cloudy'?.45:0)*(dir?1:0);
     const lshadow=sh?`<ellipse cx="${(p.x+dir*p.h*.34).toFixed(1)}" cy="${(p.y-3).toFixed(1)}" rx="${(p.h*(Math.abs(dir)>.5?.42:.2)).toFixed(1)}" ry="${(p.h*.05).toFixed(1)}" fill="${INK}" opacity="${(.14*sh).toFixed(2)}"/>`:'';
@@ -496,7 +496,7 @@ function hashPick(id,arr){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0
 function isLive(d){return !!(d&&typeof d==='object'&&Array.isArray(d.k)&&d.k.length&&(!d.until||d.until>Date.now()))}
 function toBear(id,d){const b=d.bear||{},O=window.BEAR.OPTIONS;
   const skills=[...new Set(d.k.map(k=>KIND2SKILL[k]).filter(Boolean))].slice(0,3);
-  return {id,live:true,n:String(d.n||'').slice(0,14),other:String(d.o||'').trim().slice(0,24),bear:O.bear.includes(b.b)?b.b:hashPick(id,O.bear),hat:O.hat.includes(b.h)?b.h:hashPick(id+'h',O.hat),neck:O.neck.includes(b.nk)?b.nk:hashPick(id+'n',O.neck),face:O.face.includes(b.f)?b.f:hashPick(id+'f',O.face),skills:skills.length?skills:['fixit']}}
+  return {id,live:true,n:String(d.n||'').slice(0,14),other:String(d.o||'').trim().slice(0,24),kit:d.k,acc:O.acc.includes(b.a)?b.a:'none',face:O.face.includes(b.f)?b.f:'smile',_oldface:O.face.includes(b.f)?b.f:hashPick(id+'f',O.face),skills:skills.length?skills:['fixit']}}
 function realPeople(){const shown=[],quiet=[];for(const [id,d] of Object.entries(msgs)){if(!isLive(d))continue;(d.show?shown:quiet).push(toBear(id,d))}return {shown,quiet}}
 function recast(newId){
   const {shown,quiet}=realPeople();
@@ -554,7 +554,7 @@ function pillSVG(x,y,label,items,gold){
   return {w,x,svg:`<g transform="translate(${x.toFixed(1)} ${y})"><rect width="${w}" height="${h}" rx="27" fill="#fffdf6" stroke="${gold?'#fdb515':INK}" stroke-width="${gold?4:2}"/>${items.map((k,i)=>`<g transform="translate(${30+i*34} 27) scale(.95)"><circle r="14" fill="#fff" stroke="${INK}" stroke-width="2" stroke-dasharray="3.5 2.5"/><g transform="scale(.82)">${ICON[k]||ICON.other}</g></g>`).join('')}<text x="${18+iw+12}" y="35" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="22" fill="${INK}">${escX(label)}</text></g>`};
 }
 /* ── OEM "Mama Bear": a resource, not an overseer. Fixed spot, own lines ── */
-const OEM={id:'oem',oem:true,n:'OEM',bear:'grizzly',hat:'none',neck:'none',face:'happy',skills:[],x:150,y:700,h:176};
+const OEM={id:'oem',oem:true,n:'OEM',outfit:'nert',face:'smile',acc:'none',skills:[],x:150,y:700,h:176};
 const OEM_LINES=['Need the AED? Ask me','First-aid kit? Ask me','What’s in this building?','Stay safe, Jacobs'];
 const HELMET=`<g><path d="M48 116C46 70 154 70 152 116Z" fill="#fdb515" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M100 76V114M74 82l-4 32M126 82l4 32" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".55"/><rect x="34" y="110" width="132" height="14" rx="7" fill="#fdb515" stroke="${INK}" stroke-width="5"/></g>`;
 const VEST=`<g clip-path="url(#bodyClip)"><path d="M40 170L84 150L100 200L116 150L160 170V270H40Z" fill="#f08a24" opacity=".92"/><path d="M48 214H152M48 236H152" stroke="#fff6c8" stroke-width="8"/></g>`;

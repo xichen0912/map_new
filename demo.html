@@ -182,7 +182,8 @@ h1{font-size:30px;margin:0 0 10px}
 .hz .say{font-size:15px;padding:14px 12px 10px;box-shadow:0 3px 0 var(--ink)}
 .scene{height:220px;margin:4px 0 6px}
 #d2 .hz,#d2 label.f,#g2 .hz{display:none}
-.preview{height:150px;margin:0 0 8px}
+.preview{height:180px;margin:0 0 10px}
+.preview.kit{height:150px;margin:0 0 8px}
 .opt{margin-bottom:6px}
 .optrow{gap:8px;padding:0 0 2px}
 .ob{width:54px;height:54px;border-radius:14px}
@@ -203,7 +204,7 @@ h1{font-size:30px;margin:0 0 10px}
 
   <!-- D1 · Scanned -->
   <section id="d1">
-    <div class="tut"><span class="dots" data-step="0"></span><button class="skip" type="button" data-go="d2">Skip</button></div>
+    <div class="tut"><span class="dots" data-step="0"></span><button class="skip" type="button" data-go="d3">Skip</button></div>
     <p class="kick">Berkeley Looks Out</p>
     <h1>You’re in The College of Environmental Design</h1>
     <p class="lead">Get on the Living Wall.</p>
@@ -215,7 +216,7 @@ h1{font-size:30px;margin:0 0 10px}
 
   <!-- G1 · Why (from Tutorial — Alt T03) -->
   <section id="g1" hidden>
-    <div class="tut"><span class="dots" data-step="1"></span><button class="skip" type="button" data-go="d2">Skip</button></div>
+    <div class="tut"><span class="dots" data-step="1"></span><button class="skip" type="button" data-go="d3">Skip</button></div>
     <p class="kick">How it works</p>
     <h1>Help is all around you. Let’s make it visible.</h1>
     <p class="lead">When heat, smoke or a quake hits, knowing who nearby can help matters.</p>
@@ -226,38 +227,37 @@ h1{font-size:30px;margin:0 0 10px}
     </div>
     <div class="hz"><img src="art/hazel-curious.png" alt=""><div class="say"><b>Hazel</b>It takes about two minutes.</div></div>
     <div class="spacer"></div>
-    <button class="btn" type="button" data-go="d2">Make my bear</button>
+    <button class="btn" type="button" data-go="d3">Make my bear</button>
   </section>
 
   <!-- D2 · You -->
   <section id="d2" hidden>
-    <div class="tut"><span class="dots" data-step="2"></span><span></span></div>
+    <div class="tut"><span class="dots" data-step="3"></span><span></span></div>
     <p class="kick">Step 1 of 2</p>
     <h1>Here’s your bear</h1>
     <div class="preview" id="preview"><div class="ring"></div></div>
-    <div class="opt"><label class="f">Bear</label><div class="optrow" id="oBear"></div></div>
-    <div class="opt"><label class="f">Hat</label><div class="optrow" id="oHat"></div></div>
-    <div class="opt"><label class="f">Neck</label><div class="optrow" id="oNeck"></div></div>
     <div class="opt"><label class="f">Face</label><div class="optrow" id="oFace"></div></div>
+    <div class="opt"><label class="f">Extra</label><div class="optrow" id="oAcc"></div></div>
     <label class="f" for="nick">Nickname</label>
     <div class="nick"><input id="nick" maxlength="14" autocomplete="nickname"><span aria-hidden="true">Edit</span></div>
     <p class="small">Nobody sees your real name.</p>
     <div class="hz"><img src="art/hazel-idle.png" alt=""><div class="say"><b>Hazel</b>I picked a name and a look for you. Change anything.</div></div>
     <div class="spacer"></div>
-    <button class="btn" type="button" id="toD3">Next</button>
+    <button class="btn" type="button" id="toD3">Put me on the wall</button>
   </section>
 
   <!-- D3 · What can you share? -->
   <section id="d3" hidden>
+    <div class="tut"><span class="dots" data-step="2"></span><span></span></div>
     <p class="kick">Step 2 of 2</p>
     <h1>What can you share?</h1>
     <p class="lead">Your skills, your resources, or some of your time.</p>
+    <div class="preview kit" id="kitPrev"><div class="ring"></div></div>
     <div class="grid3" id="tiles"></div>
     <div class="chips" id="chips"></div>
     <p class="small" style="margin-top:0">Pick or add as many as you like. No contribution is too small!</p>
-    <div class="hz"><img src="art/hazel-cheer.png" alt=""><div class="say"><b>Hazel</b>Just tell us. No proof needed.</div></div>
     <div class="spacer"></div>
-    <button class="btn" type="button" id="putMe" disabled>Put me on the wall</button>
+    <button class="btn" type="button" id="putMe" disabled>Next</button>
   </section>
 
   <!-- D4 · Look up! -->
@@ -348,9 +348,9 @@ const $=id=>document.getElementById(id);
 const B=window.BEAR;
 const store={get:k=>{try{return JSON.parse(localStorage.getItem('blo-demo-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('blo-demo-'+k,JSON.stringify(v))}catch(e){}}};
 const NICKS=['Spokes','Mochi','Tofu','Juniper','Basil','Remy','Wren','Maple','Biscuit','Pebble','Clover','Sesame'];
-let me=store.get('me')||{hat:'bucket',neck:'none',face:'happy',id:'d'+Math.random().toString(36).slice(2,10),n:NICKS[Math.floor(Math.random()*NICKS.length)],bear:'polar',k:['bike','firstaid'],own:[],ownOn:[]};
-const meP=(x={})=>({bear:me.bear,hat:me.hat||'none',neck:me.neck||'none',face:me.face||'happy',...x});
-const pic=(p,h,_b,badges=false)=>`<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({bear:p.bear,hat:p.hat||'none',neck:p.neck||'none',face:p.face||'happy',skills:p.skills||[]},{badges:!!badges})}</svg>`;
+let me=store.get('me')||{face:'smile',acc:'none',id:'d'+Math.random().toString(36).slice(2,10),n:NICKS[Math.floor(Math.random()*NICKS.length)],bear:'polar',k:['bike','firstaid'],own:[],ownOn:[]};
+const meP=(x={})=>({kit:me.k,skills:me.k,face:B.FACES.includes(me.face)?me.face:'smile',acc:B.ACCS.includes(me.acc)?me.acc:'none',...x});
+const pic=(p,h,_b,badges=false)=>`<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit},{badges:false})}</svg>`;
 
 /* skills from the Figma tile set */
 const TILES=[
@@ -364,9 +364,9 @@ const TILES=[
 const LABEL=Object.fromEntries([...TILES.map(t=>[t.id,t.label]),['other','Your own']]);
 
 /* screens */
-const ORDER=['d1','g1','d2','d3','d4','d5','d6','d7','g2','d8'];
+const ORDER=['d1','g1','d3','d2','d4','d5','d6','d7','g2','d8'];
 /* back: remembers the screens you came through; after a reload it falls back to the usual previous step */
-const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',d4:'d3',d5:'d4',d6:'d5',d7:'d5',g2:'d5',d8:'d5'};
+const HIST=[],PREV={g1:'d1',d3:'g1',d2:'d3',d4:'d2',d5:'d4',d6:'d5',d7:'d5',g2:'d5',d8:'d5'};
 let CUR=null;
 function show(id,back){if(!back&&CUR&&CUR!==id)HIST.push(CUR);CUR=id;ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
 function goBack(){let t=HIST.pop();while(t&&t===CUR)t=HIST.pop();show(t||PREV[CUR]||'d1',true)}
@@ -379,34 +379,32 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.g
 document.querySelectorAll('.dots').forEach(d=>{const n=+d.dataset.step;d.innerHTML=[0,1,2,3].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')});
 document.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>show(store.get('safety')?'d8':'g2'));
 const R={
-  d1(){ $('scene1').innerHTML=`<svg class="tree" viewBox="0 0 120 170"><rect x="52" y="90" width="16" height="80" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="60" cy="58" r="50" fill="#6f9f6a" stroke="#141414" stroke-width="3"/><circle cx="85" cy="40" r="24" fill="#6f9f6a" stroke="#141414" stroke-width="3"/></svg><div class="ring"></div><span class="b" style="left:6%">${pic({bear:'sun',skills:['firstaid']},150,1)}</span><span class="b" style="left:50%;margin-left:-58px;bottom:12px">${pic({bear:'polar'},210)}</span><span class="b" style="right:6%">${pic({bear:'panda',skills:['tools']},150,1)}</span>`},
+  d1(){ $('scene1').innerHTML=`<svg class="tree" viewBox="0 0 120 170"><rect x="52" y="90" width="16" height="80" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="60" cy="58" r="50" fill="#6f9f6a" stroke="#141414" stroke-width="3"/><circle cx="85" cy="40" r="24" fill="#6f9f6a" stroke="#141414" stroke-width="3"/></svg><div class="ring"></div><span class="b" style="left:6%">${pic({kit:['firstaid'],face:'happy'},150,1)}</span><span class="b" style="left:50%;margin-left:-58px;bottom:12px">${pic({kit:[],face:'smile',acc:'glasses'},210)}</span><span class="b" style="right:6%">${pic({kit:['tools'],face:'wink'},150,1)}</span>`},
   d2(){ renderDress();$('nick').value=me.n},
   d3(){ renderTiles()},
   d4(){ const skills=me.k.filter(k=>k!=='other');
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('<span>·</span>')},
-  d5(){ $('pipPic').innerHTML=pic({bear:'panda',neck:'beads'},120);document.querySelector('.ask .bk').innerHTML=TILES[0].ic},
-  g2(){ $('yesduo').innerHTML=`<span class="bub" style="left:10%">yes! ✓</span><span class="bub" style="right:10%">yes! ✓</span><span class="b" style="left:16%">${pic(meP(),92)}</span><span class="b" style="right:16%">${pic({bear:'panda',neck:'beads'},92)}</span>`},
+  d5(){ $('pipPic').innerHTML=pic({kit:['fixit'],face:'smile',acc:'flower'},120);document.querySelector('.ask .bk').innerHTML=TILES[0].ic},
+  g2(){ $('yesduo').innerHTML=`<span class="bub" style="left:10%">yes! ✓</span><span class="bub" style="right:10%">yes! ✓</span><span class="b" style="left:16%">${pic(meP(),92)}</span><span class="b" style="right:16%">${pic({kit:['firstaid'],face:'happy'},92)}</span>`},
   d8(){ $('toast').hidden=true;renderHub()},
   d7(){ $('d7bear').innerHTML=pic(meP(),160,1);$('d7name').textContent=me.n},
-  d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic(meP(),170,1)}</span><span class="b" style="right:10%">${pic({bear:'panda',neck:'beads'},170)}</span>`}
+  d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic(meP(),170,1)}</span><span class="b" style="right:10%">${pic({kit:['fixit'],face:'smile',acc:'flower'},170)}</span>`}
 };
-const ava=(p,h=56)=>`<svg viewBox="22 34 156 156" height="${h}" width="${h}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({bear:p.bear,hat:p.hat||'none',neck:p.neck||'none',face:p.face||'happy',skills:[]},{badges:false})}</svg>`;
+const ava=(p,h=56)=>`<svg viewBox="22 34 156 156" height="${h}" width="${h}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit},{badges:false})}</svg>`;
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 /* D2 */
 /* dress up: bear, hat, neck, face (same parts as the wall) */
-const NAMES={none:'None',bucket:'Bucket',tophat:'Top hat',bow:'Flower',scarf:'Scarf',bowtie:'Bow tie',beads:'Beads',happy:'Happy',dot:'Calm',sleepy:'Sleepy',polar:'Polar',sun:'Sun',grizzly:'Grizzly',panda:'Panda'};
+const NAMES={none:'None',smile:'Smile',happy:'Happy',wink:'Wink',sleepy:'Sleepy',wow:'Wow',glasses:'Glasses',flower:'Flower',blush:'Blush',star:'Star pin'};
 function renderDress(){
-  $('preview').innerHTML=`<div class="ring"></div>${pic(meP(),190)}`;
-  const row=(id,key,opts,mk)=>{$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${(me[key]||'none')===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')};
-  row('oBear','bear',B.OPTIONS.bear,o=>ava(meP({bear:o})));
-  row('oHat','hat',B.OPTIONS.hat,o=>`<svg viewBox="22 -30 156 170" width="58" height="62" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG(meP({hat:o,neck:'none'}),{badges:false})}</svg>`);
-  row('oNeck','neck',B.OPTIONS.neck,o=>`<svg viewBox="30 110 140 140" width="60" height="60" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG(meP({neck:o,hat:'none'}),{badges:false})}</svg>`);
-  row('oFace','face',B.OPTIONS.face,o=>ava(meP({face:o,hat:'none'}),60));
+  $('preview').innerHTML=`<div class="ring"></div>${pic(meP(),225)}`;
+  const row=(id,key,opts,mk)=>{$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${meP()[key]===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')};
+  row('oFace','face',B.FACES,o=>ava(meP({face:o,acc:'none'}),60).replace('viewBox="22 34 156 156"','viewBox="50 70 100 100"'));
+  row('oAcc','acc',B.ACCS,o=>o==='none'?'<span style="font:900 12px Nunito,system-ui,sans-serif;color:var(--grey);align-self:center">None</span>':ava(meP({acc:o}),60).replace('viewBox="22 34 156 156"','viewBox="40 44 120 120"'));
 }
 document.querySelector('#d2').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;me[b.dataset.k]=b.dataset.v;store.set('me',me);renderDress()});
-$('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14);store.set('me',me);show('d3')};
+$('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14);me.until=Date.now()+2*3600e3;me.help=0;store.set('me',me);publish();show('d4')};
 
 /* D3 */
 function renderTiles(){
@@ -414,6 +412,7 @@ function renderTiles(){
   $('chips').innerHTML=me.own.map((o,i)=>`<button class="chip" type="button" data-o="${i}" aria-pressed="${me.ownOn.includes(o)}">${esc(o)}<span class="chk"></span></button>`).join('')+`<button class="addbtn${me.own.length?'':' wide'}" type="button" id="openSheet"><span style="font-size:24px">+</span> ${me.own.length?'Add':'Add your own'}</button>`;
   $('openSheet').onclick=()=>{$('sheet').hidden=false;$('ownTxt').value='';setTimeout(()=>$('ownTxt').focus(),50)};
   $('putMe').disabled=!(me.k.filter(k=>k!=='other').length||me.ownOn.length);
+  $('kitPrev').innerHTML=`<div class="ring"></div>${pic(meP(),185)}`;
 }
 $('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k;me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];renderTiles()};
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const o=me.own[+c.dataset.o];me.ownOn=me.ownOn.includes(o)?me.ownOn.filter(x=>x!==o):[...me.ownOn,o];renderTiles()};
@@ -438,8 +437,8 @@ function publish(){
 const ALL=[...B.SKILLS,...B.EXTRA];
 const skLabel=(k,d)=>k==='other'?((d&&d.o)||'Something else'):((ALL.find(s=>s.id===k)||{}).label||LABEL[k]||k);
 const skIcon=k=>B.ICON&&B.ICON[k]?`<svg viewBox="-14 -14 28 28" aria-hidden="true">${B.ICON[k]}</svg>`:'';
-const bearOf=d=>{const b=(d&&d.bear)||{};return{bear:b.b||'polar',hat:b.h||'none',neck:b.nk||'none',face:b.f||'happy'}};
-const myBear=()=>({b:me.bear,h:me.hat||'none',nk:me.neck||'none',f:me.face||'happy'});
+const bearOf=d=>{const b=(d&&d.bear)||{};return{kit:(d&&d.k)||[],face:B.FACES.includes(b.f)?b.f:'smile',acc:B.ACCS.includes(b.a)?b.a:'none'}};
+const myBear=()=>({f:meP().face,a:meP().acc});
 const others={},incoming={},outgoing={},seen={},FRESH=3*3600e3;
 const reqTopic=(to,from)=>'req/'+to+'/'+from;
 /* meeting places in Bauer Wurster Hall (room numbers from CED / UC Berkeley Library pages) */
@@ -544,7 +543,7 @@ function openAccept(fid,r){if(!r)return;let spot=SPOTS[0],mins=0;
   })}
 
 $('gotIt').onclick=()=>{store.set('safety',1);show('d8')};
-$('putMe').onclick=()=>{me.until=Date.now()+2*3600e3;me.help=0;publish();show('d4')};
+$('putMe').onclick=()=>{store.set('me',me);show('d2')};
 $('canHelp').onclick=()=>{me.help=Date.now();publish();show('d6')};
 $('notNow').onclick=()=>{me.help=0;publish();show('d7')};
 $('toast').onclick=()=>{$('toast').hidden=true;if(!$('toastT').textContent.startsWith('+1'))show(store.get('safety')?'d8':'g2')};

@@ -74,30 +74,50 @@ function umbrellaSVG(st){
     <path d="M0 ${top}v-12" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="${top-13}" r="3.5" fill="${st.tip||'#fdb515'}" stroke="${INK}" stroke-width="2"/></g>`;
 }
 
-/* The bear's body is the team's fixed artwork (art/bear-<type>.png, Dec 11): fur, arms, legs, dots and the happy face are in the picture.
-   Hats, neckwear, other faces and umbrellas are still drawn on top, so every combination works.
-   The PNGs were cut from a 600×1080 render of this same 0 -60 200 360 box (3px per unit), crop starting at (80,376). */
+/* Sticker bears (team artwork, Dec 11): the outfit comes from the first skill someone picks.
+   People choose only a face and one small accessory, drawn on top of the sticker.
+   STICKER holds each picture's size and where its eyes, nose and mouth are (measured from the PNGs). */
 const ART_DIR=(typeof window!=='undefined'&&window.BEAR_ART_DIR)||'art/';
-const ART_BOX={x:80/3,y:376/3-60,w:466/3,h:704/3};
-function faceSwap(p,c){
-  if(!p.face||p.face==='happy')return '';
-  /* paint over the happy eyes and smile in the picture, then draw the chosen face */
-  return `<g><ellipse cx="84" cy="114" rx="10" ry="7" fill="${c.fur}"/><ellipse cx="116" cy="114" rx="10" ry="7" fill="${c.fur}"/><ellipse cx="100" cy="144" rx="10" ry="5.5" fill="${c.muz}"/></g>${FACE[p.face]||''}`;
+const STICKER={"accessories":{"W":411,"H":698,"L":[162.0,214.0,22],"R":[249.0,214.0,22],"nose":[205.5,252.5,45,33],"mouth":[205.5,289.0,41,14],"fur":"#f7e5ba","muz":"#fdf1d9","bottom":690},"bike":{"W":400,"H":698,"L":[158.0,201.5,24],"R":[238.5,202.0,23],"nose":[199.0,236.5,42,31],"mouth":[199.5,269.5,39,15],"fur":"#fcfdfd","muz":"#e7e7e5","bottom":690},"firstaid":{"W":458,"H":687,"L":[169.5,151.0,25],"R":[259.5,151.0,25],"nose":[215.5,189.0,47,36],"mouth":[215.5,226.5,41,15],"fur":"#d1cecc","muz":"#f5f3f3","bottom":679},"multilingual":{"W":458,"H":562,"L":[190.0,165.0,18],"R":[251.5,165.5,17],"nose":[220.5,193.0,31,24],"mouth":[221.0,219.0,28,10],"fur":"#f7e4bc","muz":"#f9f1e3","bottom":554},"nert":{"W":419,"H":698,"L":[165.5,179.5,25],"R":[250.5,180.0,25],"nose":[207.5,217.0,43,34],"mouth":[208.0,252.0,38,14],"fur":"#c6beb6","muz":"#efeae4","bottom":690},"tech":{"W":431,"H":698,"L":[168.0,157.0,26],"R":[258.5,157.5,25],"nose":[214.5,199.0,47,36],"mouth":[214.0,238.0,42,16],"fur":"#fcfcfd","muz":"#eeebea","bottom":690},"tools":{"W":458,"H":666,"L":[191.0,143.5,24],"R":[278.5,143.5,23],"nose":[235.0,183.0,46,34],"mouth":[234.5,221.0,41,14],"fur":"#fefefe","muz":"#eeedee","bottom":658},"fixit":{"W":434,"H":698,"L":[175.0,154.0,24],"R":[262.5,154.0,23],"nose":[218.5,195.0,45,34],"mouth":[218.5,232.0,39,14],"fur":"#fefefe","muz":"#f1f0ee","bottom":690}};
+const OUTFIT={bike:'bike',firstaid:'firstaid',nert:'nert',electronics:'tech',fixit:'fixit',tools:'tools',asl:'multilingual'};
+function outfitOf(skills){for(const k of (skills||[]))if(OUTFIT[k])return OUTFIT[k];return 'accessories'}
+const FACES=['smile','happy','wink','sleepy','wow'];
+const ACCS=['none','glasses','flower','blush','star'];
+function faceLayer(m,face){
+  const [lx,ly,ew]=m.L,[rx,ry]=m.R,d=rx-lx,e=ew,sw=(e*.3).toFixed(1),I=INK;
+  const hide=(x,y)=>`<circle cx="${x}" cy="${y}" r="${(e*.78).toFixed(1)}" fill="${m.fur}"/>`;
+  const arc=(x,y)=>`<path d="M${x-e*.65} ${y+e*.25}Q${x} ${y-e*.75} ${x+e*.65} ${y+e*.25}" fill="none" stroke="${I}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const line=(x,y)=>`<path d="M${x-e*.6} ${y}H${x+e*.6}" stroke="${I}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const mo=m.mouth;
+  if(face==='happy')return hide(lx,ly)+hide(rx,ry)+arc(lx,ly)+arc(rx,ry);
+  if(face==='wink')return hide(rx,ry)+arc(rx,ry);
+  if(face==='sleepy')return hide(lx,ly)+hide(rx,ry)+line(lx,ly+e*.1)+line(rx,ry+e*.1);
+  if(face==='wow'&&mo)return `<ellipse cx="${mo[0]}" cy="${mo[1]}" rx="${(mo[2]*.62).toFixed(1)}" ry="${(mo[3]*.9).toFixed(1)}" fill="${m.muz}"/><ellipse cx="${mo[0]}" cy="${mo[1]+1}" rx="${(e*.3).toFixed(1)}" ry="${(e*.38).toFixed(1)}" fill="${I}"/>`;
+  return '';
 }
+function accLayer(m,acc){
+  const [lx,ly,ew]=m.L,[rx,ry]=m.R,d=rx-lx,e=ew,I=INK;
+  if(acc==='glasses'){const r=(e*1.15).toFixed(1),w=(e*.16).toFixed(1);return `<g fill="none" stroke="${I}" stroke-width="${w}"><circle cx="${lx}" cy="${ly}" r="${r}"/><circle cx="${rx}" cy="${ry}" r="${r}"/><path d="M${lx+e*1.15} ${ly-e*.15}Q${(lx+rx)/2} ${ly-e*.6} ${rx-e*1.15} ${ry-e*.15}"/></g>`}
+  if(acc==='blush')return `<g fill="#F49A9A" opacity=".75"><ellipse cx="${lx-d*.12}" cy="${ly+e*1.25}" rx="${(e*.62).toFixed(1)}" ry="${(e*.36).toFixed(1)}"/><ellipse cx="${rx+d*.12}" cy="${ry+e*1.25}" rx="${(e*.62).toFixed(1)}" ry="${(e*.36).toFixed(1)}"/></g>`;
+  if(acc==='flower'){const x=lx-d*.62,y=ly-d*.92,r=e*.42,sw=(e*.1).toFixed(1);return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="${(-r*1.1).toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r*1.2).toFixed(1)}" transform="rotate(${a})" fill="#F3E6C8" stroke="${I}" stroke-width="${sw}"/>`).join('')}<circle r="${(r*.75).toFixed(1)}" fill="#D9A441" stroke="${I}" stroke-width="${sw}"/></g>`}
+  if(acc==='star'){const x=rx+d*.1,y=m.nose[1]+d*1.35,R=e*1.05,r=R*.45;const pts=[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;return `${(x+q*Math.cos(a)).toFixed(1)},${(y+q*Math.sin(a)).toFixed(1)}`}).join(' ');return `<polygon points="${pts}" fill="#FDB515" stroke="${I}" stroke-width="${(e*.12).toFixed(1)}" stroke-linejoin="round"/>`}
+  return '';
+}
+/* Drawn in the same 0 -60 200 360 box as before: eyes centered at x=100, y=114, feet at y=284. */
 function bearSVG(p,{umbrella=false,badges=true}={}){
-  const c=FUR[p.bear]||FUR.polar,b=FUR[p.bear]?p.bear:'polar';
-  return `<image href="${ART_DIR}bear-${b}.png" x="${ART_BOX.x.toFixed(3)}" y="${ART_BOX.y.toFixed(3)}" width="${ART_BOX.w.toFixed(3)}" height="${ART_BOX.h.toFixed(3)}" preserveAspectRatio="none"/>
-  ${faceSwap(p,c)}${NECK[p.neck]||''}${badges?(p.skills||[]).slice(0,2).map((s,i)=>badge(s,i?101:67)).join(''):''}${HAT[p.hat]||''}${umbrella?umbrellaSVG(umbrella):''}`;
+  const key=p.outfit||outfitOf(p.kit||p.skills),m=STICKER[key];
+  const ex=(m.L[0]+m.R[0])/2,ey=(m.L[1]+m.R[1])/2,s=(284-114)/(m.bottom-ey),tx=100-ex*s,ty=114-ey*s;
+  return `<g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${s.toFixed(4)})"><image href="${ART_DIR}stickers/${key}.png" width="${m.W}" height="${m.H}"/>${faceLayer(m,p.face)}${accLayer(m,p.acc)}</g>${umbrella?umbrellaSVG(umbrella):''}`;
 }
 
 
 
 /* options the phone offers, in the app's order */
-const OPTIONS={bear:['polar','sun','grizzly','panda'],hat:['none','bucket','tophat','bow'],neck:['none','scarf','bowtie','beads'],face:['happy','dot','sleepy']};
+const OPTIONS={bear:['polar','sun','grizzly','panda'],hat:['none','bucket','tophat','bow'],neck:['none','scarf','bowtie','beads'],face:FACES,acc:ACCS};
 const SKILLS=[{id:'bike',kind:'bike',label:'Bike repair',sub:'Flats, chains, brakes'},{id:'firstaid',kind:'kit',label:'First aid',sub:'Bandages, staying calm, calling for help'},{id:'fixit',kind:'wrench',label:'Fix-it',sub:'Tools, loose screws, wobbly chairs'},{id:'nert',kind:'helmet',label:'NERT/CERT',sub:'Trained for campus emergencies'},{id:'umbrella',kind:'umbrella',label:'Spare umbrella',sub:'Can lend or share one when it rains'},{id:'charger',kind:'charger',label:'Power bank',sub:'Phone charger or battery to share'}];
 const EXTRA=[{id:'epipen',kind:'epipen',label:'Has an EpiPen'},{id:'tools',kind:'tools',label:'Tools to lend'},{id:'asl',kind:'asl',label:'Knows ASL'},{id:'electronics',kind:'electronics',label:'Fix electronics'}];
 const OTHER={id:'other',kind:'other',label:'Something else',sub:'Write what you can help with'};
 /* full SVG for one bear, for pages that just need a picture */
 function bearPicture(p,h){return `<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${BASE.body}"/></clipPath></defs>${bearSVG(p,{badges:false})}</svg>`;}
-return {INK,BASE,FUR,FACE,HAT,NECK,ICON,UMB_STYLES,umbrellaSVG,bearSVG,bearPicture,OPTIONS,SKILLS,OTHER,EXTRA};
+return {INK,BASE,FUR,FACE,HAT,NECK,ICON,UMB_STYLES,umbrellaSVG,bearSVG,bearPicture,OPTIONS,SKILLS,OTHER,EXTRA,STICKER,OUTFIT,outfitOf,FACES,ACCS};
 })();
