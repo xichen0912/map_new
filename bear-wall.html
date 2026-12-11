@@ -103,7 +103,6 @@ body.ready .layer{transition:opacity 1.6s}
 @media (max-width:640px){.bottom{flex-direction:column;align-items:stretch}.stash{width:auto}}
 /* hidden on the projection (Dec 2): headline + skill counts, weather status, activity feed, quiet count */
 #headline,#skills,#src,.ticker,.quietline{display:none!important}
-#pinUI{position:fixed;inset:0;z-index:99999;user-select:none;-webkit-user-select:none}body.pinning{user-select:none;-webkit-user-select:none}#pinUI .h{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fdb515;border:3px solid #141414;cursor:grab;touch-action:none}#pinUI .hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#141414;color:#fff;font:800 15px Nunito,system-ui,sans-serif;padding:14px 20px;border-radius:16px;display:grid;gap:8px;justify-items:center}#pinUI .hint b{font-size:22px;font-weight:900}#pinUI .hint span{opacity:.75;display:flex;gap:6px;align-items:center}#pinUI kbd{font:900 13px Nunito,system-ui,sans-serif;background:#fff;color:#141414;border-radius:6px;padding:2px 7px;margin-left:8px}#pinUI kbd:first-child{margin-left:0}
 </style>
 </head>
 <body class="day">
@@ -635,28 +634,6 @@ const lt=document.getElementById('liveTxt'),ld=document.getElementById('liveDot'
 if(window.BLO&&window.mqtt){BLO.subscribe('req/+/+');BLO.subscribe('acorn/+');BLO.connect({subscribe:true,onOther,onStatus:(up)=>{lt.textContent='Jacobs Hall courtyard · '+(up?'live':'connecting…');ld.classList.toggle('off',!up)},onMessage:onPerson})}else{lt.textContent='Jacobs Hall courtyard · offline';ld.classList.add('off')}
 if(document.fonts)document.fonts.ready.then(()=>{renderBears();svg.querySelectorAll('#bubbles .bub').forEach(layoutBubble)});
 
-/* ── corner pin: drag 4 corners so the projection fits a physical model (K toggles, 0 resets) ── */
-let pin=(()=>{try{return JSON.parse(localStorage.getItem('blo-pin'))}catch(e){return null}})(),pinOn=false,pinUI=null;
-function adj(m){return[m[4]*m[8]-m[5]*m[7],m[2]*m[7]-m[1]*m[8],m[1]*m[5]-m[2]*m[4],m[5]*m[6]-m[3]*m[8],m[0]*m[8]-m[2]*m[6],m[2]*m[3]-m[0]*m[5],m[3]*m[7]-m[4]*m[6],m[1]*m[6]-m[0]*m[7],m[0]*m[4]-m[1]*m[3]]}
-function mm(a,b){const c=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){let s=0;for(let k=0;k<3;k++)s+=a[3*i+k]*b[3*k+j];c[3*i+j]=s}return c}
-function mv(m,v){return[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]]}
-function basis(p){const m=[p[0][0],p[1][0],p[2][0],p[0][1],p[1][1],p[2][1],1,1,1],v=mv(adj(m),[p[3][0],p[3][1],1]);return mm(m,[v[0],0,0,0,v[1],0,0,0,v[2]])}
-function applyPin(){const b=document.body,W=innerWidth,H=innerHeight;
-  if(!pin){b.style.transform='';return}
-  const src=[[0,0],[W,0],[0,H],[W,H]],dst=pin.map(([x,y])=>[x*W,y*H]);
-  let t=mm(basis(dst),adj(basis(src)));t=t.map(v=>v/t[8]);
-  b.style.transformOrigin='0 0';b.style.transform=`matrix3d(${[t[0],t[3],0,t[6],t[1],t[4],0,t[7],0,0,1,0,t[2],t[5],0,t[8]].join(',')})`}
-function drawPin(){if(!pinUI)return;const P=pin||[[0,0],[1,0],[0,1],[1,1]],W=innerWidth,H=innerHeight;
-  pinUI.querySelectorAll('.h').forEach((h,i)=>{h.style.left=(P[i][0]*W)+'px';h.style.top=(P[i][1]*H)+'px'});
-  const o=[0,1,3,2].map(i=>`${P[i][0]*W},${P[i][1]*H}`).join(' ');pinUI.querySelector('polygon').setAttribute('points',o)}
-function pinMode(on){pinOn=on;document.body.classList.toggle('pinning',on);if(pinUI){pinUI.remove();pinUI=null}if(!on)return;
-  pinUI=document.createElement('div');pinUI.id='pinUI';
-  pinUI.innerHTML=`<svg style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none"><polygon fill="none" stroke="#fdb515" stroke-width="3" stroke-dasharray="10 8"/></svg>${[0,1,2,3].map(i=>`<div class="h" data-i="${i}"></div>`).join('')}<div class="hint"><b>Fit to model</b><span><kbd>K</kbd> done <kbd>0</kbd> reset</span></div>`;
-  document.documentElement.appendChild(pinUI);drawPin();
-  pinUI.querySelectorAll('.h').forEach(h=>h.addEventListener('pointerdown',e=>{e.preventDefault();h.setPointerCapture(e.pointerId);const i=+h.dataset.i;
-    const mv2=ev=>{pin=pin||[[0,0],[1,0],[0,1],[1,1]];pin[i]=[Math.min(1,Math.max(0,ev.clientX/innerWidth)),Math.min(1,Math.max(0,ev.clientY/innerHeight))];applyPin();drawPin();try{localStorage.setItem('blo-pin',JSON.stringify(pin))}catch(err){}};
-    h.addEventListener('pointermove',mv2);h.addEventListener('pointerup',()=>h.removeEventListener('pointermove',mv2),{once:true})}))}
-applyPin();addEventListener('resize',()=>{applyPin();drawPin()});
 const panel=document.getElementById('panel'),ctlBtn=document.getElementById('ctlBtn');
 ctlBtn.addEventListener('click',()=>{panel.hidden=!panel.hidden;ctlBtn.setAttribute('aria-expanded',!panel.hidden)});
 document.getElementById('segTime').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.auto=false;state.t=b.dataset.t;apply();tick()});
@@ -668,8 +645,6 @@ window.addEventListener('hashchange',()=>{if(fromHash()){apply();tick()}});
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
   const T={'1':'morning','2':'day','3':'evening','4':'night'},Wk={q:'clear',w:'cloudy',e:'rain',r:'fog'};
-  if(k==='k'){pinMode(!pinOn);return}
-  if(pinOn&&k==='0'){pin=null;try{localStorage.removeItem('blo-pin')}catch(err){}applyPin();drawPin();return}
   if(k==='p'){manualLink=!manualLink;recast();return}
   if(T[k]){state.auto=false;state.t=T[k];apply();tick()}
   else if(Wk[k]){state.auto=false;state.w=Wk[k];apply();tick()}
