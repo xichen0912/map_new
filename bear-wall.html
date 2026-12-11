@@ -342,6 +342,7 @@ function build(){
   <circle id="sunwash" class="layer" r="1100" fill="url(#wash)" style="mix-blend-mode:screen;pointer-events:none"/>
   <g id="uni"></g>
   <g id="spot"></g>
+  <g id="meetlines"></g>
   <g id="bears"></g>
   <g id="rain" class="layer" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".5">${drops}</g>
   <g id="bubbles"></g>
@@ -601,20 +602,20 @@ const SHORT_SPOT=s=>{const m={'Main entrance':'Main entrance','Env. Design Libra
 function activeMeets(){const now=Date.now();return Object.values(reqs).filter(r=>(r.status==='accepted'||r.status==='otw')&&now-(r.ts||0)<90*60e3).sort((a,b)=>(b.ts||0)-(a.ts||0))}
 function meetIds(){return activeMeets().flatMap(r=>[r.to_id,r.from_id])}
 function drawMeets(){
-  const g=svg.querySelector('#meets');if(!g)return;let out='';const used=new Set();
+  const g=svg.querySelector('#meets');if(!g)return;let out='',lines='';const used=new Set();
   for(const r of activeMeets()){
     const a=PEOPLE.find(p=>p.id===r.to_id),b=PEOPLE.find(p=>p.id===r.from_id);if(!a||!b||used.has(a.id)||used.has(b.id))continue;used.add(a.id);used.add(b.id);
     const top=p=>(state.w==='rain'?p.y-(286+82)*(p.h/300):bearTop(p))-8;
-    const sx=a.x,sy=top(a),ex=b.x,ey=top(b),mx=(sx+ex)/2,my=Math.min(sy,ey)-120;
+    const sx=a.x,sy=top(a),ex=b.x,ey=top(b),mx=(sx+ex)/2;let my=Math.min(sy,ey)-120;
     const spot=String(r.spot||'').split('·')[0].trim()||'Here';
     const when=r.status==='otw'?'on the way':(r.at&&r.at>Date.now()+60e3?'in '+Math.round((r.at-Date.now())/60e3)+' min':'now');
     const place=SHORT_SPOT(spot);
     tagCtx.font='900 20px Nunito, system-ui, sans-serif';const t1=Math.ceil(tagCtx.measureText(place).width);tagCtx.font='800 14px Nunito, system-ui, sans-serif';const t2=Math.ceil(tagCtx.measureText(when).width);
-    const pw=Math.max(t1,t2)+64,ph=56,lx=Math.max(16,Math.min(1584-pw,mx-pw/2)),ly=(sy+ey)/4+my/2-ph/2-6;
-    out+=`<path class="dash" d="M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="${sx}" cy="${sy}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/>`
+    const pw=Math.max(t1,t2)+64,ph=56,lx=Math.max(16,Math.min(1584-pw,mx-pw/2));let ly=(sy+ey)/4+my/2-ph/2-6;const sr=signRect(OEM);if(hit({x:lx,y:ly,w:pw,h:ph},sr)||(Math.min(sx,ex)<sr.x+sr.w&&Math.max(sx,ex)>sr.x)){ly=sr.y-ph-14;my=2*(ly+ph/2+6)-(sy+ey)/2}
+    lines+=`<path class="dash" d="M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`;out+=`<circle cx="${sx}" cy="${sy}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/>`
       +`<g transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)})"><rect width="${pw}" height="${ph}" rx="16" fill="#fffdf6" stroke="#fdb515" stroke-width="3"/><path transform="translate(14 12) scale(1.05)" d="M13 24s8-7.6 8-13a8 8 0 0 0-16 0c0 5.4 8 13 8 13Z" fill="#fdb515" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><circle cx="27.6" cy="23.6" r="3" fill="#fff" stroke="${INK}" stroke-width="1.6"/><text x="50" y="26" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="20" fill="${INK}">${escX(place)}</text><text x="50" y="45" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="14" fill="${INK}" fill-opacity=".62">${escX(when)}</text></g>`;
   }
-  g.innerHTML=out;
+  g.innerHTML=out;const ml=svg.querySelector('#meetlines');if(ml)ml.innerHTML=lines;
 }
 function drawExtras(){
   const co=svg.querySelector('#callout'),lk=svg.querySelector('#link'),sp=svg.querySelector('#spot');co.innerHTML='';lk.innerHTML='';sp.innerHTML='';
