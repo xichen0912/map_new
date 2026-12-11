@@ -77,11 +77,14 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .oncard .pad::before{content:"";position:absolute;bottom:6px;left:50%;width:170px;height:38px;margin-left:-85px;border:3px dashed var(--gold);border-radius:50%;background:rgba(253,181,21,.18)}
 .center{text-align:center;font-size:19px;font-weight:900}
 /* D5 */
-.ask{border:3px solid var(--gold);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:14px 16px 12px;display:flex;gap:12px;align-items:flex-end;position:relative;margin-top:14px}
-.ask .k{position:absolute;top:12px;left:16px;font-size:12px;font-weight:900;letter-spacing:.06em;color:var(--blue)}
-.ask .bk{position:absolute;top:12px;right:14px;width:34px;height:34px}
+.ask{border:3px solid var(--gold);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:10px 16px;display:flex;gap:14px;align-items:center;position:relative}
+.sec5{margin:18px 0 8px;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.ced{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ced span{display:flex;align-items:center;gap:10px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;padding:10px 12px;font-size:16px;font-weight:900}
+.ced svg{width:28px;height:28px;flex:none}
+.ask .bk{width:26px;height:26px;vertical-align:-6px;margin-right:6px}
 .ask b{font-size:22px;font-weight:900;display:block}
-.ask .w{font-size:17px;font-weight:900}
+.ask .w{font-size:18px;font-weight:900;display:block}
 .ask small{color:var(--grey);font-size:14px}
 /* D6 */
 .duo{border:3px solid var(--ink);border-radius:20px;background:var(--meadow);height:280px;position:relative;overflow:hidden;margin:6px 0 24px}
@@ -272,11 +275,13 @@ h1{font-size:30px;margin:0 0 10px}
 
   <!-- D5 · What it opens up -->
   <section id="d5" hidden>
-    <p class="kick">What it opens up</p>
-    <h1>Now anyone nearby can find you.</h1>
-    <div class="ask"><span class="k">OPEN ASK</span><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg><span id="pipPic"></span><div style="padding-bottom:10px"><b>Lily</b><span class="w">Needs a flat tire fixed</span><br><small>Jacobs lobby</small></div></div>
+    <h1>Now people nearby can find you</h1>
+    <p class="sec5">Someone needs a hand</p>
+    <div class="ask"><span id="pipPic"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire</span><small>Jacobs lobby</small></div></div>
+    <p class="sec5">CED has these to borrow</p>
+    <div class="ced" id="ced"></div>
     <div class="spacer"></div>
-    <button class="btn" type="button" id="canHelp">I can help</button>
+    <button class="btn" type="button" id="canHelp">I can help Lily</button>
     <button class="btn ghost" type="button" id="notNow">Not now</button>
   </section>
 
@@ -388,17 +393,20 @@ const R={
   d4(){ const skills=me.k.filter(k=>k!=='other');
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('<span>·</span>')},
-  d5(){ $('pipPic').innerHTML=pic({kit:['fixit'],face:'smile',acc:'hardhat'},120);document.querySelector('.ask .bk').innerHTML=TILES[0].ic},
+  d5(){ $('pipPic').innerHTML=pic({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},104);document.querySelector('.ask .bk').innerHTML=TILES[0].ic;
+    $('ced').innerHTML=CED.map(c=>`<span><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg>${c.t}</span>`).join('')},
   g2(){ $('yesduo').innerHTML=`<span class="bub" style="left:10%">yes! ✓</span><span class="bub" style="right:10%">yes! ✓</span><span class="b" style="left:16%">${pic(meP(),92)}</span><span class="b" style="right:16%">${pic({kit:['firstaid'],face:'happy'},92)}</span>`},
   d8(){ $('toast').hidden=true;renderHub()},
   d7(){ $('d7bear').innerHTML=pic(meP(),160,1);$('d7name').textContent=me.n},
-  d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic(meP(),170,1)}</span><span class="b" style="right:10%">${pic({kit:['fixit'],face:'smile',acc:'hardhat'},170)}</span>`}
+  d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic(meP(),170,1)}</span><span class="b" style="right:10%">${pic({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},170)}</span>`}
 };
 const ava=(p,h=56)=>`<svg viewBox="22 34 156 156" height="${h}" width="${h}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit,color:p.color},{badges:false})}</svg>`;
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 /* D2 */
 /* dress up: bear, hat, neck, face (same parts as the wall) */
+/* what the college provides (same list as the sign on the wall) */
+const CED=[{t:'AED',ic:'<path d="M0 10C-12 2-12-8-6-9c3-.5 5 1 6 3 1-2 3-3.5 6-3 6 1 6 11-6 19Z" fill="#e4574f" transform="scale(.8)"/><path d="M1-5-3 1h4l-2 6" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" transform="scale(.8)"/>'},{t:'First-aid kit',ic:`<g transform="scale(.75)">${B.ICON.firstaid}</g>`},{t:'Charging',ic:`<g transform="scale(.75)">${B.ICON.charger}</g>`},{t:'Bike pump',ic:`<g transform="scale(.75)">${B.ICON.bike}</g>`}];
 const NAMES={cream:'Honey',white:'Polar',grey:'Grey',brown:'Brown',accessories:'Everyday',bike:'Bike repair',firstaid:'First aid',multilingual:'Languages',nert:'NERT',tech:'Tech repair',tools:'Tools',fixit:'Fix-it',none:'None',smile:'Smile',happy:'Happy',wink:'Wink',sleepy:'Sleepy',wow:'Wow',hardhat:'Hard hat',medkit:'First-aid kit',wrench:'Wrench',flashlight:'Flashlight'};
 function optRow(id,key,opts,mk){$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${meP()[key]===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')}
 const zoom=(svg,vb)=>svg.replace('viewBox="22 34 156 156"',`viewBox="${vb}"`);
