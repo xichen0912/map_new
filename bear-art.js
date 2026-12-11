@@ -82,7 +82,7 @@ const STICKER={"accessories":{"W":411,"H":698,"L":[162.0,214.0,22],"R":[249.0,21
 const OUTFIT={bike:'bike',firstaid:'firstaid',nert:'nert',electronics:'tech',fixit:'fixit',tools:'tools',asl:'multilingual'};
 function outfitOf(skills){for(const k of (skills||[]))if(OUTFIT[k])return OUTFIT[k];return 'accessories'}
 const FACES=['smile','happy','wink','sleepy','wow'];
-const ACCS=['none','glasses','flower','blush','star'];
+const ACCS=['none','acorn','heart','bandaid','whistle'];
 function faceLayer(m,face){
   const [lx,ly,ew]=m.L,[rx,ry]=m.R,d=rx-lx,e=ew,sw=(e*.3).toFixed(1),I=INK;
   const hide=(x,y)=>`<circle cx="${x}" cy="${y}" r="${(e*.78).toFixed(1)}" fill="${m.fur}"/>`;
@@ -96,11 +96,16 @@ function faceLayer(m,face){
   return '';
 }
 function accLayer(m,acc){
-  const [lx,ly,ew]=m.L,[rx,ry]=m.R,d=rx-lx,e=ew,I=INK;
-  if(acc==='glasses'){const r=(e*1.15).toFixed(1),w=(e*.16).toFixed(1);return `<g fill="none" stroke="${I}" stroke-width="${w}"><circle cx="${lx}" cy="${ly}" r="${r}"/><circle cx="${rx}" cy="${ry}" r="${r}"/><path d="M${lx+e*1.15} ${ly-e*.15}Q${(lx+rx)/2} ${ly-e*.6} ${rx-e*1.15} ${ry-e*.15}"/></g>`}
-  if(acc==='blush')return `<g fill="#F49A9A" opacity=".75"><ellipse cx="${lx-d*.12}" cy="${ly+e*1.25}" rx="${(e*.62).toFixed(1)}" ry="${(e*.36).toFixed(1)}"/><ellipse cx="${rx+d*.12}" cy="${ry+e*1.25}" rx="${(e*.62).toFixed(1)}" ry="${(e*.36).toFixed(1)}"/></g>`;
-  if(acc==='flower'){const x=lx-d*.62,y=ly-d*.92,r=e*.42,sw=(e*.1).toFixed(1);return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="${(-r*1.1).toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r*1.2).toFixed(1)}" transform="rotate(${a})" fill="#F3E6C8" stroke="${I}" stroke-width="${sw}"/>`).join('')}<circle r="${(r*.75).toFixed(1)}" fill="#D9A441" stroke="${I}" stroke-width="${sw}"/></g>`}
-  if(acc==='star'){const x=rx+d*.1,y=m.nose[1]+d*1.35,R=e*1.05,r=R*.45;const pts=[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;return `${(x+q*Math.cos(a)).toFixed(1)},${(y+q*Math.sin(a)).toFixed(1)}`}).join(' ');return `<polygon points="${pts}" fill="#FDB515" stroke="${I}" stroke-width="${(e*.12).toFixed(1)}" stroke-linejoin="round"/>`}
+  const [lx,ly,ew]=m.L,[rx,ry]=m.R,d=rx-lx,e=ew,I=INK,f=v=>v.toFixed(1);
+  const sw=f(e*.12),cx=rx+d*.1,cy=m.nose[1]+d*1.35; /* chest pin spot */
+  /* acorn pin: the wall pays helpers in acorns */
+  if(acc==='acorn'){const R=e*1.45;return `<g transform="translate(${f(cx)} ${f(cy)}) rotate(-12)" stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"><path d="M${f(-R*.8)} ${f(-R*.1)}Q${f(-R*.8)} ${f(R*1.25)} 0 ${f(R*1.45)}Q${f(R*.8)} ${f(R*1.25)} ${f(R*.8)} ${f(-R*.1)}Z" fill="#D29A5A"/><path d="M${f(-R)} ${f(-R*.05)}Q${f(-R)} ${f(-R*.95)} 0 ${f(-R*.95)}Q${f(R)} ${f(-R*.95)} ${f(R)} ${f(-R*.05)}Z" fill="#7A4E2A"/><path d="M0 ${f(-R*.95)}L${f(R*.15)} ${f(-R*1.45)}" fill="none"/></g>`}
+  /* heart pin: kindness */
+  if(acc==='heart'){const R=e*1.4;return `<path transform="translate(${f(cx)} ${f(cy)})" d="M0 ${f(R*1.1)}C${f(-R*1.6)} ${f(R*.1)} ${f(-R*1.1)} ${f(-R*1.15)} 0 ${f(-R*.35)}C${f(R*1.1)} ${f(-R*1.15)} ${f(R*1.6)} ${f(R*.1)} 0 ${f(R*1.1)}Z" fill="#E4574F" stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"/>`}
+  /* band-aid on the cheek: first aid */
+  if(acc==='bandaid'){const w=e*3.4,h=e*1.25,x=rx+d*.42,y=ry+e*1.35;return `<g transform="translate(${f(x)} ${f(y)}) rotate(-28)" stroke="${I}" stroke-width="${f(e*.1)}"><rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(h/2)}" fill="#F0C28E"/><rect x="${f(-w*.17)}" y="${f(-h/2)}" width="${f(w*.34)}" height="${f(h)}" fill="#F8E2C4"/><g fill="${I}" stroke="none">${[-1,1].map(k=>`<circle cx="${f(k*w*.3)}" cy="0" r="${f(e*.07)}"/>`).join('')}</g></g>`}
+  /* whistle on a cord: safety, call for help */
+  if(acc==='whistle'){const R=e*1.25,x=(lx+rx)/2-R*.4,y=m.nose[1]+d*1.55,t=m.nose[1]+d*.7,hx=x+R*.45,hy=y-R*.55;return `<g stroke-linejoin="round" stroke-linecap="round"><path d="M${f(lx-d*.32)} ${f(t)}Q${f(lx-d*.1)} ${f(hy-d*.1)} ${f(hx)} ${f(hy)}Q${f(rx+d*.1)} ${f(hy-d*.1)} ${f(rx+d*.32)} ${f(t)}" fill="none" stroke="#2A6FDB" stroke-width="${f(e*.32)}"/><g transform="translate(${f(x)} ${f(y)})" stroke="${I}" stroke-width="${sw}"><path d="M${f(-R)} ${f(-R*.55)}H${f(R*1.9)}V${f(R*.15)}H${f(R*.55)}A${f(R*.9)} ${f(R*.9)} 0 1 1 ${f(-R)} ${f(-R*.55)}Z" fill="#FDB515"/><circle cx="${f(-R*.15)}" cy="${f(R*.2)}" r="${f(R*.28)}" fill="${I}" stroke="none"/></g></g>`}
   return '';
 }
 /* Drawn in the same 0 -60 200 360 box as before: eyes centered at x=100, y=114, feet at y=284. */

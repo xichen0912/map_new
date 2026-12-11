@@ -167,11 +167,11 @@ const SLOTS=[
 /* sample bears from the playtest app: shown only until a real person checks in (or always with ?demo=1) */
 const SAMPLE=[
   {id:'spokes',n:'Spokes',face:'happy',acc:'none',skills:['bike','firstaid']},
-  {id:'remy',n:'Remy',face:'smile',acc:'blush',skills:['firstaid','fixit']},
-  {id:'basil',n:'Basil',face:'wink',acc:'glasses',skills:['electronics','fixit']},
+  {id:'remy',n:'Remy',face:'smile',acc:'bandaid',skills:['firstaid','fixit']},
+  {id:'basil',n:'Basil',face:'wink',acc:'whistle',skills:['electronics','fixit']},
   {id:'wren',n:'Wren',face:'smile',acc:'none',skills:['asl']},
-  {id:'pip',n:'Pip',face:'smile',acc:'flower',skills:['fixit']},
-  {id:'juniper',n:'Juniper',face:'sleepy',acc:'star',kit:['umbrella'],skills:['umbrella']}
+  {id:'pip',n:'Pip',face:'smile',acc:'heart',skills:['fixit']},
+  {id:'juniper',n:'Juniper',face:'sleepy',acc:'acorn',kit:['umbrella'],skills:['umbrella']}
 ].map((p,i)=>({...p,sample:true,...SLOTS[i]}));
 const DEMO=new URLSearchParams(location.search).has('demo');
 let PEOPLE=SAMPLE.slice();
