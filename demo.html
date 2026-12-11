@@ -92,6 +92,44 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .net i{width:8px;height:8px;border-radius:50%;background:var(--grey-30)}
 .net.on i{background:#4caf7d}
 .link{background:none;border:0;font:800 14px Nunito,system-ui,sans-serif;color:var(--grey);text-decoration:underline;margin:14px auto 0;cursor:pointer;min-height:44px}
+/* D8 · Help nearby (meet flow reused from the first live version) */
+.sec{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--blue);text-transform:uppercase;margin:22px 0 10px}
+.sec span:last-child{color:var(--grey)}
+.row{border:3px solid var(--ink);border-radius:18px;background:#fff;display:flex;gap:10px;align-items:center;padding:8px 12px 8px 6px;margin-bottom:10px}
+.row .pic{flex:none;width:56px;height:56px;border-radius:50%;background:var(--meadow);border:2.5px solid var(--ink);overflow:hidden;display:grid;place-items:end center}
+.row .tx{flex:1}
+.row .tx b{display:block;font-size:18px;font-weight:900;line-height:1.2}
+.row .tx span{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:var(--grey);font-weight:800}
+.row .tx span i{font-style:normal;display:inline-flex;align-items:center;gap:3px}
+.row .tx span svg{width:16px;height:16px}
+.row.me{background:var(--gold-soft);border-color:var(--gold)}
+.dotlive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4caf7d;margin-right:4px}
+.sbtn{flex:none;min-height:44px;min-width:72px;border:3px solid var(--ink);border-radius:14px;background:var(--blue);color:#fff;font:900 15px Nunito,system-ui,sans-serif;box-shadow:0 3px 0 var(--ink);cursor:pointer;padding:0 14px}
+.sbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.sbtn.ghost{background:#fff;color:var(--ink)}
+.sbtn[disabled]{background:var(--paper);color:var(--grey);box-shadow:none;border-color:var(--grey-30);cursor:default}
+.req{border:3px solid var(--ink);border-radius:20px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:14px 16px 16px;margin-bottom:14px}
+.req.in{border-color:var(--gold)}
+.req .k{font-size:12px;font-weight:900;letter-spacing:.06em;color:var(--blue);text-transform:uppercase}
+.req .who{display:flex;gap:10px;align-items:flex-end;margin:6px 0 4px}
+.req .who{align-items:center}.req .who .pic{flex:none;width:52px;height:52px;border-radius:50%;background:var(--meadow);border:2.5px solid var(--ink);overflow:hidden;display:grid;place-items:end center}
+.req h3{font-size:20px;font-weight:900;line-height:1.25;margin:0}
+.req p{margin:6px 0 0;color:var(--grey);font-size:15px}
+.req .note{margin:8px 0 0;font-size:16px;color:var(--ink);background:var(--paper);border-radius:12px;padding:8px 12px}
+.req .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.req .acts.one{grid-template-columns:1fr}
+.req .acts .sbtn{width:100%;min-height:48px;font-size:16px}
+.meet{display:flex;gap:10px;align-items:center;margin-top:10px;border:3px dashed var(--gold);border-radius:14px;background:var(--gold-soft);padding:10px 12px}
+.meet svg{flex:none;width:26px;height:26px}
+.meet b{display:block;font-size:17px;font-weight:900;line-height:1.2}
+.meet span{font-size:14px;color:var(--grey)}
+.empty{border:3px dashed var(--grey-30);border-radius:18px;padding:18px;text-align:center;color:var(--grey);font-size:15px}
+.sheet.tall{max-height:88dvh;overflow:auto}
+.sheet .chips .chip{flex:1 1 auto}
+.sheet .chips.col{flex-direction:column}
+.sheet .chips.col .chip{text-align:left}
+.sheet p.small{margin:-6px 0 14px}
+.sheet .btn{margin-top:6px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){section:not([hidden]){animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(10px)}}}
 </style>
@@ -159,6 +197,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <h1>You’re connected with Pip.</h1>
     <p class="lead">Two strangers, one reason to meet. Today a bike, tomorrow maybe an emergency.</p>
     <div class="spacer"></div>
+    <button class="btn" type="button" data-go="d8">See who’s nearby</button>
     <button class="link" type="button" id="leave">Take me off the wall</button>
   </section>
 
@@ -168,8 +207,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="oncard"><div class="pad" id="d7bear"></div><div class="nm" id="d7name"></div></div>
     <p class="center">No problem. Pip’s ask stays on the wall for others.<br>You’ll stay on the wall, so anyone nearby can still find you.</p>
     <div class="spacer"></div>
+    <button class="btn" type="button" data-go="d8">See who’s nearby</button>
     <button class="btn ghost" type="button" data-go="d5">Back to Pip’s ask</button>
     <button class="link" type="button" id="leave2">Take me off the wall</button>
+  </section>
+
+  <!-- D8 · Help nearby: ask someone, accept a request, agree where to meet -->
+  <section id="d8" hidden>
+    <p class="kick">Berkeley Looks Out</p>
+    <h1>Help nearby</h1>
+    <p class="lead" style="margin-bottom:6px">Ask someone on the wall, or answer when someone asks you.</p>
+    <div id="inbox"></div>
+    <div id="outbox"></div>
+    <div class="sec"><span>You</span><span id="untilTxt"></span></div>
+    <div id="meRow"></div>
+    <div class="sec"><span>On the wall</span><span id="nearCount"></span></div>
+    <div id="near"></div>
+    <button class="link" type="button" id="leave3">Take me off the wall</button>
   </section>
 </main>
 
@@ -179,7 +233,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <input id="ownTxt" maxlength="24" placeholder="e.g. Can lend a phone charger" autocomplete="off">
   <button class="btn" type="button" id="addOwn" style="margin-top:0">Add</button>
 </div></div>
-<div class="toast" id="toast" hidden role="status"><b>No problem — Pip’s ask stays on the wall for others.</b><small>Tap to close</small></div>
+<div class="dim" id="sheet2" hidden><div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="s2T" id="s2"></div></div>
+<div class="toast" id="toast" hidden role="status"><b id="toastT"></b><small id="toastS">Tap to see</small></div>
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="live.js"></script>
@@ -205,7 +260,7 @@ const TILES=[
 const LABEL=Object.fromEntries([...TILES.map(t=>[t.id,t.label]),['other','Your own']]);
 
 /* screens */
-const ORDER=['d1','d2','d3','d4','d5','d6','d7'];
+const ORDER=['d1','d2','d3','d4','d5','d6','d7','d8'];
 function show(id){ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 const R={
@@ -216,9 +271,11 @@ const R={
     $('d4bear').innerHTML=pic({bear:me.bear,skills:skills.slice(0,2)},210,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('<span>·</span>')},
   d5(){ $('pipPic').innerHTML=pic({bear:'panda',neck:'beads'},120);document.querySelector('.ask .bk').innerHTML=TILES[0].ic},
+  d8(){ $('toast').hidden=true;renderHub()},
   d7(){ $('d7bear').innerHTML=pic({bear:me.bear,skills:me.k.filter(k=>k!=='other').slice(0,2)},210,1);$('d7name').textContent=me.n},
   d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic({bear:me.bear,skills:me.k.filter(k=>k!=='other').slice(0,2)},170,1)}</span><span class="b" style="right:10%">${pic({bear:'panda',neck:'beads'},170)}</span>`}
 };
+const ava=(p,h=56)=>`<svg viewBox="22 34 156 156" height="${h}" width="${h}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({bear:p.bear,hat:p.hat||'none',neck:p.neck||'none',face:p.face||'happy',skills:[]},{badges:false})}</svg>`;
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 /* D2 */
@@ -241,17 +298,124 @@ $('ownTxt').addEventListener('keydown',e=>{if(e.key==='Enter')$('addOwn').click(
 
 /* live: same room and message format as the projection */
 let up=0;
-if(window.BLO&&window.mqtt){BLO.connect({subscribe:false,onStatus:n=>{up=n;$('net').classList.toggle('on',!!n);$('netTxt').textContent=n?'live':'connecting';if(n&&me.until>Date.now())publish()}})}else $('netTxt').textContent='offline';
+if(window.BLO&&window.mqtt){
+  BLO.subscribe('p/+');BLO.subscribe('req/'+me.id+'/+');BLO.subscribe('req/+/'+me.id);
+  BLO.connect({subscribe:false,onStatus:n=>{up=n;$('net').classList.toggle('on',!!n);$('netTxt').textContent=n?'live':'connecting';if(n&&me.until>Date.now())publish()},
+    onMessage:(id,d)=>onPerson(id,d),onOther:(rel,d)=>onOther(rel,d)})
+}else $('netTxt').textContent='offline';
 function publish(){
   const k=[...me.k.filter(x=>x!=='other')];if(me.ownOn.length)k.push('other');
   BLO.publish(me.id,{v:2,n:me.n,k,o:me.ownOn.join(', ').slice(0,24),show:true,until:me.until,ts:Date.now(),bear:{b:me.bear,h:'none',nk:'none',f:'happy'},...(me.help?{help:'pip',helpTs:me.help}:{})});
   store.set('me',me);
 }
+/* ---------- meet flow (logic reused from the first live version: req/<to>/<from>, retained) ---------- */
+const ALL=[...B.SKILLS,...B.EXTRA];
+const skLabel=(k,d)=>k==='other'?((d&&d.o)||'Something else'):((ALL.find(s=>s.id===k)||{}).label||LABEL[k]||k);
+const skIcon=k=>B.ICON&&B.ICON[k]?`<svg viewBox="-14 -14 28 28" aria-hidden="true">${B.ICON[k]}</svg>`:'';
+const bearOf=d=>{const b=(d&&d.bear)||{};return{bear:b.b||'polar',hat:b.h||'none',neck:b.nk||'none',face:b.f||'happy'}};
+const myBear=()=>({b:me.bear,h:'none',nk:'none',f:'happy'});
+const others={},incoming={},outgoing={},seen={},FRESH=3*3600e3;
+const reqTopic=(to,from)=>'req/'+to+'/'+from;
+const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const onWall=()=>!!me.until&&me.until>Date.now();
+const isLive=d=>!!(d&&d.show&&d.k&&d.k.length&&(!d.until||d.until>Date.now()));
+const myK=()=>{const k=me.k.filter(x=>x!=='other');if(me.ownOn.length)k.push('other');return k};
+function nudge(title,sub){
+  if(navigator.vibrate)navigator.vibrate([120,60,120]);
+  const t0='Berkeley Looks Out · Live demo';let n=0;clearInterval(nudge.t);
+  nudge.t=setInterval(()=>{document.title=(n++%2)?t0:'● '+title;if(n>12){clearInterval(nudge.t);document.title=t0}},900);
+  if($('d8').hidden){$('toastT').textContent=title;$('toastS').textContent=sub||'Tap to see';$('toast').hidden=false}
+}
+function onPerson(id,d){if(id===me.id)return;if(d)others[id]=d;else delete others[id];if(!$('d8').hidden)renderHub()}
+function onOther(rel,d){
+  const m=rel.match(/^req\/([^/]+)\/([^/]+)$/);if(!m)return;const [,to,from]=m;
+  if(d&&d.ts&&Date.now()-d.ts>FRESH)d=null;
+  if(to===me.id){const p=incoming[from];if(d&&p&&(p.ts||0)>(d.ts||0))return;if(d)incoming[from]=d;else delete incoming[from];
+    if(d&&d.status==='pending'&&!seen['i'+from+d.ts]){seen['i'+from+d.ts]=1;nudge((d.from.n||'Someone')+' asked you for help',skLabel(d.kind,d.from)+' · tap to answer')}
+    if(d&&d.status==='otw'&&!seen['w'+from+d.ts]){seen['w'+from+d.ts]=1;nudge((d.from.n||'They')+' is on the way')}}
+  else if(from===me.id){const p=outgoing[to];if(d&&p&&(p.ts||0)>(d.ts||0))return;if(d)outgoing[to]=d;else delete outgoing[to];
+    if(d&&d.status==='accepted'&&!seen['o'+to+d.ts]){seen['o'+to+d.ts]=1;nudge(((d.to&&d.to.n)||'They')+' said yes','Tap to see where to meet')}
+    if(d&&d.status==='declined'&&!seen['x'+to+d.ts]){seen['x'+to+d.ts]=1;nudge(((d.to&&d.to.n)||'They')+' can’t right now')}}
+  if(!$('d8').hidden)renderHub();
+}
+const PIN=`<svg viewBox="0 0 26 26"><path d="M13 24s8-7.6 8-13a8 8 0 0 0-16 0c0 5.4 8 13 8 13Z" fill="#fdb515" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13" cy="11" r="3" fill="#fff" stroke="#141414" stroke-width="2"/></svg>`;
+const meetBox=r=>`<div class="meet">${PIN}<div><b>${esc(r.spot||'')}</b><span>${r.at&&r.at>Date.now()+60e3?'at '+hhmm(r.at):'now'}</span></div></div>`;
+const whoRow=(d,h3)=>`<div class="who"><span class="pic">${ava(bearOf(d),52)}</span><h3>${h3}</h3></div>`;
+function renderHub(){
+  /* incoming */
+  $('inbox').innerHTML=Object.entries(incoming).map(([fid,r])=>{
+    const nm=esc((r.from&&r.from.n)||'Someone'),what=esc(skLabel(r.kind,r.from));
+    if(r.status==='pending')return `<div class="req in"><div class="k">Request for you</div>${whoRow(r.from,`${nm} would like help with ${what}`)}${r.note?`<div class="note">“${esc(r.note)}”</div>`:''}<div class="acts"><button class="sbtn" type="button" data-acc="${fid}">Accept</button><button class="sbtn ghost" type="button" data-dec="${fid}">Not now</button></div></div>`;
+    if(r.status==='accepted'||r.status==='otw')return `<div class="req in"><div class="k">${r.status==='otw'?nm+' is on the way':'You said yes'}</div>${whoRow(r.from,`Helping ${nm} with ${what}`)}${meetBox(r)}<div class="acts one"><button class="sbtn ghost" type="button" data-done-in="${fid}">Done</button></div></div>`;
+    return '';
+  }).join('');
+  /* outgoing */
+  $('outbox').innerHTML=Object.entries(outgoing).map(([tid,r])=>{
+    const who=esc((r.to&&r.to.n)||'They'),what=esc(skLabel(r.kind,others[tid]));
+    if(r.status==='pending')return `<div class="req"><div class="k">Your request</div>${whoRow(r.to,`Waiting for ${who}…`)}<p>${what} · sent ${hhmm(r.ts)}</p><div class="acts one"><button class="sbtn ghost" type="button" data-clear="${tid}">Cancel request</button></div></div>`;
+    if(r.status==='accepted'||r.status==='otw')return `<div class="req"><div class="k">${who} said yes</div>${whoRow(r.to,`Meet ${who}`)}${meetBox(r)}${r.status==='otw'?`<p>You told ${who} you’re on the way.</p>`:''}<div class="acts${r.status==='otw'?' one':''}">${r.status==='accepted'?`<button class="sbtn" type="button" data-otw="${tid}">On my way</button>`:''}<button class="sbtn ghost" type="button" data-clear="${tid}">Done</button></div></div>`;
+    if(r.status==='declined')return `<div class="req"><div class="k">Your request</div>${whoRow(r.to,`${who} can’t right now`)}<p>Try someone else nearby.</p><div class="acts one"><button class="sbtn ghost" type="button" data-clear="${tid}">OK</button></div></div>`;
+    return '';
+  }).join('');
+  /* you */
+  const on=onWall();
+  $('untilTxt').textContent=on?'until '+hhmm(me.until):'';
+  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava({bear:me.bear})}</span><div class="tx"><b>${esc(me.n)}</b><span>${on?'<i><span class="dotlive"></span>On the wall</i>':'<i>Not on the wall</i>'}</span></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
+  /* people on the wall */
+  const ids=Object.keys(others).filter(id=>isLive(others[id])).sort((a,b)=>(others[b].ts||0)-(others[a].ts||0));
+  $('nearCount').textContent=ids.length?ids.length+(ids.length===1?' bear':' bears'):'';
+  $('near').innerHTML=ids.length?ids.map(id=>{const d=others[id],o=outgoing[id];
+    const lab=o?(o.status==='pending'?'Sent':o.status==='declined'?'Busy':'Meet'):'Ask';
+    return `<div class="row"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><span>${d.k.map(k=>`<i>${skIcon(k)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o?' disabled':''}>${lab}</button></div>`}).join('')
+    :`<div class="empty">No one else is on the wall right now.<br>Check back soon.</div>`;
+}
+function answer(fid,r,patch){const next={...r,...patch,ts:Date.now()};incoming[fid]=next;BLO.send(reqTopic(me.id,fid),next);renderHub()}
+$('d8').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.ask)openAsk(D.ask,others[D.ask]);
+  else if(D.acc)openAccept(D.acc,incoming[D.acc]);
+  else if(D.dec)answer(D.dec,incoming[D.dec],{status:'declined'});
+  else if(D.doneIn){BLO.send(reqTopic(me.id,D.doneIn),null);delete incoming[D.doneIn];renderHub()}
+  else if(D.otw){const r=outgoing[D.otw];const n={...r,status:'otw',ts:Date.now()};outgoing[D.otw]=n;BLO.send(reqTopic(D.otw,me.id),n);renderHub()}
+  else if(D.clear){BLO.send(reqTopic(D.clear,me.id),null);delete outgoing[D.clear];renderHub()}
+  else if(b.id==='toggleMe'){if(onWall()){BLO.publish(me.id,null);me.until=0;me.help=0;store.set('me',me)}else{me.until=Date.now()+2*3600e3;publish()}renderHub()}
+};
+/* bottom sheets */
+function openSheet2(html,bind){$('s2').innerHTML=`<div class="grab"></div>`+html;$('sheet2').hidden=false;bind($('s2'))}
+const closeSheet2=()=>{$('sheet2').hidden=true};
+$('sheet2').onclick=e=>{if(e.target===$('sheet2'))closeSheet2()};
+const pick=(box,btn)=>{box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===btn)))};
+function openAsk(id,d){if(!d)return;let kind=d.k[0];
+  openSheet2(`<div class="hd"><h2 id="s2T">Ask ${esc(d.n||'them')}</h2><button class="x" type="button" data-x aria-label="Close">×</button></div>
+    <p class="small">They’ll get it on their phone and pick a place in the building to meet.</p>
+    <label class="f">What do you need?</label>
+    <div class="chips" id="kChips">${d.k.map((k,i)=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${i===0}">${esc(skLabel(k,d))}<span class="chk"></span></button>`).join('')}</div>
+    <label class="f" for="askNote">A short note (optional)</label>
+    <input id="askNote" maxlength="80" placeholder="e.g. my back tire is flat" autocomplete="off">
+    <button class="btn" type="button" id="sendAsk">Send request</button>`,s=>{
+    s.querySelector('[data-x]').onclick=closeSheet2;
+    s.querySelector('#kChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;kind=c.dataset.k;pick(s.querySelector('#kChips'),c)};
+    s.querySelector('#sendAsk').onclick=()=>{const r={v:1,from:{n:me.n,k:myK(),o:me.ownOn.join(', ').slice(0,24),bear:myBear()},to:{n:d.n,bear:d.bear},kind,note:s.querySelector('#askNote').value.trim().slice(0,80),status:'pending',ts:Date.now()};
+      outgoing[id]=r;BLO.send(reqTopic(id,me.id),r);closeSheet2();renderHub()};
+  })}
+function openAccept(fid,r){if(!r)return;let spot=BLO.SPOTS[0],mins=0;
+  openSheet2(`<div class="hd"><h2 id="s2T">Where should you meet?</h2><button class="x" type="button" data-x aria-label="Close">×</button></div>
+    <p class="small">${esc((r.from&&r.from.n)||'They')} will see this right away.</p>
+    <label class="f">Place in the building</label>
+    <div class="chips col" id="spotChips">${BLO.SPOTS.map((p,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===0}">${esc(p)}<span class="chk"></span></button>`).join('')}</div>
+    <label class="f">When</label>
+    <div class="chips" id="whenChips">${[[0,'Now'],[10,'In 10 min'],[30,'In 30 min']].map(([m,t])=>`<button class="chip" type="button" data-m="${m}" aria-pressed="${m===0}">${t}<span class="chk"></span></button>`).join('')}</div>
+    <button class="btn" type="button" id="sendPlace">Send place</button>`,s=>{
+    s.querySelector('[data-x]').onclick=closeSheet2;
+    s.querySelector('#spotChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;spot=BLO.SPOTS[+c.dataset.i];pick(s.querySelector('#spotChips'),c)};
+    s.querySelector('#whenChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;mins=+c.dataset.m;pick(s.querySelector('#whenChips'),c)};
+    s.querySelector('#sendPlace').onclick=()=>{answer(fid,r,{status:'accepted',spot,at:Date.now()+mins*60e3});closeSheet2()};
+  })}
+
 $('putMe').onclick=()=>{me.until=Date.now()+2*3600e3;me.help=0;publish();show('d4')};
 $('canHelp').onclick=()=>{me.help=Date.now();publish();show('d6')};
 $('notNow').onclick=()=>{me.help=0;publish();show('d7')};
-$('toast').onclick=()=>{$('toast').hidden=true};
-$('leave').onclick=$('leave2').onclick=()=>{BLO.publish(me.id,null);me.until=0;me.help=0;store.set('me',me);show('d1')};
+$('toast').onclick=()=>{$('toast').hidden=true;show('d8')};
+$('leave').onclick=$('leave2').onclick=$('leave3').onclick=()=>{BLO.publish(me.id,null);me.until=0;me.help=0;store.set('me',me);show('d1')};
 
 const last=store.get('screen');show(ORDER.includes(last)&&last!=='d1'&&me.until>Date.now()?last:'d1');
 }
