@@ -83,9 +83,10 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .ced span{display:flex;align-items:center;gap:10px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;padding:10px 12px;font-size:16px;font-weight:900}
 .ced svg{width:28px;height:28px;flex:none}
 .ask .bk{width:26px;height:26px;vertical-align:-6px;margin-right:6px}
-.ask b{font-size:22px;font-weight:900;display:block}
+.ask b{font-size:20px;font-weight:900;display:block;line-height:1.2}
+.ask .av{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:#e7efdd;border:2.5px solid var(--ink);display:grid;place-items:center}
 .ask .w{font-size:18px;font-weight:900;display:block}
-.ask small{color:var(--grey);font-size:14px}
+.ask small{color:var(--grey);font-size:15px;font-weight:800}
 /* D6 */
 .duo{border:3px solid var(--ink);border-radius:20px;background:var(--meadow);height:280px;position:relative;overflow:hidden;margin:6px 0 24px}
 .duo .b{position:absolute;bottom:14px}
@@ -277,7 +278,7 @@ h1{font-size:30px;margin:0 0 10px}
   <section id="d5" hidden>
     <h1>Now people nearby can find you</h1>
     <p class="sec5">Someone needs a hand</p>
-    <div class="ask"><span id="pipPic"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire</span><small>Jacobs lobby</small></div></div>
+    <div class="ask"><span id="pipPic" class="av"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire<small> · Jacobs lobby</small></span></div></div>
     <p class="sec5">CED has these to borrow</p>
     <div class="ced" id="ced"></div>
     <div class="spacer"></div>
@@ -393,7 +394,7 @@ const R={
   d4(){ const skills=me.k.filter(k=>k!=='other');
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('<span>·</span>')},
-  d5(){ $('pipPic').innerHTML=pic({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},104);document.querySelector('.ask .bk').innerHTML=TILES[0].ic;
+  d5(){ $('pipPic').innerHTML=ava({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},56);document.querySelector('.ask .bk').innerHTML=TILES[0].ic;
     $('ced').innerHTML=CED.map(c=>`<span><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg>${c.t}</span>`).join('')},
   g2(){ $('yesduo').innerHTML=`<span class="bub" style="left:10%">yes! ✓</span><span class="bub" style="right:10%">yes! ✓</span><span class="b" style="left:16%">${pic(meP(),92)}</span><span class="b" style="right:16%">${pic({kit:['firstaid'],face:'happy'},92)}</span>`},
   d8(){ $('toast').hidden=true;renderHub()},
