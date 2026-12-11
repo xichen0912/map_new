@@ -383,21 +383,23 @@ function bubble(p,text){
   const fs=p.h>180?23:21,L=wrap2(text),e=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
   return `<g class="bub off" data-id="${p.id}" data-fs="${fs}" data-n="${L.length}"><path fill="#fbfaf7" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><text text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="700" font-size="${fs}" fill="${INK}">${L.map(l=>`<tspan>${e(l)}</tspan>`).join('')}</text></g>`;
 }
-function layoutBubble(g,lift=0){
+function layoutBubble(g,lift=0,dx=0){
   const p=PEOPLE.find(q=>q.id===g.dataset.id),fs=+g.dataset.fs,n=+g.dataset.n,t=g.querySelector('text'),ts=[...t.querySelectorAll('tspan')];
   const w=Math.ceil(Math.max(...ts.map(x=>x.getComputedTextLength())))+fs*1.5,lh=fs*1.15,h=lh*n+fs*.85,r=Math.min(h/2,22);
   const top=state.w==='rain'?p.y-(286+82)*(p.h/300):bearTop(p);
-  const x=Math.max(16,Math.min(1584-w,p.x-w/2)),y=top-h-16-lift,tx=Math.max(x+r+8,Math.min(x+w-r-8,p.x)),ty=top-6;
+  const x=Math.max(16,Math.min(1584-w,p.x-w/2+dx)),y=top-h-16-lift,tx=Math.max(x+r+8,Math.min(x+w-r-8,p.x)),ty=top-6;
   ts.forEach((s,i)=>{s.setAttribute('x',x+w/2);s.setAttribute('y',y+fs*.42+lh*i+lh*.8)});
-  g.querySelector('path').setAttribute('d',`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${tx+8}L${tx} ${ty}L${tx-8} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`);
+  g.querySelector('path').setAttribute('d',`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${tx+8}L${p.x} ${ty}L${tx-8} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`);
   return {x,y,w,h};
 }
 const hit=(a,b,m=10)=>a.x<b.x+b.w+m&&b.x<a.x+a.w+m&&a.y<b.y+b.h+m&&b.y<a.y+a.h+m;
 function stackBubbles(g){
   const blocks=[signRect(PEOPLE.find(q=>q.oem)||OEM)];['#callout','#link','#meets'].forEach(sel=>{const n=svg.querySelector(sel);if(n&&n.childNodes.length){const b=n.getBBox();if(b.width)blocks.push({x:b.x,y:b.y,w:b.width,h:b.height})}});
   [...g.querySelectorAll('.bub')].sort((a,b)=>{const pa=PEOPLE.find(q=>q.id===a.dataset.id),pb=PEOPLE.find(q=>q.id===b.dataset.id);return bearTop(pb)-bearTop(pa)}).forEach(n=>{
-    let lift=0,r=layoutBubble(n,0);
-    for(let k=0;k<8;k++){const o=blocks.find(b=>hit(r,b));if(!o)break;lift+=r.y+r.h-o.y+12;r=layoutBubble(n,lift)}
+    /* keep the tail short: nudge up a little or sideways, otherwise skip this bubble */
+    let r=null;
+    for(const [l,dx] of [[0,0],[20,0],[40,0],[0,-60],[0,60],[20,-60],[20,60]]){const t=layoutBubble(n,l,dx);if(!blocks.some(b=>hit(t,b))){r=t;break}}
+    if(!r){n.remove();return}
     blocks.push(r)});
 }
 let bubT=0;
