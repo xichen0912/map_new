@@ -274,7 +274,7 @@ h1{font-size:30px;margin:0 0 10px}
   <section id="d5" hidden>
     <p class="kick">What it opens up</p>
     <h1>Now anyone nearby can find you.</h1>
-    <div class="ask"><span class="k">OPEN ASK</span><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg><span id="pipPic"></span><div style="padding-bottom:10px"><b>Pip</b><span class="w">Needs a flat tire fixed</span><br><small>Jacobs lobby</small></div></div>
+    <div class="ask"><span class="k">OPEN ASK</span><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg><span id="pipPic"></span><div style="padding-bottom:10px"><b>Lily</b><span class="w">Needs a flat tire fixed</span><br><small>Jacobs lobby</small></div></div>
     <div class="spacer"></div>
     <button class="btn" type="button" id="canHelp">I can help</button>
     <button class="btn ghost" type="button" id="notNow">Not now</button>
@@ -283,7 +283,7 @@ h1{font-size:30px;margin:0 0 10px}
   <!-- D6 · Connected -->
   <section id="d6" hidden>
     <div class="duo" id="duo"></div>
-    <h1>You’re connected with Pip.</h1>
+    <h1>You’re connected with Lily.</h1>
     <p class="lead">Two strangers, one reason to meet. Today a bike, tomorrow maybe an emergency.</p>
     <div class="spacer"></div>
     <button class="btn" type="button" data-near>See who’s nearby</button>
@@ -348,9 +348,10 @@ h1{font-size:30px;margin:0 0 10px}
 const $=id=>document.getElementById(id);
 const B=window.BEAR;
 const store={get:k=>{try{return JSON.parse(localStorage.getItem('blo-demo-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('blo-demo-'+k,JSON.stringify(v))}catch(e){}}};
-const NICKS=['Spokes','Mochi','Tofu','Juniper','Basil','Remy','Wren','Maple','Biscuit','Pebble','Clover','Sesame'];
+const NICKS=['Maya','Jordan','Alex','Sam','Priya','Leo','Emma','Daniel','Chloe','Ethan','Sofia','Kevin','Grace','Ryan','Nina','Marcus','Olivia','Diego','Hannah','Jason'];
 let me=store.get('me')||{face:'smile',acc:'none',color:'cream',id:'d'+Math.random().toString(36).slice(2,10),n:NICKS[Math.floor(Math.random()*NICKS.length)],bear:'polar',k:['bike','firstaid'],own:[],ownOn:[]};
 const myOutfit=()=>B.outfitOf([...me.k].reverse());
+if(['Spokes','Mochi','Tofu','Juniper','Basil','Remy','Wren','Maple','Biscuit','Pebble','Clover','Sesame'].includes(me.n)){me.n=NICKS[Math.floor(Math.random()*NICKS.length)];store.set('me',me)}
 const meP=(x={})=>{const outfit=x.outfit||myOutfit();return{kit:me.k,skills:me.k,outfit,color:B.COLORS.includes(me.color)?me.color:'cream',face:B.FACES.includes(me.face)?me.face:'smile',acc:B.ACCS.includes(me.acc)?me.acc:'none',...x}};
 const pic=(p,h,_b,badges=false)=>`<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit,color:p.color},{badges:false})}</svg>`;
 

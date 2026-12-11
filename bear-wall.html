@@ -169,12 +169,12 @@ const SLOTS=[
 ];
 /* sample bears from the playtest app: shown only until a real person checks in (or always with ?demo=1) */
 const SAMPLE=[
-  {id:'spokes',n:'Spokes',color:'brown',face:'happy',acc:'none',skills:['bike','firstaid']},
-  {id:'remy',n:'Remy',color:'grey',face:'smile',acc:'medkit',skills:['fixit','firstaid']},
-  {id:'basil',n:'Basil',color:'cream',face:'wink',acc:'wrench',skills:['electronics','fixit']},
-  {id:'wren',n:'Wren',color:'white',face:'smile',acc:'none',skills:['asl']},
-  {id:'pip',n:'Pip',color:'cream',face:'smile',acc:'hardhat',skills:['fixit']},
-  {id:'juniper',n:'Juniper',color:'brown',face:'sleepy',acc:'flashlight',kit:['umbrella'],skills:['umbrella']}
+  {id:'spokes',n:'Marcus',color:'brown',face:'happy',acc:'none',skills:['bike','firstaid']},
+  {id:'remy',n:'Priya',color:'grey',face:'smile',acc:'medkit',skills:['fixit','firstaid']},
+  {id:'basil',n:'Daniel',color:'cream',face:'wink',acc:'wrench',skills:['electronics','fixit']},
+  {id:'wren',n:'Emma',color:'white',face:'smile',acc:'none',skills:['asl']},
+  {id:'pip',n:'Lily',color:'cream',face:'smile',acc:'hardhat',skills:['fixit']},
+  {id:'juniper',n:'Jordan',color:'brown',face:'sleepy',acc:'flashlight',kit:['umbrella'],skills:['umbrella']}
 ].map((p,i)=>({...p,sample:true,...SLOTS[i]}));
 const DEMO=new URLSearchParams(location.search).has('demo');
 let PEOPLE=SAMPLE.slice();
@@ -500,7 +500,7 @@ function bumpStash(){
 const SK=SKILLS.map(k=>[k.id,k.label]);
 const KIND2SKILL={};SKILLS.forEach(k=>{KIND2SKILL[k.kind]=k.id;KIND2SKILL[k.id]=k.id});
 const SKLABEL=Object.fromEntries(SKILLS.map(k=>[k.id,k.label]));
-const TICKS=['Basil pumped up a flat by the bike racks · 4 min ago','Spokes brought a bandage to Moffitt · 12 min ago','Remy put a bike chain back on, Jacobs steps · 18 min ago','Wren tightened a wobbly desk leg in Wurster · 30 min ago'];
+const TICKS=['Daniel pumped up a flat by the bike racks · 4 min ago','Marcus brought a bandage to Moffitt · 12 min ago','Priya put a bike chain back on, Jacobs steps · 18 min ago','Emma tightened a wobbly desk leg in Wurster · 30 min ago'];
 const events=[];let ti=0;const tickEl=document.getElementById('tick');
 function tickText(){const live=!PEOPLE.some(p=>p.sample);if(events.length)return events[ti%events.length];return live?'Scan the code to add your bear':TICKS[ti%TICKS.length]}
 function pushEvent(t){events.unshift(t+' · just now');events.length=Math.min(events.length,6);ti=0;tickEl.classList.add('off');setTimeout(()=>{tickEl.textContent=tickText();tickEl.classList.remove('off')},400)}
@@ -636,7 +636,7 @@ function drawExtras(){
     const sx=hp.x<pip.x?pl.x:pl.x+pl.w,sy=top+27,ex=hp._px+hp._pw/2,ey=hp._top;
     const mx=(sx+ex)/2,my=Math.min(sy,ey)-140;
     lk.innerHTML=`<path class="dash" d="M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="${sx}" cy="${sy}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/>`+pl.svg;
-    document.getElementById('headline').textContent=`Pip needs a hand, and ${SHOW_NAMES&&hp.n?hp.n:'a neighbor'} can help.`;
+    document.getElementById('headline').textContent=`Lily needs a hand, and ${SHOW_NAMES&&hp.n?hp.n:'a neighbor'} can help.`;
   }
   drawMeets();
 }
