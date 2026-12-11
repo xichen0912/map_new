@@ -125,7 +125,7 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .rule i{flex:none;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:18px;background:#fff}
 .yesduo{border:3px solid var(--ink);border-radius:20px;background:var(--meadow);height:170px;position:relative;overflow:hidden;margin:6px 0 14px}
 .yesduo .b{position:absolute;bottom:8px}
-.yesduo .bub{position:absolute;top:12px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:3px 10px;font-weight:900;font-size:15px}
+.yesduo .bub{position:absolute;top:8px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:3px 10px;font-weight:900;font-size:15px}
 /* D8 · Help nearby (meet flow reused from the first live version) */
 .sec{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--blue);text-transform:uppercase;margin:22px 0 10px}
 .sec span:last-child{color:var(--grey)}
@@ -167,6 +167,34 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .sheet .btn{margin-top:6px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){section:not([hidden]){animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(10px)}}}
+/* one screen, no scrolling: drop small helper text, tighten spacing (Dec 11) */
+.net,.kick,section .small,section .lead{display:none!important}
+#d1 .lead{display:block!important;margin-bottom:8px}
+.step span,.sec span:last-child,.row.me .tx span{display:none}
+.app{padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 16px)}
+h1{font-size:30px;margin:0 0 10px}
+.tut{margin:0 0 10px}
+.back{width:40px;height:40px}
+.btn{min-height:52px}
+.spacer{min-height:10px}
+.hz{margin:8px 0 0}
+.hz img{width:58px}
+.hz .say{font-size:15px;padding:14px 12px 10px;box-shadow:0 3px 0 var(--ink)}
+.scene{height:220px;margin:4px 0 6px}
+#d2 .hz,#d2 label.f,#g2 .hz{display:none}
+.preview{height:150px;margin:0 0 8px}
+.opt{margin-bottom:6px}
+.optrow{gap:8px;padding:0 0 2px}
+.ob{width:54px;height:54px;border-radius:14px}
+.nick input{padding:10px 0;font-size:18px}
+.grid3{gap:8px;margin:0 0 10px}
+.tile{padding:10px 4px 8px}
+.yesduo{height:120px;margin:0 0 10px}
+.rules{gap:8px}
+.rule{font-size:15px}
+.rule i{width:32px;height:32px;font-size:15px}
+.steps{gap:8px}
+.step{padding:8px 12px}
 </style>
 </head>
 <body>
@@ -263,13 +291,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
   <!-- D7 · All set (after Not now) -->
   <section id="d7" hidden>
-    <h1 style="text-align:center;margin-top:16px">You’re all set.</h1>
-    <div class="oncard"><div class="pad" id="d7bear"></div><div class="nm" id="d7name"></div></div>
-    <div class="hz" style="justify-content:center"><img src="art/hazel-sleepy.png" alt="" style="width:92px"></div>
-    <p class="center">No problem. Pip’s ask stays on the wall for others.<br>You’ll stay on the wall, so anyone nearby can still find you.</p>
+    <h1 style="text-align:center">You’re all set.</h1>
+    <div class="oncard" style="margin:6px 0 4px"><div class="pad" id="d7bear"></div><div class="nm" id="d7name"></div></div>
+    <div class="hz"><img src="art/hazel-sleepy.png" alt=""><div class="say"><b>Hazel</b>No problem. You’re still on the wall.</div></div>
     <div class="spacer"></div>
     <button class="btn" type="button" data-near>See who’s nearby</button>
-    <button class="btn ghost" type="button" data-go="d5">Back to Pip’s ask</button>
     <button class="link" type="button" id="leave2">Take me off the wall</button>
   </section>
 
@@ -357,12 +383,12 @@ const R={
   d2(){ renderDress();$('nick').value=me.n},
   d3(){ renderTiles()},
   d4(){ const skills=me.k.filter(k=>k!=='other');
-    $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),210,1);$('d4name').textContent=me.n;
+    $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('<span>·</span>')},
   d5(){ $('pipPic').innerHTML=pic({bear:'panda',neck:'beads'},120);document.querySelector('.ask .bk').innerHTML=TILES[0].ic},
-  g2(){ $('yesduo').innerHTML=`<span class="bub" style="left:10%">yes! ✓</span><span class="bub" style="right:10%">yes! ✓</span><span class="b" style="left:12%">${pic(meP(),140)}</span><span class="b" style="right:12%">${pic({bear:'panda',neck:'beads'},140)}</span>`},
+  g2(){ $('yesduo').innerHTML=`<span class="bub" style="left:10%">yes! ✓</span><span class="bub" style="right:10%">yes! ✓</span><span class="b" style="left:16%">${pic(meP(),92)}</span><span class="b" style="right:16%">${pic({bear:'panda',neck:'beads'},92)}</span>`},
   d8(){ $('toast').hidden=true;renderHub()},
-  d7(){ $('d7bear').innerHTML=pic(meP(),210,1);$('d7name').textContent=me.n},
+  d7(){ $('d7bear').innerHTML=pic(meP(),160,1);$('d7name').textContent=me.n},
   d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic(meP(),170,1)}</span><span class="b" style="right:10%">${pic({bear:'panda',neck:'beads'},170)}</span>`}
 };
 const ava=(p,h=56)=>`<svg viewBox="22 34 156 156" height="${h}" width="${h}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({bear:p.bear,hat:p.hat||'none',neck:p.neck||'none',face:p.face||'happy',skills:[]},{badges:false})}</svg>`;
