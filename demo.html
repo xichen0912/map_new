@@ -177,7 +177,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <h1>You’re in The College of Environmental Design</h1>
     <p class="lead">Get on the Living Wall.</p>
     <div class="scene" id="scene1"></div>
-    <div class="hz"><img src="hazel-cheer.svg" alt=""><div class="say"><b>Hazel</b>Hi, I’m Hazel. This is neighbors helping neighbors on campus.</div></div>
+    <div class="hz"><img src="art/hazel-wave.png" alt=""><div class="say"><b>Hazel</b>Hi, I’m Hazel. This is neighbors helping neighbors on campus.</div></div>
     <div class="spacer"></div>
     <button class="btn" type="button" data-go="g1">Let’s go</button>
   </section>
@@ -193,7 +193,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <div class="step"><span class="n">2</span><div><b>Help</b><span>Say yes when a neighbor asks.</span></div></div>
       <div class="step"><span class="n">3</span><div><b>Ask</b><span>Ask when you need a hand.</span></div></div>
     </div>
-    <div class="hz"><img src="hazel-idle.svg" alt=""><div class="say"><b>Hazel</b>It takes about two minutes.</div></div>
+    <div class="hz"><img src="art/hazel-curious.png" alt=""><div class="say"><b>Hazel</b>It takes about two minutes.</div></div>
     <div class="spacer"></div>
     <button class="btn" type="button" data-go="d2">Make my bear</button>
   </section>
@@ -211,7 +211,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <label class="f" for="nick">Nickname</label>
     <div class="nick"><input id="nick" maxlength="14" autocomplete="nickname"><span aria-hidden="true">Edit</span></div>
     <p class="small">Nobody sees your real name.</p>
-    <div class="hz"><img src="hazel-idle.svg" alt=""><div class="say"><b>Hazel</b>I picked a name and a look for you. Change anything.</div></div>
+    <div class="hz"><img src="art/hazel-idle.png" alt=""><div class="say"><b>Hazel</b>I picked a name and a look for you. Change anything.</div></div>
     <div class="spacer"></div>
     <button class="btn" type="button" id="toD3">Next</button>
   </section>
@@ -224,7 +224,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="grid3" id="tiles"></div>
     <div class="chips" id="chips"></div>
     <p class="small" style="margin-top:0">Pick or add as many as you like. No contribution is too small!</p>
-    <div class="hz"><img src="hazel-idle.svg" alt=""><div class="say"><b>Hazel</b>Just tell us. No proof needed.</div></div>
+    <div class="hz"><img src="art/hazel-cheer.png" alt=""><div class="say"><b>Hazel</b>Just tell us. No proof needed.</div></div>
     <div class="spacer"></div>
     <button class="btn" type="button" id="putMe" disabled>Put me on the wall</button>
   </section>
@@ -262,6 +262,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <section id="d7" hidden>
     <h1 style="text-align:center;margin-top:16px">You’re all set.</h1>
     <div class="oncard"><div class="pad" id="d7bear"></div><div class="nm" id="d7name"></div></div>
+    <div class="hz" style="justify-content:center"><img src="art/hazel-sleepy.png" alt="" style="width:92px"></div>
     <p class="center">No problem. Pip’s ask stays on the wall for others.<br>You’ll stay on the wall, so anyone nearby can still find you.</p>
     <div class="spacer"></div>
     <button class="btn" type="button" data-near>See who’s nearby</button>
@@ -280,6 +281,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <div class="rule"><i>🔔</i>We’ll tell the other person.</div>
       <div class="rule"><i>☎</i>Emergency? Call 911.</div>
     </div>
+    <div class="hz"><img src="art/hazel-idle.png" alt=""><div class="say"><b>Hazel</b>You both say yes first. Changed your mind? Cancel anytime.</div></div>
     <div class="spacer"></div>
     <button class="btn" type="button" id="gotIt">Got it</button>
   </section>
@@ -356,7 +358,7 @@ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 /* D2 */
 /* dress up: bear, hat, neck, face (same parts as the wall) */
-const NAMES={none:'None',bucket:'Bucket',tophat:'Top hat',bow:'Bow',scarf:'Scarf',bowtie:'Bow tie',beads:'Beads',happy:'Happy',dot:'Calm',sleepy:'Sleepy',polar:'Polar',sun:'Sun',grizzly:'Grizzly',panda:'Panda'};
+const NAMES={none:'None',bucket:'Bucket',tophat:'Top hat',bow:'Flower',scarf:'Scarf',bowtie:'Bow tie',beads:'Beads',happy:'Happy',dot:'Calm',sleepy:'Sleepy',polar:'Polar',sun:'Sun',grizzly:'Grizzly',panda:'Panda'};
 function renderDress(){
   $('preview').innerHTML=`<div class="ring"></div>${pic(meP(),190)}`;
   const row=(id,key,opts,mk)=>{$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${(me[key]||'none')===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')};
