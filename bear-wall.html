@@ -168,9 +168,9 @@ const SLOTS=[
 const SAMPLE=[
   {id:'spokes',n:'Spokes',face:'happy',acc:'none',skills:['bike','firstaid']},
   {id:'remy',n:'Remy',face:'smile',acc:'medkit',skills:['fixit','firstaid']},
-  {id:'basil',n:'Basil',face:'wink',acc:'hardhat',skills:['electronics','fixit']},
+  {id:'basil',n:'Basil',face:'wink',acc:'wrench',skills:['electronics','fixit']},
   {id:'wren',n:'Wren',face:'smile',acc:'none',skills:['asl']},
-  {id:'pip',n:'Pip',face:'smile',acc:'wrench',skills:['fixit']},
+  {id:'pip',n:'Pip',face:'smile',acc:'hardhat',skills:['fixit']},
   {id:'juniper',n:'Juniper',face:'sleepy',acc:'flashlight',kit:['umbrella'],skills:['umbrella']}
 ].map((p,i)=>({...p,sample:true,...SLOTS[i]}));
 const DEMO=new URLSearchParams(location.search).has('demo');

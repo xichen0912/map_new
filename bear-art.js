@@ -95,11 +95,16 @@ function faceLayer(m,face){
   if(face==='wow'&&mo)return `<ellipse cx="${mo[0]}" cy="${mo[1]}" rx="${(mo[2]*.62).toFixed(1)}" ry="${(mo[3]*.9).toFixed(1)}" fill="${m.muz}"/><ellipse cx="${mo[0]}" cy="${mo[1]+1}" rx="${(e*.3).toFixed(1)}" ry="${(e*.38).toFixed(1)}" fill="${I}"/>`;
   return '';
 }
+/* accessories that would repeat what the outfit already has */
+let HAT_W=1.55,HAT_B=.57,HAT_T=1.55;
+const SKIP={accessories:['hardhat'],bike:['hardhat'],nert:['hardhat'],firstaid:['medkit'],tools:['wrench'],fixit:['wrench']};
+function accsFor(key){return ACCS.filter(a=>!(SKIP[key]||[]).includes(a))}
 function accLayer(m,acc,key){
+  if(!accsFor(key).includes(acc))return '';
   const [lx,ly]=m.L,[rx,ry]=m.R,d=rx-lx,I=INK,f=v=>v.toFixed(1),sw=f(d*.055);
   const cx=(lx+rx)/2,ey=(ly+ry)/2,ny=m.nose[1];
   /* yellow hard hat with a white cross: "I help on the ground" */
-  if(acc==='hardhat'){const capped=['accessories','bike','nert'].includes(key),w=d*(capped?1.4:1.25),base=ey-d*(capped?.5:.42),top=base-d*(capped?1.5:.95),bw=w*1.24;return `<g stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"><path d="M${f(cx-w)} ${f(base)}C${f(cx-w)} ${f(top)} ${f(cx+w)} ${f(top)} ${f(cx+w)} ${f(base)}Z" fill="#FDB515"/><path d="M${f(cx-w*.18)} ${f(base)}C${f(cx-w*.2)} ${f(top+d*.25)} ${f(cx+w*.2)} ${f(top+d*.25)} ${f(cx+w*.18)} ${f(base)}" fill="#F2A000"/><rect x="${f(cx-bw)}" y="${f(base-d*.04)}" width="${f(bw*2)}" height="${f(d*.2)}" rx="${f(d*.1)}" fill="#FDB515"/><g transform="translate(${f(cx+w*.55)} ${f(base-d*.38)})" fill="#fff" stroke="none"><rect x="${f(-d*.07)}" y="${f(-d*.2)}" width="${f(d*.14)}" height="${f(d*.4)}"/><rect x="${f(-d*.2)}" y="${f(-d*.07)}" width="${f(d*.4)}" height="${f(d*.14)}"/></g></g>`}
+  if(acc==='hardhat'){const w=d*HAT_W,base=ey-d*HAT_B,top=base-d*HAT_T,bw=w*1.2;return `<g stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"><path d="M${f(cx-w)} ${f(base)}C${f(cx-w)} ${f(top)} ${f(cx+w)} ${f(top)} ${f(cx+w)} ${f(base)}Z" fill="#FDB515"/><path d="M${f(cx-w*.18)} ${f(base)}C${f(cx-w*.2)} ${f(top+d*.25)} ${f(cx+w*.2)} ${f(top+d*.25)} ${f(cx+w*.18)} ${f(base)}" fill="#F2A000"/><rect x="${f(cx-bw)}" y="${f(base-d*.04)}" width="${f(bw*2)}" height="${f(d*.2)}" rx="${f(d*.1)}" fill="#FDB515"/><g transform="translate(${f(cx+w*.55)} ${f(base-d*.38)})" fill="#fff" stroke="none"><rect x="${f(-d*.07)}" y="${f(-d*.2)}" width="${f(d*.14)}" height="${f(d*.4)}"/><rect x="${f(-d*.2)}" y="${f(-d*.07)}" width="${f(d*.4)}" height="${f(d*.14)}"/></g></g>`}
   /* first-aid kit held at the side */
   if(acc==='medkit'){const x=lx-d*1.2,y=ny+d*1.9,w=d*1.3,h=d*1.0;return `<g transform="translate(${f(x)} ${f(y)}) rotate(-6)" stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"><path d="M${f(-w*.22)} ${f(-h/2)}V${f(-h*.82)}H${f(w*.22)}V${f(-h/2)}" fill="none"/><rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(d*.12)}" fill="#E4574F"/><g fill="#fff" stroke="none"><rect x="${f(-d*.11)}" y="${f(-d*.33)}" width="${f(d*.22)}" height="${f(d*.66)}"/><rect x="${f(-d*.33)}" y="${f(-d*.11)}" width="${f(d*.66)}" height="${f(d*.22)}"/></g></g>`}
   /* big wrench */
@@ -124,5 +129,5 @@ const EXTRA=[{id:'epipen',kind:'epipen',label:'Has an EpiPen'},{id:'tools',kind:
 const OTHER={id:'other',kind:'other',label:'Something else',sub:'Write what you can help with'};
 /* full SVG for one bear, for pages that just need a picture */
 function bearPicture(p,h){return `<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${BASE.body}"/></clipPath></defs>${bearSVG(p,{badges:false})}</svg>`;}
-return {INK,BASE,FUR,FACE,HAT,NECK,ICON,UMB_STYLES,umbrellaSVG,bearSVG,bearPicture,OPTIONS,SKILLS,OTHER,EXTRA,STICKER,OUTFIT,outfitOf,FACES,ACCS};
+return {INK,BASE,FUR,FACE,HAT,NECK,ICON,UMB_STYLES,umbrellaSVG,bearSVG,bearPicture,OPTIONS,SKILLS,OTHER,EXTRA,STICKER,OUTFIT,outfitOf,FACES,ACCS,accsFor,setHat:(a,b,c)=>{HAT_W=a;HAT_B=b;HAT_T=c}};
 })();
