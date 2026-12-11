@@ -118,6 +118,11 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .optrow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
 .ob{flex:none;width:64px;height:64px;border:3px solid var(--ink);border-radius:16px;background:#fff;display:grid;place-items:end center;overflow:hidden;cursor:pointer;padding:0}
 .ob[aria-pressed=true]{background:var(--gold-soft);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);align-self:center}
+#oColor .ob{place-items:center}
+.unl{height:22px;margin:-6px 0 2px;text-align:center;font:900 14px Nunito,system-ui,sans-serif;color:var(--ink)}
+.unl.pop{animation:unl .6s ease}
+@keyframes unl{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 .ob.none{place-items:center;font:900 12px Nunito,system-ui,sans-serif;color:var(--grey)}
 /* safety */
 .rules{display:grid;gap:12px;margin:6px 0}
@@ -181,7 +186,7 @@ h1{font-size:30px;margin:0 0 10px}
 .hz img{width:58px}
 .hz .say{font-size:15px;padding:14px 12px 10px;box-shadow:0 3px 0 var(--ink)}
 .scene{height:220px;margin:4px 0 6px}
-#d2 .hz,#d2 label.f,#g2 .hz{display:none}
+#d2 .hz,#d2 label.f,#dO label.f,#g2 .hz{display:none}
 .preview{height:180px;margin:0 0 10px}
 .preview.kit{height:150px;margin:0 0 8px}
 .opt{margin-bottom:6px}
@@ -204,7 +209,7 @@ h1{font-size:30px;margin:0 0 10px}
 
   <!-- D1 · Scanned -->
   <section id="d1">
-    <div class="tut"><span class="dots" data-step="0"></span><button class="skip" type="button" data-go="d3">Skip</button></div>
+    <div class="tut"><span class="dots" data-step="0"></span><button class="skip" type="button" data-go="d2">Skip</button></div>
     <p class="kick">Berkeley Looks Out</p>
     <h1>You’re in The College of Environmental Design</h1>
     <p class="lead">Get on the Living Wall.</p>
@@ -216,7 +221,7 @@ h1{font-size:30px;margin:0 0 10px}
 
   <!-- G1 · Why (from Tutorial — Alt T03) -->
   <section id="g1" hidden>
-    <div class="tut"><span class="dots" data-step="1"></span><button class="skip" type="button" data-go="d3">Skip</button></div>
+    <div class="tut"><span class="dots" data-step="1"></span><button class="skip" type="button" data-go="d2">Skip</button></div>
     <p class="kick">How it works</p>
     <h1>Help is all around you. Let’s make it visible.</h1>
     <p class="lead">When heat, smoke or a quake hits, knowing who nearby can help matters.</p>
@@ -227,37 +232,43 @@ h1{font-size:30px;margin:0 0 10px}
     </div>
     <div class="hz"><img src="art/hazel-curious.png" alt=""><div class="say"><b>Hazel</b>It takes about two minutes.</div></div>
     <div class="spacer"></div>
-    <button class="btn" type="button" data-go="d3">Make my bear</button>
+    <button class="btn" type="button" data-go="d2">Make my bear</button>
   </section>
 
-  <!-- D2 · You -->
+  <!-- D2 · Step 1: face and body colour -->
   <section id="d2" hidden>
-    <div class="tut"><span class="dots" data-step="3"></span><span></span></div>
-    <p class="kick">Step 1 of 2</p>
-    <h1>Here’s your bear</h1>
+    <div class="tut"><span class="dots" data-step="2"></span><span></span></div>
+    <h1>Make your bear</h1>
     <div class="preview" id="preview"><div class="ring"></div></div>
     <div class="opt"><label class="f">Face</label><div class="optrow" id="oFace"></div></div>
-    <div class="opt"><label class="f">Extra</label><div class="optrow" id="oAcc"></div></div>
-    <label class="f" for="nick">Nickname</label>
-    <div class="nick"><input id="nick" maxlength="14" autocomplete="nickname"><span aria-hidden="true">Edit</span></div>
-    <p class="small">Nobody sees your real name.</p>
-    <div class="hz"><img src="art/hazel-idle.png" alt=""><div class="say"><b>Hazel</b>I picked a name and a look for you. Change anything.</div></div>
+    <div class="opt"><label class="f">Color</label><div class="optrow" id="oColor"></div></div>
+    <div class="nick"><input id="nick" maxlength="14" autocomplete="nickname" aria-label="Nickname"><span aria-hidden="true">Edit</span></div>
     <div class="spacer"></div>
-    <button class="btn" type="button" id="toD3">Put me on the wall</button>
+    <button class="btn" type="button" id="toD3">Next</button>
   </section>
 
   <!-- D3 · What can you share? -->
   <section id="d3" hidden>
-    <div class="tut"><span class="dots" data-step="2"></span><span></span></div>
-    <p class="kick">Step 2 of 2</p>
+    <div class="tut"><span class="dots" data-step="3"></span><span></span></div>
     <h1>What can you share?</h1>
-    <p class="lead">Your skills, your resources, or some of your time.</p>
-    <div class="preview kit" id="kitPrev"><div class="ring"></div></div>
+    <p class="lead">Each skill unlocks an outfit.</p>
+    <div class="preview kit" id="kitPrev"><div class="ring"></div></div><div class="unl" id="unl" aria-live="polite"></div>
     <div class="grid3" id="tiles"></div>
     <div class="chips" id="chips"></div>
     <p class="small" style="margin-top:0">Pick or add as many as you like. No contribution is too small!</p>
     <div class="spacer"></div>
     <button class="btn" type="button" id="putMe" disabled>Next</button>
+  </section>
+
+  <!-- DO · Step 3: outfit from unlocked skills -->
+  <section id="dO" hidden>
+    <div class="tut"><span class="dots" data-step="4"></span><span></span></div>
+    <h1>Pick your outfit</h1>
+    <div class="preview" id="oPrev"><div class="ring"></div></div>
+    <div class="opt"><label class="f">Outfit</label><div class="optrow" id="oOutfit"></div></div>
+    <div class="opt"><label class="f">Extra</label><div class="optrow" id="oAcc"></div></div>
+    <div class="spacer"></div>
+    <button class="btn" type="button" id="toWall">Put me on the wall</button>
   </section>
 
   <!-- D4 · Look up! -->
@@ -348,9 +359,10 @@ const $=id=>document.getElementById(id);
 const B=window.BEAR;
 const store={get:k=>{try{return JSON.parse(localStorage.getItem('blo-demo-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('blo-demo-'+k,JSON.stringify(v))}catch(e){}}};
 const NICKS=['Spokes','Mochi','Tofu','Juniper','Basil','Remy','Wren','Maple','Biscuit','Pebble','Clover','Sesame'];
-let me=store.get('me')||{face:'smile',acc:'none',id:'d'+Math.random().toString(36).slice(2,10),n:NICKS[Math.floor(Math.random()*NICKS.length)],bear:'polar',k:['bike','firstaid'],own:[],ownOn:[]};
-const meP=(x={})=>({kit:me.k,skills:me.k,face:B.FACES.includes(me.face)?me.face:'smile',acc:B.accsFor(B.outfitOf(me.k)).includes(me.acc)?me.acc:'none',...x});
-const pic=(p,h,_b,badges=false)=>`<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit},{badges:false})}</svg>`;
+let me=store.get('me')||{face:'smile',acc:'none',color:'cream',id:'d'+Math.random().toString(36).slice(2,10),n:NICKS[Math.floor(Math.random()*NICKS.length)],bear:'polar',k:['bike','firstaid'],own:[],ownOn:[]};
+const myOutfit=()=>B.unlocked(me.k).includes(me.outfit)?me.outfit:B.outfitOf(me.k);
+const meP=(x={})=>{const outfit=x.outfit||myOutfit();return{kit:me.k,skills:me.k,outfit,color:B.COLORS.includes(me.color)?me.color:'cream',face:B.FACES.includes(me.face)?me.face:'smile',acc:B.accsFor(outfit).includes(me.acc)?me.acc:'none',...x}};
+const pic=(p,h,_b,badges=false)=>`<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit,color:p.color},{badges:false})}</svg>`;
 
 /* skills from the Figma tile set */
 const TILES=[
@@ -364,9 +376,9 @@ const TILES=[
 const LABEL=Object.fromEntries([...TILES.map(t=>[t.id,t.label]),['other','Your own']]);
 
 /* screens */
-const ORDER=['d1','g1','d3','d2','d4','d5','d6','d7','g2','d8'];
+const ORDER=['d1','g1','d2','d3','dO','d4','d5','d6','d7','g2','d8'];
 /* back: remembers the screens you came through; after a reload it falls back to the usual previous step */
-const HIST=[],PREV={g1:'d1',d3:'g1',d2:'d3',d4:'d2',d5:'d4',d6:'d5',d7:'d5',g2:'d5',d8:'d5'};
+const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',dO:'d3',d4:'dO',d5:'d4',d6:'d5',d7:'d5',g2:'d5',d8:'d5'};
 let CUR=null;
 function show(id,back){if(!back&&CUR&&CUR!==id)HIST.push(CUR);CUR=id;ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
 function goBack(){let t=HIST.pop();while(t&&t===CUR)t=HIST.pop();show(t||PREV[CUR]||'d1',true)}
@@ -376,11 +388,12 @@ ORDER.filter(id=>id!=='d1').forEach(id=>{const sec=$(id);let bar=sec.querySelect
   const b=document.createElement('button');b.type='button';b.className='back';b.setAttribute('aria-label','Back');b.innerHTML=BACK_ICON;b.onclick=goBack;
   const left=document.createElement('div');left.className='tleft';left.append(b);const first=bar.firstElementChild;if(first&&first.classList.contains('dots'))left.append(first);bar.prepend(left)});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
-document.querySelectorAll('.dots').forEach(d=>{const n=+d.dataset.step;d.innerHTML=[0,1,2,3].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')});
+document.querySelectorAll('.dots').forEach(d=>{const n=+d.dataset.step;d.innerHTML=[0,1,2,3,4].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')});
 document.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>show(store.get('safety')?'d8':'g2'));
 const R={
   d1(){ $('scene1').innerHTML=`<svg class="tree" viewBox="0 0 120 170"><rect x="52" y="90" width="16" height="80" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="60" cy="58" r="50" fill="#6f9f6a" stroke="#141414" stroke-width="3"/><circle cx="85" cy="40" r="24" fill="#6f9f6a" stroke="#141414" stroke-width="3"/></svg><div class="ring"></div><span class="b" style="left:6%">${pic({kit:['firstaid'],face:'happy'},150,1)}</span><span class="b" style="left:50%;margin-left:-58px;bottom:12px">${pic({kit:[],face:'smile',acc:'hardhat'},210)}</span><span class="b" style="right:6%">${pic({kit:['tools'],face:'wink'},150,1)}</span>`},
   d2(){ renderDress();$('nick').value=me.n},
+  dO(){ renderOutfit()},
   d3(){ renderTiles()},
   d4(){ const skills=me.k.filter(k=>k!=='other');
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
@@ -391,20 +404,28 @@ const R={
   d7(){ $('d7bear').innerHTML=pic(meP(),160,1);$('d7name').textContent=me.n},
   d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic(meP(),170,1)}</span><span class="b" style="right:10%">${pic({kit:['fixit'],face:'smile',acc:'hardhat'},170)}</span>`}
 };
-const ava=(p,h=56)=>`<svg viewBox="22 34 156 156" height="${h}" width="${h}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit},{badges:false})}</svg>`;
+const ava=(p,h=56)=>`<svg viewBox="22 34 156 156" height="${h}" width="${h}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit,color:p.color},{badges:false})}</svg>`;
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 /* D2 */
 /* dress up: bear, hat, neck, face (same parts as the wall) */
-const NAMES={none:'None',smile:'Smile',happy:'Happy',wink:'Wink',sleepy:'Sleepy',wow:'Wow',hardhat:'Hard hat',medkit:'First-aid kit',wrench:'Wrench',flashlight:'Flashlight'};
+const NAMES={cream:'Honey',white:'Polar',grey:'Grey',brown:'Brown',accessories:'Everyday',bike:'Bike repair',firstaid:'First aid',multilingual:'Languages',nert:'NERT',tech:'Tech repair',tools:'Tools',fixit:'Fix-it',none:'None',smile:'Smile',happy:'Happy',wink:'Wink',sleepy:'Sleepy',wow:'Wow',hardhat:'Hard hat',medkit:'First-aid kit',wrench:'Wrench',flashlight:'Flashlight'};
+function optRow(id,key,opts,mk){$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${meP()[key]===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')}
+const zoom=(svg,vb)=>svg.replace('viewBox="22 34 156 156"',`viewBox="${vb}"`);
 function renderDress(){
-  $('preview').innerHTML=`<div class="ring"></div>${pic(meP(),225)}`;
-  const row=(id,key,opts,mk)=>{$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${meP()[key]===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')};
-  row('oFace','face',B.FACES,o=>ava(meP({face:o,acc:'none'}),60).replace('viewBox="22 34 156 156"','viewBox="50 70 100 100"'));
-  row('oAcc','acc',B.accsFor(B.outfitOf(me.k)),o=>o==='none'?'<span style="font:900 12px Nunito,system-ui,sans-serif;color:var(--grey);align-self:center">None</span>':ava(meP({acc:o}),60).replace('viewBox="22 34 156 156"','viewBox="-5 25 210 210"'));
+  $('preview').innerHTML=`<div class="ring"></div>${pic(meP({outfit:'accessories',acc:'none'}),225)}`;
+  optRow('oFace','face',B.FACES,o=>zoom(ava(meP({outfit:'accessories',face:o,acc:'none'}),60),'50 70 100 100'));
+  optRow('oColor','color',B.COLORS,o=>`<span class="sw" style="background:${B.BODY[o][0]}"></span>`);
 }
 document.querySelector('#d2').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;me[b.dataset.k]=b.dataset.v;store.set('me',me);renderDress()});
-$('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14);me.until=Date.now()+2*3600e3;me.help=0;store.set('me',me);publish();show('d4')};
+$('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14);store.set('me',me);show('d3')};
+function renderOutfit(){
+  const p=meP();$('oPrev').innerHTML=`<div class="ring"></div>${pic(p,225)}`;
+  optRow('oOutfit','outfit',B.unlocked(me.k),o=>zoom(ava(meP({outfit:o,acc:'none'}),60),'0 62 200 200'));
+  optRow('oAcc','acc',B.accsFor(p.outfit),o=>o==='none'?'<span style="font:900 12px Nunito,system-ui,sans-serif;color:var(--grey);align-self:center">None</span>':zoom(ava(meP({acc:o}),60),'-5 25 210 210'));
+}
+document.querySelector('#dO').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;me[b.dataset.k]=b.dataset.v;store.set('me',me);renderOutfit()});
+$('toWall').onclick=()=>{me.outfit=myOutfit();me.until=Date.now()+2*3600e3;me.help=0;store.set('me',me);publish();show('d4')};
 
 /* D3 */
 function renderTiles(){
@@ -412,9 +433,10 @@ function renderTiles(){
   $('chips').innerHTML=me.own.map((o,i)=>`<button class="chip" type="button" data-o="${i}" aria-pressed="${me.ownOn.includes(o)}">${esc(o)}<span class="chk"></span></button>`).join('')+`<button class="addbtn${me.own.length?'':' wide'}" type="button" id="openSheet"><span style="font-size:24px">+</span> ${me.own.length?'Add':'Add your own'}</button>`;
   $('openSheet').onclick=()=>{$('sheet').hidden=false;$('ownTxt').value='';setTimeout(()=>$('ownTxt').focus(),50)};
   $('putMe').disabled=!(me.k.filter(k=>k!=='other').length||me.ownOn.length);
-  $('kitPrev').innerHTML=`<div class="ring"></div>${pic(meP(),185)}`;
+  const un=B.unlocked(me.k),newest=un[un.length-1];$('kitPrev').innerHTML=`<div class="ring"></div>${pic(meP({outfit:newest,acc:'none'}),185)}`;
+  const n=un.length-1;$('unl').textContent=n?`${n} outfit${n>1?'s':''} unlocked`:'';
 }
-$('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k;me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];renderTiles()};
+$('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k,had=B.unlocked(me.k).length;me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];const gained=B.unlocked(me.k).length>had;if(gained)me.outfit=B.unlocked(me.k).slice(-1)[0];renderTiles();if(gained){const u=$('unl');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop')}};
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const o=me.own[+c.dataset.o];me.ownOn=me.ownOn.includes(o)?me.ownOn.filter(x=>x!==o):[...me.ownOn,o];renderTiles()};
 const closeSheet=()=>{$('sheet').hidden=true};
 $('closeSheet').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
@@ -437,8 +459,8 @@ function publish(){
 const ALL=[...B.SKILLS,...B.EXTRA];
 const skLabel=(k,d)=>k==='other'?((d&&d.o)||'Something else'):((ALL.find(s=>s.id===k)||{}).label||LABEL[k]||k);
 const skIcon=k=>B.ICON&&B.ICON[k]?`<svg viewBox="-14 -14 28 28" aria-hidden="true">${B.ICON[k]}</svg>`:'';
-const bearOf=d=>{const b=(d&&d.bear)||{};return{kit:(d&&d.k)||[],face:B.FACES.includes(b.f)?b.f:'smile',acc:B.ACCS.includes(b.a)?b.a:'none'}};
-const myBear=()=>({f:meP().face,a:meP().acc});
+const bearOf=d=>{const b=(d&&d.bear)||{},kit=(d&&d.k)||[];return{kit,outfit:B.unlocked(kit).includes(b.o)?b.o:undefined,color:B.COLORS.includes(b.c)?b.c:undefined,face:B.FACES.includes(b.f)?b.f:'smile',acc:B.ACCS.includes(b.a)?b.a:'none'}};
+const myBear=()=>{const p=meP();return{f:p.face,a:p.acc,c:p.color,o:p.outfit}};
 const others={},incoming={},outgoing={},seen={},FRESH=3*3600e3;
 const reqTopic=(to,from)=>'req/'+to+'/'+from;
 /* meeting places in Bauer Wurster Hall (room numbers from CED / UC Berkeley Library pages) */
@@ -543,7 +565,7 @@ function openAccept(fid,r){if(!r)return;let spot=SPOTS[0],mins=0;
   })}
 
 $('gotIt').onclick=()=>{store.set('safety',1);show('d8')};
-$('putMe').onclick=()=>{store.set('me',me);show('d2')};
+$('putMe').onclick=()=>{store.set('me',me);show('dO')};
 $('canHelp').onclick=()=>{me.help=Date.now();publish();show('d6')};
 $('notNow').onclick=()=>{me.help=0;publish();show('d7')};
 $('toast').onclick=()=>{$('toast').hidden=true;if(!$('toastT').textContent.startsWith('+1'))show(store.get('safety')?'d8':'g2')};

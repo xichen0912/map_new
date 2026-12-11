@@ -71,6 +71,9 @@ body.clean .ctl-btn,body.clean .panel{display:none}
 body.clean{cursor:none}
 /* motion */
 .bob{animation:bob 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+
+.ci{opacity:0;transition:opacity .5s}.ci.on{opacity:1}
+.spin{animation:spin 3s linear infinite}@keyframes spin{to{stroke-dashoffset:-400}}
 @keyframes bob{50%{transform:translateY(-2px)}}
 .bub{transition:opacity .7s,transform .7s;transform-box:fill-box;transform-origin:50% 100%}
 .bub.off{opacity:0;transform:translateY(8px)}
@@ -105,7 +108,7 @@ body.ready .layer{transition:opacity 1.6s}
 #headline,#skills,#src,.ticker,.quietline{display:none!important}
 </style>
 </head>
-<body class="day">
+<body class="day clean">
 <div class="stage">
   <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Courtyard projection: bears in front of Jacobs Hall offering help"></svg>
   <div class="scrim t"></div><div class="scrim b"></div>
@@ -161,17 +164,17 @@ const {BASE,ICON,UMB_STYLES,bearSVG}=window.BEAR;const SKILLS=[...window.BEAR.SK
 
 /* ── slots on the plaza: front rows are bigger ── */
 const SLOTS=[
-  {x:560,y:640,h:150},{x:1110,y:635,h:150},{x:820,y:700,h:172},{x:1300,y:700,h:178},{x:330,y:748,h:196},
-  {x:1010,y:758,h:200},{x:690,y:612,h:132},{x:960,y:606,h:132}
+  {x:530,y:650,h:150},{x:1110,y:640,h:150},{x:200,y:730,h:184},{x:1300,y:705,h:178},{x:390,y:770,h:196},
+  {x:1010,y:770,h:200},{x:660,y:720,h:160},{x:1470,y:650,h:140}
 ];
 /* sample bears from the playtest app: shown only until a real person checks in (or always with ?demo=1) */
 const SAMPLE=[
-  {id:'spokes',n:'Spokes',face:'happy',acc:'none',skills:['bike','firstaid']},
-  {id:'remy',n:'Remy',face:'smile',acc:'medkit',skills:['fixit','firstaid']},
-  {id:'basil',n:'Basil',face:'wink',acc:'wrench',skills:['electronics','fixit']},
-  {id:'wren',n:'Wren',face:'smile',acc:'none',skills:['asl']},
-  {id:'pip',n:'Pip',face:'smile',acc:'hardhat',skills:['fixit']},
-  {id:'juniper',n:'Juniper',face:'sleepy',acc:'flashlight',kit:['umbrella'],skills:['umbrella']}
+  {id:'spokes',n:'Spokes',color:'brown',face:'happy',acc:'none',skills:['bike','firstaid']},
+  {id:'remy',n:'Remy',color:'grey',face:'smile',acc:'medkit',skills:['fixit','firstaid']},
+  {id:'basil',n:'Basil',color:'cream',face:'wink',acc:'wrench',skills:['electronics','fixit']},
+  {id:'wren',n:'Wren',color:'white',face:'smile',acc:'none',skills:['asl']},
+  {id:'pip',n:'Pip',color:'cream',face:'smile',acc:'hardhat',skills:['fixit']},
+  {id:'juniper',n:'Juniper',color:'brown',face:'sleepy',acc:'flashlight',kit:['umbrella'],skills:['umbrella']}
 ].map((p,i)=>({...p,sample:true,...SLOTS[i]}));
 const DEMO=new URLSearchParams(location.search).has('demo');
 let PEOPLE=SAMPLE.slice();
@@ -358,38 +361,52 @@ function renderBears(){
     const refl=umb?`<g transform="translate(${p.x-100*s} ${p.y+286*s-10}) scale(${s} ${-s})" opacity=".16">${art}</g>`:'';
     const dir={morning:1,day:.15,evening:-1,night:0}[state.t],sh=(state.w==='clear'?1:state.w==='cloudy'?.45:0)*(dir?1:0);
     const lshadow=sh?`<ellipse cx="${(p.x+dir*p.h*.34).toFixed(1)}" cy="${(p.y-3).toFixed(1)}" rx="${(p.h*(Math.abs(dir)>.5?.42:.2)).toFixed(1)}" ry="${(p.h*.05).toFixed(1)}" fill="${INK}" opacity="${(.14*sh).toFixed(2)}"/>`:'';
-    return `${lshadow}${refl}<g data-id="${p.id}" transform="${tr}"><g class="popw">${night||state.t==='evening'?`<ellipse cx="100" cy="282" rx="110" ry="34" fill="url(#warm)"/>`:''}<g class="bob" style="animation-delay:-${(i*.61).toFixed(2)}s">${art}</g></g></g>${p.oem?oemTag(p):tag(p)}`}).join('');
+    return `${lshadow}${refl}${p.oem?signSVG(p):ring(p)}<g data-id="${p.id}" transform="${tr}"><g class="popw">${night||state.t==='evening'?`<ellipse cx="100" cy="282" rx="110" ry="34" fill="url(#warm)"/>`:''}<g class="bob" style="animation-delay:-${(i*.61).toFixed(2)}s">${art}</g></g></g>${p.oem?'':tag(p)}`}).join('');
 }
 
 const SHOW_NAMES=false; // nicknames stay on the phone only
 const tagCtx=document.createElement('canvas').getContext('2d');
 const escX=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function ring(p){const rx=p.h*.36,ry=p.h*.075;return `<g class="ring"><ellipse cx="${p.x}" cy="${p.y-2}" rx="${rx}" ry="${ry}" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width="2"/><ellipse class="spin" cx="${p.x}" cy="${p.y-2}" rx="${rx}" ry="${ry}" fill="none" stroke="#fdb515" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${(rx*.9).toFixed(0)} ${(rx*2.4).toFixed(0)}"/></g>`}
+/* one skill at a time under each bear, cycling like a carousel */
 function tag(p){
-  const name=SHOW_NAMES?(p.n||'').trim():'',fs=14;tagCtx.font=`800 ${fs}px Nunito, system-ui, sans-serif`;
-  const tw=name?Math.ceil(tagCtx.measureText(name).width)+8:0,n=p.skills.length,u=24,w=tw+n*u+16,h=26,x=p.x-w/2,y=p.y+6;
-  return `<g class="ftag" data-tag="${p.id}" transform="translate(${x.toFixed(1)} ${y})"><rect width="${w}" height="${h}" rx="13" fill="#fbfaf7" fill-opacity=".94" stroke="${INK}" stroke-opacity=".55" stroke-width="1.2"/>${name?`<text x="10" y="${h/2+fs*.36}" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="${fs}" fill="${INK}">${escX(name)}</text>`:''}${p.skills.map((k,i)=>`<g transform="translate(${8+tw+u/2+i*u} ${h/2}) scale(.62)">${ICON[k]}</g>`).join('')}</g>`;
+  const fs=14;tagCtx.font=`900 ${fs}px Nunito, system-ui, sans-serif`;
+  const items=p.skills.map((k,i)=>{const t=shortWord(k,p).toUpperCase(),w=Math.ceil(tagCtx.measureText(t).width)+48,h=28;
+    return `<g class="ci${i?'':' on'}" transform="translate(${(p.x-w/2).toFixed(1)} ${p.y+10})"><rect width="${w}" height="${h}" rx="14" fill="#fbfaf7" stroke="${INK}" stroke-width="1.5"/><g transform="translate(16 14) scale(.5)"><circle r="16" fill="#fff"/>${ICON[k]||ICON.other}</g><text x="32" y="${h/2+fs*.36}" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="${fs}" letter-spacing=".6" fill="${INK}">${escX(t)}</text></g>`}).join('');
+  return `<g class="ftag car" data-tag="${p.id}">${items}</g>`;
 }
+let carT=0;setInterval(()=>{carT++;document.querySelectorAll('#bears .car').forEach((c,j)=>{const it=c.querySelectorAll('.ci');if(it.length<2)return;const k=(carT+j)%it.length;it.forEach((n,i)=>n.classList.toggle('on',i===k))})},2200);
+function wrap2(t){if(t.length<=15)return [t];const q=t.search(/[?.!,] /);if(q>3&&q<t.length-4)return [t.slice(0,q+1),t.slice(q+2)];const mid=t.length/2;let best=-1;for(let i=0;i<t.length;i++)if(t[i]===' '&&(best<0||Math.abs(i-mid)<Math.abs(best-mid)))best=i;return best<0?[t]:[t.slice(0,best),t.slice(best+1)]}
 function bubble(p,text){
-  const fs=p.h>180?24:21;
-  return `<g class="bub off" data-id="${p.id}" data-fs="${fs}"><path fill="#fbfaf7" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><text text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="700" font-size="${fs}" fill="${INK}">${text.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text></g>`;
+  const fs=p.h>180?23:21,L=wrap2(text),e=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return `<g class="bub off" data-id="${p.id}" data-fs="${fs}" data-n="${L.length}"><path fill="#fbfaf7" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><text text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="700" font-size="${fs}" fill="${INK}">${L.map(l=>`<tspan>${e(l)}</tspan>`).join('')}</text></g>`;
 }
-function layoutBubble(g){
-  const p=PEOPLE.find(q=>q.id===g.dataset.id),fs=+g.dataset.fs,t=g.querySelector('text');
-  const w=Math.ceil(t.getComputedTextLength())+fs*1.4,h=fs*1.9,r=h/2;
+function layoutBubble(g,lift=0){
+  const p=PEOPLE.find(q=>q.id===g.dataset.id),fs=+g.dataset.fs,n=+g.dataset.n,t=g.querySelector('text'),ts=[...t.querySelectorAll('tspan')];
+  const w=Math.ceil(Math.max(...ts.map(x=>x.getComputedTextLength())))+fs*1.5,lh=fs*1.15,h=lh*n+fs*.85,r=Math.min(h/2,22);
   const top=state.w==='rain'?p.y-(286+82)*(p.h/300):bearTop(p);
-  const x=Math.max(16,Math.min(1584-w,p.x-w/2)),y=top-h-16,tx=Math.max(x+r,Math.min(x+w-r,p.x));
-  t.setAttribute('x',x+w/2);t.setAttribute('y',y+h/2+fs*.36);
-  g.querySelector('path').setAttribute('d',`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${tx+7}L${tx} ${y+h+10}L${tx-7} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`);
+  const x=Math.max(16,Math.min(1584-w,p.x-w/2)),y=top-h-16-lift,tx=Math.max(x+r+8,Math.min(x+w-r-8,p.x)),ty=top-6;
+  ts.forEach((s,i)=>{s.setAttribute('x',x+w/2);s.setAttribute('y',y+fs*.42+lh*i+lh*.8)});
+  g.querySelector('path').setAttribute('d',`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${tx+8}L${tx} ${ty}L${tx-8} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`);
+  return {x,y,w,h};
+}
+const hit=(a,b,m=10)=>a.x<b.x+b.w+m&&b.x<a.x+a.w+m&&a.y<b.y+b.h+m&&b.y<a.y+a.h+m;
+function stackBubbles(g){
+  const blocks=[signRect(PEOPLE.find(q=>q.oem)||OEM)];['#callout','#link','#meets'].forEach(sel=>{const n=svg.querySelector(sel);if(n&&n.childNodes.length){const b=n.getBBox();if(b.width)blocks.push({x:b.x,y:b.y,w:b.width,h:b.height})}});
+  [...g.querySelectorAll('.bub')].sort((a,b)=>{const pa=PEOPLE.find(q=>q.id===a.dataset.id),pb=PEOPLE.find(q=>q.id===b.dataset.id);return bearTop(pb)-bearTop(pa)}).forEach(n=>{
+    let lift=0,r=layoutBubble(n,0);
+    for(let k=0;k<8;k++){const o=blocks.find(b=>hit(r,b));if(!o)break;lift+=r.y+r.h-o.y+12;r=layoutBubble(n,lift)}
+    blocks.push(r)});
 }
 let bubT=0;
 function cycleBubbles(first){
   const g=svg.querySelector('#bubbles');clearTimeout(bubT);
-  const busy=new Set(linkIds()),order=[...PEOPLE].filter(p=>!busy.has(p.id)).sort(()=>Math.random()-.5),pick=[];if(first&&!busy.has(first)){const f=PEOPLE.find(p=>p.id===first);if(f)pick.push(f)}
-  for(const p of order){if(pick.length<3&&pick.every(q=>Math.abs(q.x-p.x)>280||Math.abs(q.y-p.y)>200))pick.push(p)}
+  const busy=new Set(linkIds()),order=[...PEOPLE].filter(p=>!busy.has(p.id)&&!p.oem).sort(()=>Math.random()-.5),pick=[];if(first&&!busy.has(first)){const f=PEOPLE.find(p=>p.id===first);if(f)pick.push(f)}
+  for(const p of order){if(pick.length<3&&pick.every(q=>Math.abs(q.x-p.x)>220))pick.push(p)}
   const has=g.children.length;[...g.children].forEach(n=>n.classList.add('off'));
   bubT=setTimeout(()=>{
     const used=new Set();g.innerHTML=pick.map(p=>{let L=linesFor(p,state.t,state.w).filter(x=>!used.has(x));if(!L.length)L=p.skills.flatMap(k=>(SAY[k]||{}).any||[]);const line=L[Math.floor(Math.random()*L.length)];used.add(line);return bubble(p,line)}).join('');
-    g.querySelectorAll('.bub').forEach(layoutBubble);
+    stackBubbles(g);
     requestAnimationFrame(()=>requestAnimationFrame(()=>g.querySelectorAll('.bub').forEach(n=>n.classList.remove('off'))));
   },has?700:0);
 }
@@ -496,7 +513,7 @@ function hashPick(id,arr){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0
 function isLive(d){return !!(d&&typeof d==='object'&&Array.isArray(d.k)&&d.k.length&&(!d.until||d.until>Date.now()))}
 function toBear(id,d){const b=d.bear||{},O=window.BEAR.OPTIONS;
   const skills=[...new Set(d.k.map(k=>KIND2SKILL[k]).filter(Boolean))].slice(0,3);
-  return {id,live:true,n:String(d.n||'').slice(0,14),other:String(d.o||'').trim().slice(0,24),kit:d.k,acc:O.acc.includes(b.a)?b.a:'none',face:O.face.includes(b.f)?b.f:'smile',_oldface:O.face.includes(b.f)?b.f:hashPick(id+'f',O.face),skills:skills.length?skills:['fixit']}}
+  return {id,live:true,n:String(d.n||'').slice(0,14),other:String(d.o||'').trim().slice(0,24),kit:d.k,color:window.BEAR.COLORS.includes(b.c)?b.c:undefined,outfit:window.BEAR.unlocked(d.k).includes(b.o)?b.o:undefined,acc:O.acc.includes(b.a)?b.a:'none',face:O.face.includes(b.f)?b.f:'smile',_oldface:O.face.includes(b.f)?b.f:hashPick(id+'f',O.face),skills:skills.length?skills:['fixit']}}
 function realPeople(){const shown=[],quiet=[];for(const [id,d] of Object.entries(msgs)){if(!isLive(d))continue;(d.show?shown:quiet).push(toBear(id,d))}return {shown,quiet}}
 function recast(newId){
   const {shown,quiet}=realPeople();
@@ -554,14 +571,19 @@ function pillSVG(x,y,label,items,gold){
   return {w,x,svg:`<g transform="translate(${x.toFixed(1)} ${y})"><rect width="${w}" height="${h}" rx="27" fill="#fffdf6" stroke="${gold?'#fdb515':INK}" stroke-width="${gold?4:2}"/>${items.map((k,i)=>`<g transform="translate(${30+i*34} 27) scale(.95)"><circle r="14" fill="#fff" stroke="${INK}" stroke-width="2" stroke-dasharray="3.5 2.5"/><g transform="scale(.82)">${ICON[k]||ICON.other}</g></g>`).join('')}<text x="${18+iw+12}" y="35" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="22" fill="${INK}">${escX(label)}</text></g>`};
 }
 /* ── OEM "Mama Bear": a resource, not an overseer. Fixed spot, own lines ── */
-const OEM={id:'oem',oem:true,n:'OEM',outfit:'nert',face:'smile',acc:'none',skills:[],x:150,y:700,h:176};
+const OEM={id:'oem',oem:true,n:'OEM',outfit:'nert',face:'smile',acc:'none',skills:[],x:800,y:625,h:180};
+const RES=[{t:'AED',svg:'<path d="M0 10C-12 2-12-8-6-9c3-.5 5 1 6 3 1-2 3-3.5 6-3 6 1 6 11-6 19Z" fill="#e4574f"/><path d="M1-5-3 1h4l-2 6" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'},{k:'firstaid',t:'First-aid kit'},{k:'charger',t:'Charging'},{k:'bike',t:'Bike pump'}];
+function signRect(p){const w=372,h=128,top=bearTop(p)-h-26;return{x:p.x-w/2,y:top,w,h}}
+function signSVG(p){const r=signRect(p),s=p.h/300,hy=p.y-286*s+196*s,c='font-family="Nunito, system-ui, sans-serif"';
+  const cell=(o,i)=>{const cx=r.x+26+(i%2)*(r.w/2-4),cy=r.y+64+Math.floor(i/2)*38;return `<g transform="translate(${cx+12} ${cy})"><circle r="14" fill="#fff" stroke="${INK}" stroke-width="2"/><g transform="scale(.78)">${o.svg||ICON[o.k]||ICON.other}</g></g><text x="${cx+34}" y="${cy+7}" ${c} font-weight="800" font-size="19" fill="${INK}">${o.t}</text>`};
+  return `<g class="sign"><path d="M${p.x-62} ${r.y+r.h}L${p.x-34} ${hy}M${p.x+62} ${r.y+r.h}L${p.x+34} ${hy}" stroke="#8a5a32" stroke-width="9" stroke-linecap="round"/><path d="M${p.x-62} ${r.y+r.h}L${p.x-34} ${hy}M${p.x+62} ${r.y+r.h}L${p.x+34} ${hy}" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" opacity=".5"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="16" fill="#fffdf6" stroke="${INK}" stroke-width="3"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="38" rx="16" fill="#003262"/><rect x="${r.x}" y="${r.y+22}" width="${r.w}" height="16" fill="#003262"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="16" fill="none" stroke="${INK}" stroke-width="3"/><text x="${p.x}" y="${r.y+26}" text-anchor="middle" ${c} font-weight="900" font-size="18" letter-spacing=".5" fill="#fff">In Jacobs Hall</text>${RES.map(cell).join('')}</g>`}
 const OEM_LINES=['Need the AED? Ask me','First-aid kit? Ask me','What’s in this building?','Stay safe, Jacobs'];
 const HELMET=`<g><path d="M48 116C46 70 154 70 152 116Z" fill="#fdb515" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M100 76V114M74 82l-4 32M126 82l4 32" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".55"/><rect x="34" y="110" width="132" height="14" rx="7" fill="#fdb515" stroke="${INK}" stroke-width="5"/></g>`;
 const VEST=`<g clip-path="url(#bodyClip)"><path d="M40 170L84 150L100 200L116 150L160 170V270H40Z" fill="#f08a24" opacity=".92"/><path d="M48 214H152M48 236H152" stroke="#fff6c8" stroke-width="8"/></g>`;
 function oemTag(p){const w=74,h=26,x=p.x-w/2,y=p.y+6;return `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="13" fill="${'#003262'}" stroke="${INK}" stroke-width="1.5"/><text x="${w/2}" y="18" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="13" letter-spacing="1" fill="#fff">OEM</text></g>`}
 /* ── things the university provides and maintains: fixed points, separate from student bears ── */
 const UNI=[{x:1512,y:640,k:'bike',t:'Bike pump'},{x:742,y:552,k:'firstaid',t:'AED'},{x:430,y:566,k:'charger',t:'Charging'}];
-function drawUni(){svg.querySelector('#uni').innerHTML=UNI.map(u=>{tagCtx.font='800 12px Nunito, system-ui, sans-serif';const tw=Math.ceil(tagCtx.measureText(u.t).width),w=tw+40,h=24;
+function drawUni(){return;svg.querySelector('#uni').innerHTML=UNI.map(u=>{tagCtx.font='800 12px Nunito, system-ui, sans-serif';const tw=Math.ceil(tagCtx.measureText(u.t).width),w=tw+40,h=24;
   return `<g transform="translate(${u.x} ${u.y})"><path d="M0 0V-34" stroke="${INK}" stroke-width="3"/><ellipse cx="0" cy="1" rx="12" ry="3" fill="${INK}" opacity=".2"/><g transform="translate(0 -48)"><rect x="${-w/2}" y="-${h/2}" width="${w}" height="${h}" rx="${h/2}" fill="#003262" stroke="${INK}" stroke-width="1.5"/><g transform="translate(${-w/2+14} 0) scale(.5)"><circle r="16" fill="#fff"/>${ICON[u.k]}</g><text x="${-w/2+28}" y="4" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="12" fill="#fff">${escX(u.t)}</text></g></g>`}).join('')}
 /* ── meet-ups from the phones: req/<to>/<from>; accepted ones are drawn as a link between the two bears ── */
 const reqs={},acorns={};
