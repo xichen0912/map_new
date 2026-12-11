@@ -95,6 +95,9 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 /* Hazel guide (from the Tutorial — Alt frames) */
 .tut{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 14px}
 .dots{display:flex;gap:6px;align-items:center}
+.tleft{display:flex;align-items:center;gap:12px}
+.back{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 0 var(--ink)}
+.back:active{transform:translateY(1px);box-shadow:none}
 .dots i{width:8px;height:8px;border-radius:4px;background:var(--grey-30)}
 .dots i.on{width:22px;background:var(--gold);border:2px solid var(--ink)}
 .skip{border:3px solid var(--ink);border-radius:14px;background:#fff;font:900 14px Nunito,system-ui,sans-serif;padding:6px 14px;min-height:40px;cursor:pointer;color:var(--ink)}
@@ -336,7 +339,16 @@ const LABEL=Object.fromEntries([...TILES.map(t=>[t.id,t.label]),['other','Your o
 
 /* screens */
 const ORDER=['d1','g1','d2','d3','d4','d5','d6','d7','g2','d8'];
-function show(id){ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
+/* back: remembers the screens you came through; after a reload it falls back to the usual previous step */
+const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',d4:'d3',d5:'d4',d6:'d5',d7:'d5',g2:'d5',d8:'d5'};
+let CUR=null;
+function show(id,back){if(!back&&CUR&&CUR!==id)HIST.push(CUR);CUR=id;ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
+function goBack(){let t=HIST.pop();while(t&&t===CUR)t=HIST.pop();show(t||PREV[CUR]||'d1',true)}
+const BACK_ICON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ORDER.filter(id=>id!=='d1').forEach(id=>{const sec=$(id);let bar=sec.querySelector('.tut');
+  if(!bar){bar=document.createElement('div');bar.className='tut';bar.innerHTML='<span></span>';sec.prepend(bar)}
+  const b=document.createElement('button');b.type='button';b.className='back';b.setAttribute('aria-label','Back');b.innerHTML=BACK_ICON;b.onclick=goBack;
+  const left=document.createElement('div');left.className='tleft';left.append(b);const first=bar.firstElementChild;if(first&&first.classList.contains('dots'))left.append(first);bar.prepend(left)});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 document.querySelectorAll('.dots').forEach(d=>{const n=+d.dataset.step;d.innerHTML=[0,1,2,3].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')});
 document.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>show(store.get('safety')?'d8':'g2'));
