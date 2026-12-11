@@ -42,11 +42,12 @@ h1{margin:0;font-weight:800;font-size:clamp(24px,2.7vw,46px);line-height:1.02;le
 .stash b{color:var(--hud);font-weight:800}
 .bar{height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;width:24%;background:var(--gold);transition:width 1.4s}
-.qrcard{display:flex;align-items:center;gap:1em;color:var(--hud-2);pointer-events:auto}
-.qr{width:clamp(84px,7.2vw,124px);aspect-ratio:1;background:#fff;border-radius:12px;padding:7px;box-shadow:0 6px 20px rgba(0,0,0,.12);flex:none}
+.qrcard{display:flex;flex-direction:row-reverse;align-items:center;gap:.7em;margin-left:auto;color:var(--hud-2);pointer-events:auto}
+.qr{width:clamp(76px,6.4vw,110px);aspect-ratio:1;background:#fff;border-radius:10px;padding:5px;box-shadow:0 6px 20px rgba(0,0,0,.12);flex:none}
 .qr svg{display:block;width:100%;height:100%}
-.qrtxt{display:grid;gap:.25em;max-width:15em}
-.qrtxt>b{color:var(--hud);font-weight:800;font-size:1.15em}
+.qrtxt{display:grid;gap:.1em;text-align:right;line-height:1.15}
+.qrtxt>b{color:var(--hud);font-weight:800;font-size:1.1em}
+.qrtxt small,.qrtxt .quietline{display:none}
 .qrtxt span b{color:var(--hud)}
 .qrtxt small{font-size:.82em;opacity:.8}
 .place i.off{background:#9aa3ae;animation:none;box-shadow:none}
@@ -135,7 +136,7 @@ body.ready .layer{transition:opacity 1.6s}
     <div class="ticker"><i></i><span id="tick"></span></div>
     <div class="qrcard">
       <div class="qr" id="qr" aria-label="QR code to add your bear"></div>
-      <div class="qrtxt"><b>Scan to add your bear</b><span class="quietline"><b id="quiet">0</b> helping quietly</span><small id="sampleNote">Sample bears until someone checks in</small></div>
+      <div class="qrtxt"><b>Scan to add</b><b>your bear</b><span class="quietline"><b id="quiet">0</b> helping quietly</span><small id="sampleNote">Sample bears until someone checks in</small></div>
     </div>
   </footer>
 
