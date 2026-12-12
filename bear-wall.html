@@ -112,12 +112,12 @@ body.ready .layer{transition:opacity 1.6s}
 </head>
 <body class="day clean">
 <div class="stage">
-  <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Courtyard projection: bears in front of Jacobs Hall offering help"></svg>
+  <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Courtyard projection: bears in front of Wurster Hall offering help"></svg>
   <div class="scrim t"></div><div class="scrim b"></div>
 
   <header class="hud top">
     <div>
-      <p class="place" hidden><i id="liveDot"></i><span id="liveTxt">Jacobs Hall courtyard</span></p>
+      <p class="place" hidden><i id="liveDot"></i><span id="liveTxt">Wurster Hall courtyard</span></p>
       <h1>Berkeley Looks Out</h1>
       <p id="headline"></p>
       <div class="skills" id="skills"></div>
@@ -192,7 +192,7 @@ const SAY={
   electronics:{any:['I can fix electronics','Cracked cable? I can help']},
   nert:{any:['I’m CERT trained','Trained for emergencies'],rain:['Stay off the slick steps'],night:['Here if anything goes wrong'],fog:['I’m CERT trained']},
   fixit:{any:['I can fix things','Wobbly chair? I have tools'],rain:['Spare umbrella here'],night:['Still in studio, ask me'],fog:['Need a hand?']},
-  mood:{morning:['Morning, Jacobs','Coffee run, need anything?'],day:['Need a hand?'],evening:['Heading out soon, need a hand?'],night:['You okay up there?'],rain:['Sharing my umbrella'],cloudy:['Need a hand?'],fog:['Can’t see the bay either'],clear:['I’ve got you']}
+  mood:{morning:['Morning, Wurster','Coffee run, need anything?'],day:['Need a hand?'],evening:['Heading out soon, need a hand?'],night:['You okay up there?'],rain:['Sharing my umbrella'],cloudy:['Need a hand?'],fog:['Can’t see the bay either'],clear:['I’ve got you']}
 };
 function linesFor(p,t,w){if(p.oem)return OEM_LINES.slice();const o=[];if(p.skills.includes('other')&&p.other)o.push(`I can help with ${p.other}`,`Ask me about ${p.other}`,`I can help with ${p.other}`);for(const s of p.skills){const S=SAY[s];if(!S)continue;o.push(...S.any);if(S[w])o.push(...S[w]);if(t==='night'&&S.night)o.push(...S.night,...S.night)}o.push(...(SAY.mood[t]||[]),...(SAY.mood[w]||[]));return o}
 
@@ -256,7 +256,7 @@ function build(){
     <g style="fill:var(--facade)"><rect x="360" y="226" width="86" height="20"/><rect x="456" y="236" width="28" height="10"/><rect x="960" y="222" width="116" height="24"/><rect x="1100" y="232" width="40" height="14"/></g>
     <g fill="url(#dotsL)" stroke="none"><rect x="360" y="226" width="86" height="20"/><rect x="960" y="222" width="116" height="24"/></g>
     <path d="M976 228h84M976 234h84M976 240h84" stroke-opacity=".35" fill="none"/><path d="M700 246v-16h6v16M712 246v-10" fill="none"/>
-    <rect x="${door.x-22}" y="436" width="${door.w+44}" height="14" fill="#003262"/><text x="${door.x+door.w/2}" y="446.5" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="9.5" letter-spacing="3" fill="#fff" stroke="none">JACOBS HALL</text>
+    <rect x="${door.x-22}" y="436" width="${door.w+44}" height="14" fill="#003262"/><text x="${door.x+door.w/2}" y="446.5" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="9.5" letter-spacing="3" fill="#fff" stroke="none">WURSTER HALL</text>
     <path d="M${door.x-14} 446V516M${door.x+door.w+14} 446V516" fill="none"/>
     <rect x="${door.x-10}" y="524" width="${door.w+20}" height="6" style="fill:var(--facade)"/><rect x="${door.x-22}" y="530" width="${door.w+44}" height="6" style="fill:var(--facade)"/><rect x="${door.x-34}" y="536" width="${door.w+68}" height="6" style="fill:var(--facade)"/>
     
@@ -504,7 +504,7 @@ function bumpStash(){
 const SK=SKILLS.map(k=>[k.id,k.label]);
 const KIND2SKILL={};SKILLS.forEach(k=>{KIND2SKILL[k.kind]=k.id;KIND2SKILL[k.id]=k.id});
 const SKLABEL=Object.fromEntries(SKILLS.map(k=>[k.id,k.label]));
-const TICKS=['Daniel pumped up a flat by the bike racks · 4 min ago','Marcus brought a bandage to Moffitt · 12 min ago','Priya put a bike chain back on, Jacobs steps · 18 min ago','Emma tightened a wobbly desk leg in Wurster · 30 min ago'];
+const TICKS=['Daniel pumped up a flat by the bike racks · 4 min ago','Marcus brought a bandage to the Wurster library · 12 min ago','Priya put a bike chain back on, Wurster steps · 18 min ago','Emma tightened a wobbly desk leg in Wurster · 30 min ago'];
 const events=[];let ti=0;const tickEl=document.getElementById('tick');
 function tickText(){const live=!PEOPLE.some(p=>p.sample);if(events.length)return events[ti%events.length];return live?'Scan the code to add your bear':TICKS[ti%TICKS.length]}
 function pushEvent(t){events.unshift(t+' · just now');events.length=Math.min(events.length,6);ti=0;tickEl.classList.add('off');setTimeout(()=>{tickEl.textContent=tickText();tickEl.classList.remove('off')},400)}
@@ -581,8 +581,8 @@ const RES=[{t:'AED',svg:'<path d="M0 10C-12 2-12-8-6-9c3-.5 5 1 6 3 1-2 3-3.5 6-
 function signRect(p){const w=372,h=128,top=bearTop(p)-h-26;return{x:p.x-w/2,y:top,w,h}}
 function signSVG(p){const r=signRect(p),s=p.h/300,hy=p.y-286*s+196*s,c='font-family="Nunito, system-ui, sans-serif"';
   const cell=(o,i)=>{const cx=r.x+26+(i%2)*(r.w/2-4),cy=r.y+64+Math.floor(i/2)*38;return `<g transform="translate(${cx+12} ${cy})"><circle r="14" fill="#fff" stroke="${INK}" stroke-width="2"/><g transform="scale(.78)">${o.svg||ICON[o.k]||ICON.other}</g></g><text x="${cx+34}" y="${cy+7}" ${c} font-weight="800" font-size="19" fill="${INK}">${o.t}</text>`};
-  return `<g class="sign"><path d="M${p.x-62} ${r.y+r.h}L${p.x-34} ${hy}M${p.x+62} ${r.y+r.h}L${p.x+34} ${hy}" stroke="#8a5a32" stroke-width="9" stroke-linecap="round"/><path d="M${p.x-62} ${r.y+r.h}L${p.x-34} ${hy}M${p.x+62} ${r.y+r.h}L${p.x+34} ${hy}" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" opacity=".5"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="16" fill="#fffdf6" stroke="${INK}" stroke-width="3"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="38" rx="16" fill="#003262"/><rect x="${r.x}" y="${r.y+22}" width="${r.w}" height="16" fill="#003262"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="16" fill="none" stroke="${INK}" stroke-width="3"/><text x="${p.x}" y="${r.y+26}" text-anchor="middle" ${c} font-weight="900" font-size="18" letter-spacing=".5" fill="#fff">In Jacobs Hall</text>${RES.map(cell).join('')}</g>`}
-const OEM_LINES=['Need the AED? Ask me','First-aid kit? Ask me','What’s in this building?','Stay safe, Jacobs'];
+  return `<g class="sign"><path d="M${p.x-62} ${r.y+r.h}L${p.x-34} ${hy}M${p.x+62} ${r.y+r.h}L${p.x+34} ${hy}" stroke="#8a5a32" stroke-width="9" stroke-linecap="round"/><path d="M${p.x-62} ${r.y+r.h}L${p.x-34} ${hy}M${p.x+62} ${r.y+r.h}L${p.x+34} ${hy}" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" opacity=".5"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="16" fill="#fffdf6" stroke="${INK}" stroke-width="3"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="38" rx="16" fill="#003262"/><rect x="${r.x}" y="${r.y+22}" width="${r.w}" height="16" fill="#003262"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="16" fill="none" stroke="${INK}" stroke-width="3"/><text x="${p.x}" y="${r.y+26}" text-anchor="middle" ${c} font-weight="900" font-size="18" letter-spacing=".5" fill="#fff">In Wurster Hall</text>${RES.map(cell).join('')}</g>`}
+const OEM_LINES=['Need the AED? Ask me','First-aid kit? Ask me','What’s in this building?','Stay safe, Wurster'];
 const HELMET=`<g><path d="M48 116C46 70 154 70 152 116Z" fill="#fdb515" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M100 76V114M74 82l-4 32M126 82l4 32" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".55"/><rect x="34" y="110" width="132" height="14" rx="7" fill="#fdb515" stroke="${INK}" stroke-width="5"/></g>`;
 const VEST=`<g clip-path="url(#bodyClip)"><path d="M40 170L84 150L100 200L116 150L160 170V270H40Z" fill="#f08a24" opacity=".92"/><path d="M48 214H152M48 236H152" stroke="#fff6c8" stroke-width="8"/></g>`;
 function oemTag(p){const w=74,h=26,x=p.x-w/2,y=p.y+6;return `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="13" fill="${'#003262'}" stroke="${INK}" stroke-width="1.5"/><text x="${w/2}" y="18" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="13" letter-spacing="1" fill="#fff">OEM</text></g>`}
