@@ -92,7 +92,10 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .ask b{font-size:20px;font-weight:900;display:block;line-height:1.2}
 .ask .av{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:#e7efdd;border:2.5px solid var(--ink);display:grid;place-items:center}
 .ask .w{font-size:18px;font-weight:900;display:block}
-.ask small{color:var(--grey);font-size:15px;font-weight:800}
+.ask small{color:var(--grey);font-size:15px;font-weight:800;margin-left:12px;white-space:nowrap}
+.pin{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+.meta{margin-left:12px;color:var(--grey);white-space:nowrap}
+.chip .sp{display:block;font-weight:900}.chip .sp2{display:block;font-size:13px;font-weight:700;color:var(--grey)}
 /* D6 */
 .duo{border:3px solid var(--ink);border-radius:20px;background:var(--meadow);height:280px;position:relative;overflow:hidden;margin:6px 0 24px}
 .duo .b{position:absolute;bottom:14px}
@@ -284,7 +287,7 @@ h1{font-size:30px;margin:0 0 10px}
   <section id="d5" hidden>
     <h1>Now people nearby can find you</h1>
     <p class="sec5">Someone needs a hand</p>
-    <div class="ask"><span id="pipPic" class="av"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire<small> in Wurster lobby</small></span></div></div>
+    <div class="ask"><span id="pipPic" class="av"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire<small><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12Z" fill="#fdb515" stroke="#141414" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="#141414"/></svg>Wurster lobby</small></span></div></div>
     <p class="sec5">Borrow from CED</p>
     <div class="ced" id="ced"></div>
     <div class="spacer"></div>
@@ -514,7 +517,7 @@ function renderHub(){
   /* outgoing */
   $('outbox').innerHTML=Object.entries(outgoing).map(([tid,r])=>{
     const who=esc((r.to&&r.to.n)||'They'),what=esc(skLabel(r.kind,others[tid]));
-    if(r.status==='pending')return `<div class="req"><div class="k">Your request</div>${whoRow(r.to,`Waiting for ${who}…`)}<p>${what}, sent ${hhmm(r.ts)}</p><div class="acts one"><button class="sbtn ghost" type="button" data-clear="${tid}">Cancel request</button></div></div>`;
+    if(r.status==='pending')return `<div class="req"><div class="k">Your request</div>${whoRow(r.to,`Waiting for ${who}…`)}<p>${what}<span class="meta"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>${hhmm(r.ts)}</span></p><div class="acts one"><button class="sbtn ghost" type="button" data-clear="${tid}">Cancel request</button></div></div>`;
     if(r.status==='accepted'||r.status==='otw')return `<div class="req"><div class="k">${who} said yes</div>${whoRow(r.to,`Meet ${who}`)}${meetBox(r)}${r.status==='otw'?`<p>You told ${who} you’re on the way.</p>`:''}<div class="acts${r.status==='otw'?' one':''}">${r.status==='accepted'?`<button class="sbtn" type="button" data-otw="${tid}">On my way</button>`:''}<button class="sbtn ghost" type="button" data-clear="${tid}">Done</button></div></div>`;
     if(r.status==='declined')return `<div class="req"><div class="k">Your request</div>${whoRow(r.to,`${who} can’t right now`)}<p>Try someone else nearby.</p><div class="acts one"><button class="sbtn ghost" type="button" data-clear="${tid}">OK</button></div></div>`;
     return '';
@@ -563,7 +566,7 @@ function openAccept(fid,r){if(!r)return;let spot=SPOTS[0],mins=0;
   openSheet2(`<div class="hd"><h2 id="s2T">Where should you meet?</h2><button class="x" type="button" data-x aria-label="Close">×</button></div>
     <p class="small">${esc((r.from&&r.from.n)||'They')} will see this right away.</p>
     <label class="f">Place in the building</label>
-    <div class="chips col" id="spotChips">${SPOTS.map((p,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===0}">${esc(p)}<span class="chk"></span></button>`).join('')}</div>
+    <div class="chips col" id="spotChips">${SPOTS.map((p,i)=>{const [a,...r]=p.split(', ');return `<button class="chip" type="button" data-i="${i}" aria-pressed="${i===0}"><b class="sp">${esc(a)}</b><small class="sp2">${esc(r.join(', '))}</small><span class="chk"></span></button>`}).join('')}</div>
     <label class="f">When</label>
     <div class="chips" id="whenChips">${[[0,'Now'],[10,'In 10 min'],[30,'In 30 min']].map(([m,t])=>`<button class="chip" type="button" data-m="${m}" aria-pressed="${m===0}">${t}<span class="chk"></span></button>`).join('')}</div>
     <button class="btn" type="button" id="sendPlace">Send place</button>`,s=>{
