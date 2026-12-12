@@ -9,9 +9,9 @@ window.BLO = (function(){
   var ROOT = 'berkeleylooksout/v1/' + ROOM + '/';
   var BASE = ROOT + 'p/';
   /* meeting places offered when someone accepts a request — edit freely */
-  var SPOTS = (qs.get('spots') ? qs.get('spots').split('|') : ['Lobby · by the resource wall','Makerspace · ground floor','Commons · 2nd floor','Studios · 3rd floor','Front steps · outside']);
+  var SPOTS = (qs.get('spots') ? qs.get('spots').split('|') : ['Lobby, by the resource wall','Makerspace, ground floor','Commons, 2nd floor','Studios, 3rd floor','Front steps, outside']);
   var FA = 'f‌irst aid';
-  var KINDS = [['kit',FA],['helmet','NERT · verified'],['bike','bike repairs'],['wrench','basic repairs'],['plant','plant care'],['laptop','tech help'],['pot','cooking'],['books','study help'],['camera','photography'],['bubble','speaks a language'],['tent','camping gear'],['heart','listening ear']];
+  var KINDS = [['kit',FA],['helmet','NERT verified'],['bike','bike repairs'],['wrench','basic repairs'],['plant','plant care'],['laptop','tech help'],['pot','cooking'],['books','study help'],['camera','photography'],['bubble','speaks a language'],['tent','camping gear'],['heart','listening ear']];
   function label(k){ for (var i=0;i<KINDS.length;i++) if (KINDS[i][0]===k) return KINDS[i][1]; return k; }
 
   function fallbackHash(s){ var h1=0x811c9dc5, h2=0x01000193; for (var i=0;i<s.length;i++){ h1=Math.imul(h1^s.charCodeAt(i),16777619); h2=Math.imul(h2+s.charCodeAt(i),2654435761); } return ((h1>>>0).toString(16)+(h2>>>0).toString(16)).padStart(16,'0'); }

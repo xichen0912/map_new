@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f3ee">
-<title>Berkeley Looks Out · Live demo</title>
+<title>Berkeley Looks Out</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -284,8 +284,8 @@ h1{font-size:30px;margin:0 0 10px}
   <section id="d5" hidden>
     <h1>Now people nearby can find you</h1>
     <p class="sec5">Someone needs a hand</p>
-    <div class="ask"><span id="pipPic" class="av"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire<small> · Wurster lobby</small></span></div></div>
-    <p class="sec5">CED has these · tap for how</p>
+    <div class="ask"><span id="pipPic" class="av"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire<small> in Wurster lobby</small></span></div></div>
+    <p class="sec5">Borrow from CED</p>
     <div class="ced" id="ced"></div>
     <div class="spacer"></div>
     <button class="btn" type="button" id="canHelp">I can help Lily</button>
@@ -314,7 +314,7 @@ h1{font-size:30px;margin:0 0 10px}
 
   <!-- G2 · Safety (from Tutorial — Alt T20), shown once before Help nearby -->
   <section id="g2" hidden>
-    <p class="kick">Safety · always</p>
+    <p class="kick">Safety first</p>
     <h1>You both say yes first</h1>
     <div class="yesduo" id="yesduo"></div>
     <div class="rules">
@@ -406,7 +406,7 @@ const R={
   d3(){ renderTiles()},
   d4(){ const skills=me.k.filter(k=>k!=='other');
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
-    $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('<span>·</span>')},
+    $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('')},
   d5(){ $('pipPic').innerHTML=ava({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},56);document.querySelector('.ask .bk').innerHTML=TILES[0].ic;
     $('ced').innerHTML=CED.map((c,i)=>`<button type="button" data-ced="${i}"><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span><b>${c.t}</b><small>${c.w}</small></span><i aria-hidden="true">›</i></button>`).join('')},
   g2(){ $('yesduo').innerHTML=`<span class="bub" style="left:10%">yes! ✓</span><span class="bub" style="right:10%">yes! ✓</span><span class="b" style="left:16%">${pic(meP(),92)}</span><span class="b" style="right:16%">${pic({kit:['firstaid'],face:'happy'},92)}</span>`},
@@ -473,7 +473,7 @@ const myBear=()=>{const p=meP();return{f:p.face,a:p.acc,c:p.color,o:p.outfit}};
 const others={},incoming={},outgoing={},seen={},FRESH=3*3600e3;
 const reqTopic=(to,from)=>'req/'+to+'/'+from;
 /* meeting places in Bauer Wurster Hall (room numbers from CED / UC Berkeley Library pages) */
-const SPOTS=['Main entrance · west side, ground level','Env. Design Library · room 210','Material Store · room 277, by the Fab Shop','Ramona’s Café · inside Wurster','1914 Fountain · just south of Wurster'];
+const SPOTS=['Main entrance, west side, ground level','Env. Design Library, room 210','Material Store, room 277, by the Fab Shop','Ramona’s Café, inside Wurster','1914 Fountain, just south of Wurster'];
 const MAPS='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Bauer Wurster Hall, Berkeley, CA');
 /* every finished help adds one acorn to the building's weekly stash (shown on the wall) */
 function acorn(r,a,b){const key=(r.id||((r.ts||0)+''))+'';BLO.send('acorn/'+key.replace(/[^a-z0-9._-]/gi,''),{ts:Date.now(),a,b});
@@ -484,7 +484,7 @@ const isLive=d=>!!(d&&d.show&&d.k&&d.k.length&&(!d.until||d.until>Date.now()));
 const myK=()=>{const k=me.k.filter(x=>x!=='other');if(me.ownOn.length)k.push('other');return k};
 function nudge(title,sub){
   if(navigator.vibrate)navigator.vibrate([120,60,120]);
-  const t0='Berkeley Looks Out · Live demo';let n=0;clearInterval(nudge.t);
+  const t0='Berkeley Looks Out';let n=0;clearInterval(nudge.t);
   nudge.t=setInterval(()=>{document.title=(n++%2)?t0:'● '+title;if(n>12){clearInterval(nudge.t);document.title=t0}},900);
   if($('d8').hidden){$('toastT').textContent=title;$('toastS').textContent=sub||'Tap to see';$('toast').hidden=false}
 }
@@ -493,7 +493,7 @@ function onOther(rel,d){
   const m=rel.match(/^req\/([^/]+)\/([^/]+)$/);if(!m)return;const [,to,from]=m;
   if(d&&d.ts&&Date.now()-d.ts>FRESH)d=null;
   if(to===me.id){const p=incoming[from];if(d&&p&&(p.ts||0)>(d.ts||0))return;if(d)incoming[from]=d;else delete incoming[from];
-    if(d&&d.status==='pending'&&!seen['i'+from+d.ts]){seen['i'+from+d.ts]=1;nudge((d.from.n||'Someone')+' asked you for help',skLabel(d.kind,d.from)+' · tap to answer')}
+    if(d&&d.status==='pending'&&!seen['i'+from+d.ts]){seen['i'+from+d.ts]=1;nudge((d.from.n||'Someone')+' asked you for help',skLabel(d.kind,d.from)+'. Tap to answer')}
     if(d&&d.status==='otw'&&!seen['w'+from+d.ts]){seen['w'+from+d.ts]=1;nudge((d.from.n||'They')+' is on the way')}}
   else if(from===me.id){const p=outgoing[to];if(d&&p&&(p.ts||0)>(d.ts||0))return;if(d)outgoing[to]=d;else delete outgoing[to];
     if(d&&d.status==='accepted'&&!seen['o'+to+d.ts]){seen['o'+to+d.ts]=1;nudge(((d.to&&d.to.n)||'They')+' said yes','Tap to see where to meet')}
@@ -514,7 +514,7 @@ function renderHub(){
   /* outgoing */
   $('outbox').innerHTML=Object.entries(outgoing).map(([tid,r])=>{
     const who=esc((r.to&&r.to.n)||'They'),what=esc(skLabel(r.kind,others[tid]));
-    if(r.status==='pending')return `<div class="req"><div class="k">Your request</div>${whoRow(r.to,`Waiting for ${who}…`)}<p>${what} · sent ${hhmm(r.ts)}</p><div class="acts one"><button class="sbtn ghost" type="button" data-clear="${tid}">Cancel request</button></div></div>`;
+    if(r.status==='pending')return `<div class="req"><div class="k">Your request</div>${whoRow(r.to,`Waiting for ${who}…`)}<p>${what}, sent ${hhmm(r.ts)}</p><div class="acts one"><button class="sbtn ghost" type="button" data-clear="${tid}">Cancel request</button></div></div>`;
     if(r.status==='accepted'||r.status==='otw')return `<div class="req"><div class="k">${who} said yes</div>${whoRow(r.to,`Meet ${who}`)}${meetBox(r)}${r.status==='otw'?`<p>You told ${who} you’re on the way.</p>`:''}<div class="acts${r.status==='otw'?' one':''}">${r.status==='accepted'?`<button class="sbtn" type="button" data-otw="${tid}">On my way</button>`:''}<button class="sbtn ghost" type="button" data-clear="${tid}">Done</button></div></div>`;
     if(r.status==='declined')return `<div class="req"><div class="k">Your request</div>${whoRow(r.to,`${who} can’t right now`)}<p>Try someone else nearby.</p><div class="acts one"><button class="sbtn ghost" type="button" data-clear="${tid}">OK</button></div></div>`;
     return '';

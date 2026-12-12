@@ -148,7 +148,7 @@ body.ready .layer{transition:opacity 1.6s}
     <h2>Weather</h2>
     <div class="seg" id="segWx"><button type="button" data-w="clear">Clear</button><button type="button" data-w="cloudy">Cloudy</button><button type="button" data-w="rain">Rain</button><button type="button" data-w="fog">Fog</button></div>
     <div class="row2"><button type="button" id="autoBtn" aria-pressed="false">Match real world</button><button type="button" id="cleanBtn">Projector mode</button></div>
-    <small>Keys: 1–4 time · Q W E R weather · A match real world · H hide controls · F fullscreen. Link presets such as #night-rain.</small>
+    <small>Keys: 1–4 time, Q W E R weather, A match real world, H hide controls, F fullscreen. Link presets such as #night-rain.</small>
   </div>
 </div>
 
@@ -479,7 +479,7 @@ function renderSrc(){const el=document.getElementById('src');if(!el)return;
   if(!state.auto){el.textContent='Manual scene';return}
   if(!wxInfo){el.textContent='Matching Berkeley weather…';return}
   const t=new Date(wxInfo.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).toLowerCase();
-  el.textContent=wxInfo.err&&wxInfo.code==null?'Weather offline · using the clock':`Live Berkeley weather · ${wxInfo.err?'last ':''}updated ${t}`}
+  el.textContent=wxInfo.err&&wxInfo.code==null?'Weather offline, using the clock':`Live Berkeley weather, ${wxInfo.err?'last ':''}updated ${t}`}
 function tick(){
   let txt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).toLowerCase();
   if(!state.auto)txt={morning:'8:15 am',day:'2:30 pm',evening:'6:40 pm',night:'11:20 pm'}[state.t];
@@ -504,10 +504,10 @@ function bumpStash(){
 const SK=SKILLS.map(k=>[k.id,k.label]);
 const KIND2SKILL={};SKILLS.forEach(k=>{KIND2SKILL[k.kind]=k.id;KIND2SKILL[k.id]=k.id});
 const SKLABEL=Object.fromEntries(SKILLS.map(k=>[k.id,k.label]));
-const TICKS=['Daniel pumped up a flat by the bike racks · 4 min ago','Marcus brought a bandage to the Wurster library · 12 min ago','Priya put a bike chain back on, Wurster steps · 18 min ago','Emma tightened a wobbly desk leg in Wurster · 30 min ago'];
+const TICKS=['Daniel pumped up a flat by the bike racks, 4 min ago','Marcus brought a bandage to the Wurster library, 12 min ago','Priya put a bike chain back on, Wurster steps, 18 min ago','Emma tightened a wobbly desk leg in Wurster, 30 min ago'];
 const events=[];let ti=0;const tickEl=document.getElementById('tick');
 function tickText(){const live=!PEOPLE.some(p=>p.sample);if(events.length)return events[ti%events.length];return live?'Scan the code to add your bear':TICKS[ti%TICKS.length]}
-function pushEvent(t){events.unshift(t+' · just now');events.length=Math.min(events.length,6);ti=0;tickEl.classList.add('off');setTimeout(()=>{tickEl.textContent=tickText();tickEl.classList.remove('off')},400)}
+function pushEvent(t){events.unshift(t+', just now');events.length=Math.min(events.length,6);ti=0;tickEl.classList.add('off');setTimeout(()=>{tickEl.textContent=tickText();tickEl.classList.remove('off')},400)}
 tickEl.textContent=tickText();
 setInterval(()=>{tickEl.classList.add('off');setTimeout(()=>{ti++;tickEl.textContent=tickText();tickEl.classList.remove('off')},600)},8000);
 function renderLegend(list){document.getElementById('skills').innerHTML=SK.map(([k,l])=>{const n=list.filter(p=>p.skills.includes(k)).length;return n?`<span><svg viewBox="-14 -14 28 28">${ICON[k].replace(/#003262/g,'currentColor')}</svg>${l} <b>${n}</b></span>`:''}).join('')}
@@ -549,9 +549,9 @@ function onPerson(id,d){
   const now=isLive(d)&&d.show,nowQ=isLive(d)&&!d.show;
   if(isLive(d)){seen.add(id);try{localStorage.setItem('blo-bear-seen',JSON.stringify([...seen].slice(-300)))}catch(e){}}
   const sk=d&&isLive(d)?(b=>b.skills.map(k=>k==='other'&&b.other?b.other:SKLABEL[k]).join(' + '))(toBear(id,d)):'',who=SHOW_NAMES?String((d||prev||{}).n||'').slice(0,14):'';
-  if(now&&!was)pushEvent((who||'A new bear')+' checked in · '+sk);
-  else if(nowQ&&!wasQ)pushEvent('Someone is helping quietly · '+sk);
-  else if((was||wasQ)&&!now&&!nowQ&&was)pushEvent((who||'A bear')+' headed out · thanks for helping');
+  if(now&&!was)pushEvent((who||'A new bear')+' checked in: '+sk);
+  else if(nowQ&&!wasQ)pushEvent('Someone is helping quietly: '+sk);
+  else if((was||wasQ)&&!now&&!nowQ&&was)pushEvent((who||'A bear')+' headed out, thanks for helping');
   recast(now&&!was?id:null);
 }
 /* ── W1/W2 beats: "Just joined" callout and Pip's ask linked to a helper ── */
@@ -611,7 +611,7 @@ function drawMeets(){
     const a=PEOPLE.find(p=>p.id===r.to_id),b=PEOPLE.find(p=>p.id===r.from_id);if(!a||!b||used.has(a.id)||used.has(b.id))continue;used.add(a.id);used.add(b.id);
     const top=p=>(state.w==='rain'?p.y-(286+82)*(p.h/300):bearTop(p))-8;
     const sx=a.x,sy=top(a),ex=b.x,ey=top(b),mx=(sx+ex)/2;let my=Math.min(sy,ey)-120;
-    const spot=String(r.spot||'').split('·')[0].trim()||'Here';
+    const spot=String(r.spot||'').split(/[·,]/)[0].trim()||'Here';
     const when=r.status==='otw'?'on the way':(r.at&&r.at>Date.now()+60e3?'in '+Math.round((r.at-Date.now())/60e3)+' min':'now');
     const place=SHORT_SPOT(spot);
     tagCtx.font='900 20px Nunito, system-ui, sans-serif';const t1=Math.ceil(tagCtx.measureText(place).width);tagCtx.font='800 14px Nunito, system-ui, sans-serif';const t2=Math.ceil(tagCtx.measureText(when).width);
@@ -629,14 +629,14 @@ function drawExtras(){
   if(star){
     sp.innerHTML=`<ellipse cx="${star.x}" cy="${star.y-star.h*.35}" rx="${star.h*.75}" ry="${star.h*.62}" fill="url(#warm)" opacity=".9"/><ellipse cx="${star.x}" cy="${star.y}" rx="${star.h*.42}" ry="${star.h*.08}" fill="none" stroke="#fdb515" stroke-width="3" stroke-dasharray="7 6"/>`;
     const labels=star.skills.map(k=>k==='other'&&star.other?star.other:SKLABEL[k]);
-    const name=SHOW_NAMES&&star.n?star.n+' · ':'';
+    const name=SHOW_NAMES&&star.n?star.n+' ':'';
     const top=(state.w==='rain'?star.y-(286+82)*(star.h/300):bearTop(star))-96;
     const rw=hp?104:88,cy=top+18,pl=skillCardSVG(star.x,cy,star,rw+28);
     co.innerHTML=pl.svg+`<g transform="translate(${(pl.x+pl.w/2-rw/2).toFixed(1)} ${cy-10})"><rect width="${rw}" height="20" rx="10" fill="#fdb515" stroke="${INK}" stroke-width="1.5"/><text x="${hp?52:44}" y="14" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="10" letter-spacing=".8" fill="${INK}">${hp?'OFFERED HELP':'JUST JOINED'}</text></g>`;
     star._top=cy;star._px=pl.x;star._pw=pl.w;
   }
   if(hp&&pip){
-    const top=bearTop(pip)-70,pl=pillSVG(pip.x,top,'Flat tire · Lobby',['bike'],true);
+    const top=bearTop(pip)-70,pl=pillSVG(pip.x,top,'Flat tire in lobby',['bike'],true);
     const sx=hp.x<pip.x?pl.x:pl.x+pl.w,sy=top+27,ex=hp._px+hp._pw/2,ey=hp._top;
     const mx=(sx+ex)/2,my=Math.min(sy,ey)-140;
     lk.innerHTML=`<path class="dash" d="M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="${sx}" cy="${sy}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="7" fill="#fdb515" stroke="${INK}" stroke-width="2"/>`+pl.svg;
