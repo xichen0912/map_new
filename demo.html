@@ -181,6 +181,22 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .sheet .chips.col .sp{display:block;font-size:15px;line-height:1.2}.sheet .chips.col .sp2{display:block;font-size:12px;font-weight:800;color:var(--grey);line-height:1.25;margin-top:2px}
 .sheet p.small{margin:-6px 0 14px}
 .sheet .btn{margin-top:6px}
+.search{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:0 12px;margin:6px 0 0}
+.search svg{width:20px;height:20px;color:var(--grey);flex:none}
+.search input{flex:1;border:0;outline:0;background:none;font:800 16px Nunito,system-ui,sans-serif;padding:13px 0;color:var(--ink);min-width:0}
+.search input::-webkit-search-cancel-button{display:none}.search input:focus,.search input:focus-visible{outline:none!important;box-shadow:none}
+.search button{border:0;background:none;font:900 22px Nunito,system-ui,sans-serif;color:var(--grey);cursor:pointer;padding:0 2px}
+.search:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.search+.sec.first{margin-top:24px}
+#ced[hidden],#ced button[hidden],.row[hidden],.qnone[hidden]{display:none}
+.qnone{margin:4px 0 0;font-size:14px;font-weight:800;color:var(--grey)}
+.req.urgent{border-color:#e4574f}
+.urg{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;background:#e4574f;color:#fff;font-size:11px;letter-spacing:.06em}
+.urgtog{display:flex;align-items:center;gap:12px;width:100%;margin:-4px 0 14px;padding:10px 12px;border:3px solid var(--ink);border-radius:14px;background:#fff;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)}
+.urgtog .box{flex:none;width:24px;height:24px;border:2.5px solid var(--ink);border-radius:7px;background:#fff;display:grid;place-items:center}
+.urgtog[aria-pressed=true]{border-color:#e4574f;background:#fdecea}.urgtog[aria-pressed=true] .box{background:#e4574f;border-color:#e4574f}
+.urgtog[aria-pressed=true] .box::after{content:"";width:10px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.urgtog b{display:block;font-size:16px;font-weight:900}.urgtog small{display:block;font-size:13px;font-weight:800;color:var(--grey)}
 .acts2{display:grid;gap:10px}.acts2 .btn{margin:0}
 /* the share step can outgrow short screens (iPhone SE, in-app browsers with toolbars, several own skills):
    keep the time + main button pinned to the bottom, content scrolls under it */
@@ -325,7 +341,8 @@ h1{font-size:30px;margin:0 0 10px}
     <p class="kick">Berkeley Looks Out</p>
     <h1>Help nearby</h1>
     <p class="lead" style="margin-bottom:6px">Ask someone on the wall, or answer when someone asks you.</p>
-    <div class="sec first"><span>Free to use in Wurster</span><span></span></div>
+    <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="What do you need? e.g. flat tire" autocomplete="off" aria-label="Search for help"><button type="button" id="qx" aria-label="Clear" hidden>×</button></div>
+    <div class="sec first" id="cedHd"><span>Free to use in Wurster</span><span></span></div>
     <div class="ced" id="ced"></div>
     <div class="sec" id="forYouHd" hidden><span>For you</span><span></span></div>
     <div id="inbox"></div>
@@ -405,7 +422,7 @@ const R={
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('')},
   hand(){
     $('ced').innerHTML=CED.map((c,i)=>`<button type="button" data-ced="${i}"><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span><b>${c.t}</b><small>${c.w}</small></span><i aria-hidden="true">›</i></button>`).join('')},
-  d8(){ $('toast').hidden=true;renderHub();R.hand()},
+  d8(){ $('toast').hidden=true;R.hand();renderHub()},
 };
 const ava=(p,h=56)=>`<svg viewBox="22 34 156 156" height="${h}" width="${h}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit,color:p.color},{badges:false})}</svg>`;
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -445,6 +462,17 @@ function renderTiles(){renderStay();
 $('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k,was=myOutfit();me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];renderTiles();if(myOutfit()!==was){const u=$('unl');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop')}};
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const o=me.own[+c.dataset.o];me.ownOn=me.ownOn.includes(o)?me.ownOn.filter(x=>x!==o):[...me.ownOn,o];renderTiles()};
 const closeSheet=()=>{$('sheet').hidden=true};
+/* search: plain words people type, matched to skills and to the free items */
+const WORDS={bike:'bike bicycle tire tyre flat pump chain brake wheel ride',firstaid:'first aid bandage cut hurt injury bleeding cpr wound fall burn',fixit:'fix broken repair loose chair desk',tools:'tool tools screwdriver wrench hammer drill tape glue',
+  electronics:'phone laptop computer cable screen electronics tech wifi',charger:'charge charger charging battery power bank',asl:'asl sign deaf hearing language',epipen:'epipen allergy allergic anaphylaxis peanut sting',
+  nert:'emergency cert nert gas leak earthquake fire safety',umbrella:'umbrella rain wet',other:''};
+const CEDK=[['aed heart cardiac defibrillator collapse cpr emergency'],['first aid bandage cut hurt injury wound kit'],['charge charger charging battery power phone'],['bike bicycle tire tyre flat pump wheel']];
+const qMatch=(q,text)=>{q=q.toLowerCase().trim();if(!q)return true;return q.split(/\s+/).every(w=>text.includes(w))||text.split(' ').some(t=>t&&t.startsWith(q))};
+function applySearch(){const q=($('q').value||'').trim().toLowerCase();$('qx').hidden=!q;
+  document.querySelectorAll('#ced [data-ced]').forEach(b=>{const i=+b.dataset.ced;b.hidden=!!q&&!qMatch(q,(CED[i].t+' '+CEDK[i][0]).toLowerCase())});
+  const anyCed=[...document.querySelectorAll('#ced [data-ced]')].some(b=>!b.hidden);$('cedHd').hidden=$('ced').hidden=!anyCed;
+  let shown=0;document.querySelectorAll('#near .row[data-id]').forEach(r=>{const d=others[r.dataset.id]||{};const txt=((d.n||'')+' '+(d.k||[]).map(k=>skLabel(k,d)+' '+(WORDS[k]||'')).join(' ')).toLowerCase();const ok=!q||qMatch(q,txt);r.hidden=!ok;if(ok)shown++});
+  const none=$('qNone');if(none){none.hidden=!q||shown>0||!document.querySelector('#near .row[data-id]');none.textContent=`No one on the wall can help with “${q}” right now.`+(anyCed?' Try the free item above.':'')}}
 /* skills a free Wurster item can cover; the ask sheet points to it */
 const SELF={bike:[3,'a free bike pump by the bike racks'],firstaid:[1,'a free first-aid kit at the front office'],charger:[2,'free charging in the lobby']};
 $('ced').onclick=e=>{const b=e.target.closest('[data-ced]');if(b)openCed(+b.dataset.ced)};
@@ -495,6 +523,8 @@ function onPerson(id,d){if(id===me.id)return;if(d)others[id]=d;else delete other
    req/<helper>/<asker> carries one request. status: pending (a proposal by r.by waits for the other side),
    confirmed, otw (asker on the way), cancelled (r.by says who). Every time sits inside the helper's
    "here until" window, so nobody can agree on a time after the helper has left. */
+/* health and safety asks start as urgent; the asker can switch it */
+const URGENT=['firstaid','epipen','nert'];
 const ROLE_IN='to',ROLE_OUT='from';                       // I am 'to' on incoming (helper), 'from' on outgoing (asker)
 const STALE=5*60e3;
 const stale=r=>r.status==='pending'&&r.at&&r.at<Date.now()-STALE;
@@ -505,7 +535,7 @@ function slots(end){const now=Date.now(),out=[{t:now,l:'Now'}];if(!end)end=now+3
   while(t<=end-10*60e3&&out.length<6){out.push({t,l:hhmm(t)});t+=15*60e3}return out}
 function nudgeFor(mine,who,r){
   const key=(mine===ROLE_IN?'i':'o')+r.status+(r.by||'')+r.ts;if(seen[key])return;seen[key]=1;
-  if(r.status==='pending'&&r.by!==mine)nudge(mine===ROLE_IN&&!r.countered?who+' asked you for help':who+' suggested '+whenTxt(r.at),'Tap to answer');
+  if(r.status==='pending'&&r.by!==mine)nudge(mine===ROLE_IN&&!r.countered?(r.urgent?'Urgent: ':'')+who+' asked you for help':who+' suggested '+whenTxt(r.at),'Tap to answer');
   else if(r.status==='confirmed'&&r.by!==mine)nudge(who+' confirmed '+whenTxt(r.at),'Tap to see where to meet');
   else if(r.status==='otw'&&mine===ROLE_IN)nudge(who+' is on the way');
   else if(r.status==='cancelled'&&r.by!==mine)nudge(cancelTitle(who,r));
@@ -533,11 +563,11 @@ const card=(k,body)=>`<div class="req in"><div class="k">${k}</div>${body}</div>
 /* the sample neighbour who needs a hand: a normal incoming request that lives only on this phone */
 const LILY='pip';
 function seedLily(){if(store.get('lilyDone')||incoming[LILY])return;const t=Date.now();
-  incoming[LILY]=store.get('lily')||{demo:1,id:'lily',from:{n:'Lily',k:['fixit'],bear:{a:'hardhat',c:'cream',f:'smile'}},kind:'bike',note:'Flat tire in the Wurster lobby',status:'pending',by:'from',at:t,ts:t}}
+  incoming[LILY]=store.get('lily')||{demo:1,id:'lily'+(me.id||'').slice(0,6)+t.toString(36),from:{n:'Lily',k:['fixit'],bear:{a:'hardhat',c:'cream',f:'smile'}},kind:'bike',note:'Flat tire in the Wurster lobby',status:'pending',by:'from',at:t,ts:t}}
 function renderHub(){
   const now=Date.now();seedLily();
   /* requests to me (I help) */
-  $('inbox').innerHTML=Object.entries(incoming).map(([fid,r])=>{
+  const inItems=Object.entries(incoming).map(([fid,r])=>({r,act:(r.status==='pending'&&r.by===ROLE_OUT)||r.status==='confirmed'||r.status==='otw',html:(()=>{
     const nm=esc((r.from&&r.from.n)||'Someone'),what=esc(skLabel(r.kind,r.from));
     if(r.status==='cancelled')return card(cancelTitle(nm,r),whoRow(r.from,`${what}, cancelled`)+acts(sb('OK',`data-ok-in="${fid}"`,1)));
     if(r.status==='pending'&&r.by===ROLE_OUT)return card(r.demo?'Someone needs a hand':'Request for you',whoRow(r.from,`${nm} needs help with ${what}`)+(r.note?`<div class="note">“${esc(r.note)}”</div>`:'')
@@ -545,10 +575,10 @@ function renderHub(){
     if(r.status==='pending')return card(`Waiting for ${nm}`,whoRow(r.from,`You suggested ${whenTxt(r.at)}`)+meetBox(r)+acts(sb('Cancel',`data-cancel-in="${fid}"`,1)));
     /* confirmed / on the way */
     return card(r.status==='otw'?`${nm} is on the way`:'Confirmed',whoRow(r.from,`Help ${nm} with ${what}`)+meetBox(r)+acts(sb('Done',`data-done-in="${fid}"`),sb('Can’t make it',`data-cancel-in="${fid}"`,1)));
-  }).join('');
+  })()}));
   $('forYouHd').hidden=!Object.keys(incoming).length&&!Object.keys(outgoing).length;
   /* my requests (I ask) */
-  $('outbox').innerHTML=Object.entries(outgoing).map(([tid,r])=>{
+  const outItems=Object.entries(outgoing).map(([tid,r])=>({r,act:(r.status==='pending'&&r.by===ROLE_IN)||r.status==='confirmed'||r.status==='otw',html:(()=>{
     const who=esc((r.to&&r.to.n)||'They'),what=esc(skLabel(r.kind,others[tid])),gone=r.status!=='cancelled'&&up&&Date.now()-(window.upAt||0)>5000&&!isLive(others[tid]);
     if(r.status==='cancelled'||gone)return card(r.status==='cancelled'?cancelTitle(who,r):`${who} left the wall`,whoRow(r.to,'Try someone else nearby')+acts(sb('OK',`data-ok-out="${tid}"`,1)));
     if(r.status==='pending'&&r.by===ROLE_OUT)return stale(r)?card('No answer yet',whoRow(r.to,`${who} hasn’t answered`)+`<p class="hint">That time has passed. Try another time or ask someone else.</p>`+acts(sb('Another time',`data-other="${tid}"`),sb('Cancel',`data-cancel-out="${tid}"`,1)))
@@ -558,18 +588,24 @@ function renderHub(){
       +`<button class="link cxl" type="button" data-cancel-out="${tid}">Cancel request</button>`);
     if(r.status==='confirmed')return card('Confirmed',whoRow(r.to,`Meet ${who}`)+meetBox(r)+acts(sb('On my way',`data-otw="${tid}"`),sb('Can’t make it',`data-cancel-out="${tid}"`,1)));
     return card(`On your way to ${who}`,whoRow(r.to,`Meet ${who}`)+meetBox(r)+acts(sb('Done',`data-done-out="${tid}"`),sb('Can’t make it',`data-cancel-out="${tid}"`,1)));
-  }).join('');
+  })()}));
+  /* one list for everything I'm involved in: urgent first, then what needs me, then soonest */
+  const urg=x=>x.r.urgent&&x.r.status!=='cancelled'?0:1;
+  const items=[...inItems,...outItems].filter(x=>x.html).sort((a,b)=>urg(a)-urg(b)||(b.act-a.act)||((a.r.at||a.r.ts||0)-(b.r.at||b.r.ts||0)));
+  $('inbox').innerHTML=items.map(x=>urg(x)?x.html:x.html.replace('<div class="req in"><div class="k">','<div class="req in urgent"><div class="k"><span class="urg">Urgent</span>')).join('');
+  $('outbox').innerHTML='';
   /* you */
   const on=onWall();
-  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Available until ${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Edit</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
+  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Until ${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Edit</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
   /* people on the wall */
   const ids=Object.keys(others).filter(id=>isLive(others[id])).sort((a,b)=>(others[b].ts||0)-(others[a].ts||0));
   $('nearCount').textContent=ids.length?ids.length+(ids.length===1?' bear':' bears'):'';
   const busy=Object.values(outgoing).some(r=>r.status==='confirmed'||r.status==='otw');
   $('near').innerHTML=ids.length?ids.map(id=>{const d=others[id],o=outgoing[id];
     const lab=o?'Asked':'Ask';
-    return `<div class="row"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><em class="until">${d.until?'Available until '+hhmm(d.until):''}</em><span>${d.k.map(k=>`<i>${skIcon(k)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o||busy?' disabled':''}>${lab}</button></div>`}).join('')
+    return `<div class="row" data-id="${id}"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><em class="until">${d.until?'Available until '+hhmm(d.until):''}</em><span>${d.k.map(k=>`<i>${skIcon(k)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o||busy?' disabled':''}>${lab}</button></div>`}).join('')
     :`<div class="empty">No one else is on the wall right now.<br>Check back soon.</div>`;
+  $('near').insertAdjacentHTML('beforeend','<p class="qnone" id="qNone" hidden></p>');applySearch();
 }
 /* write one request and keep my copy in step */
 function sendIn(fid,r,patch){const n={...r,...patch,ts:Date.now()};if(n.status==='cancelled'){delete incoming[fid]}else incoming[fid]=n;
@@ -610,6 +646,7 @@ function checkIns(){if(!onWall()&&!me.until)return;const now=Date.now();if(!$('s
         s.querySelector('[data-x]').onclick=closeSheet2;s.querySelector('#yesOn').onclick=closeSheet2;
         s.querySelector('#noOn').onclick=()=>{closeSheet2();sendIn(fid,incoming[fid],{status:'cancelled',by:ROLE_IN})}});return}}
 }
+$('q').addEventListener('input',applySearch);$('qx').onclick=()=>{$('q').value='';applySearch();$('q').focus()};
 window.BLO_DEBUG={get me(){return me},get incoming(){return incoming}};
 setInterval(checkIns,20e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIns()});
 /* leaving the wall tells everyone waiting on me */
@@ -627,6 +664,7 @@ function openAsk(id,d){if(!d||!isLive(d))return;let kind=d.k[0];const S=slots(d.
   const one=d.k.length===1,nm=esc(d.n||'them');
   openSheet2(sheetHd(`Ask ${nm}`)+`
     ${one?`<p class="for">${skIcon(kind)}${esc(skLabel(kind,d))}</p>`:`<div class="chips times" id="kChips">${d.k.map((k,i)=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${i===0}">${esc(skLabel(k,d))}</button>`).join('')}</div>`}
+    <button type="button" class="urgtog" id="urgTog" aria-pressed="false"><span class="box"></span><span><b>It’s urgent</b><small>Goes to the top of their list</small></span></button>
     <button type="button" class="tip" id="askHint" hidden></button>
     <div class="lrow"><label class="f">When</label><span>${nm} is available until ${hhmm(d.until)}</span></div>${timeChips('tChips',S,0)}
     <input id="askNote" maxlength="80" placeholder="Add a note (optional)" aria-label="Note" autocomplete="off">
@@ -634,10 +672,12 @@ function openAsk(id,d){if(!d||!isLive(d))return;let kind=d.k[0];const S=slots(d.
     s.querySelector('[data-x]').onclick=closeSheet2;
     const hint=()=>{const m=SELF[kind],h=s.querySelector('#askHint');h.hidden=!m;if(!m)return;const i=m[0],c=CED[i];
       h.innerHTML=`<span>Can’t wait? There’s ${m[1]}. <u>How to use</u></span>`;h.onclick=()=>{closeSheet2();openCed(i)}};hint();
-    if(!one)s.querySelector('#kChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;kind=c.dataset.k;pick(s.querySelector('#kChips'),c);hint()};
+    let urgent=URGENT.includes(kind),touched=false;const ut=s.querySelector('#urgTog');const setU=()=>ut.setAttribute('aria-pressed',String(urgent));setU();
+    ut.onclick=()=>{urgent=!urgent;touched=true;setU()};
+    if(!one)s.querySelector('#kChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;kind=c.dataset.k;pick(s.querySelector('#kChips'),c);hint();if(!touched){urgent=URGENT.includes(kind);setU()}};
     s.querySelector('#tChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;at=+c.dataset.i;pick(s.querySelector('#tChips'),c)};
     s.querySelector('#sendAsk').onclick=()=>{const t=at?S[at].t:Date.now();
-      const r={v:2,id:me.id.slice(0,6)+Date.now().toString(36),from:{n:me.n,k:myK(),o:me.ownOn.join(', ').slice(0,24),bear:myBear()},to:{n:d.n,bear:d.bear},kind,note:s.querySelector('#askNote').value.trim().slice(0,80),status:'pending',by:ROLE_OUT,at:t,ts:Date.now()};
+      const r={v:2,id:me.id.slice(0,6)+Date.now().toString(36),from:{n:me.n,k:myK(),o:me.ownOn.join(', ').slice(0,24),bear:myBear()},to:{n:d.n,bear:d.bear},kind,note:s.querySelector('#askNote').value.trim().slice(0,80),urgent,status:'pending',by:ROLE_OUT,at:t,ts:Date.now()};
       outgoing[id]=r;BLO.send(reqTopic(id,me.id),r);closeSheet2();renderHub()};
   })}
 /* helper: place + time; keeping their time confirms, changing it sends a suggestion back */
