@@ -74,7 +74,7 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .oncard .sk svg{width:22px;height:22px}
 .oncard .pad{position:relative;display:grid;place-items:end center}
 .oncard .pad svg{position:relative;z-index:1}
-.oncard .pad::before{content:"";position:absolute;bottom:6px;left:50%;width:170px;height:38px;margin-left:-85px;border:3px dashed var(--gold);border-radius:50%;background:rgba(253,181,21,.18)}
+
 .center{text-align:center;font-size:19px;font-weight:900}
 /* D5 */
 .ask{border:3px solid var(--gold);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:10px 16px;display:flex;gap:12px;align-items:center;position:relative;padding-top:8px;padding-bottom:8px}
@@ -187,14 +187,23 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .sheet .chips.col .chip{text-align:left}
 .sheet p.small{margin:-6px 0 14px}
 .sheet .btn{margin-top:6px}
+/* one scale for Help nearby: section label 13/900, card eyebrow 12/900, names 18/900, meta 14/800, actions 16/900 48px */
+.sec{margin:28px 0 10px}.sec.first{margin-top:6px}.sec[hidden]{display:none}
+.req h3{font-size:18px}
+.req .meet b{font-size:16px}.req .meet span{font-size:14px}
+.row .tx em.until,.row .tx span,.link.inl{font-size:14px}
+.sbtn{font-size:16px;min-height:48px}
+.req{margin-bottom:12px}.row{margin-bottom:12px}
+.req .acts{margin-top:12px}
+.req .hint{font-size:14px}
 .sheet .for{display:flex;align-items:center;gap:8px;margin:-6px 0 14px;font-size:17px;font-weight:900;color:var(--ink)}.sheet .for svg{width:22px;height:22px}
 .tip{display:block;width:100%;margin:-4px 0 18px;padding:0;border:0;background:none;font:700 14px/1.4 Nunito,system-ui,sans-serif;color:var(--grey);text-align:left;cursor:pointer}
 .tip svg{width:20px;height:20px;flex:none;margin-top:0}.tip u{color:var(--blue);font-weight:900;white-space:nowrap;text-underline-offset:2px}.tip[hidden]{display:none}
 .lrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.lrow span{font-size:13px;font-weight:800;color:var(--grey)}
 .sheet #kChips{margin-bottom:12px}
 .ced{grid-template-columns:repeat(4,1fr)!important;gap:8px}
-.ced button{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px 8px;text-align:center;min-height:78px}
-.ced button span{display:block}.ced button small,.ced button i{display:none}.ced b{font-size:14px;white-space:nowrap}
+.ced button{flex-direction:column;justify-content:center;gap:4px;padding:10px 2px 8px;text-align:center;min-height:78px}
+.ced button span{display:block}.ced button small,.ced button i{display:none}.ced b{font-size:13px;white-space:nowrap;letter-spacing:-.01em}
 .askhint{display:flex;gap:10px;align-items:center;width:100%;margin:-4px 0 16px;border:0;border-left:4px solid var(--blue);border-radius:0 12px 12px 0;background:var(--paper);padding:10px 12px;font:700 14px/1.35 Nunito,system-ui,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
 .askhint u{color:var(--blue);font-weight:900;white-space:nowrap;text-underline-offset:2px}
 .askhint svg{width:24px;height:24px;flex:none}.askhint[hidden]{display:none}
@@ -333,13 +342,9 @@ h1{font-size:30px;margin:0 0 10px}
     <p class="kick">Berkeley Looks Out</p>
     <h1>Help nearby</h1>
     <p class="lead" style="margin-bottom:6px">Ask someone on the wall, or answer when someone asks you.</p>
-    <p class="sec5" style="margin-top:4px">Free to use in Wurster</p>
+    <div class="sec first"><span>Free to use in Wurster</span><span></span></div>
     <div class="ced" id="ced"></div>
-    <div id="lilyBox">
-    <p class="sec5">Someone needs a hand</p>
-    <div class="ask"><span id="pipPic" class="av"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire<small><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12Z" fill="#fdb515" stroke="#141414" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="#141414"/></svg>Wurster lobby</small></span></div></div>
-    <div class="pair"><button class="btn" type="button" id="canHelp">I can help Lily</button><button class="btn ghost" type="button" id="notNow">Not now</button></div>
-    </div>
+    <div class="sec" id="forYouHd" hidden><span>For you</span><span></span></div>
     <div id="inbox"></div>
     <div id="outbox"></div>
     <div class="sec"><span>You</span><span id="untilTxt"></span></div>
@@ -415,7 +420,7 @@ const R={
   d4(){ const skills=me.k.filter(k=>k!=='other');
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('')},
-  hand(){ $('lilyBox').hidden=!!store.get('lilyDone');$('pipPic').innerHTML=ava({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},56);document.querySelector('.ask .bk').innerHTML=TILES[0].ic;
+  hand(){
     $('ced').innerHTML=CED.map((c,i)=>`<button type="button" data-ced="${i}"><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span><b>${c.t}</b><small>${c.w}</small></span><i aria-hidden="true">›</i></button>`).join('')},
   d8(){ $('toast').hidden=true;renderHub();R.hand()},
   d7(){ $('d7bear').innerHTML=pic(meP(),160,1);$('d7name').textContent=me.n},
@@ -538,29 +543,35 @@ function onOther(rel,d){
 }
 const PIN=`<svg viewBox="0 0 26 26"><path d="M13 24s8-7.6 8-13a8 8 0 0 0-16 0c0 5.4 8 13 8 13Z" fill="#fdb515" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13" cy="11" r="3" fill="#fff" stroke="#141414" stroke-width="2"/></svg>`;
 const CLOCK=`<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#fff" stroke="#141414" stroke-width="2.2"/><path d="M13 7.5V13l3.6 2.4" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-const meetBox=r=>`<div class="meet">${r.spot?PIN:CLOCK}<div style="flex:1"><b>${r.spot?esc(r.spot.split(', ')[0]):(r.status==='pending'?'Time':'Meet')}</b><span>${whenTxt(r.at)==='now'?'Now':'At '+hhmm(r.at)}${r.spot?' · '+esc(r.spot.split(', ').slice(1).join(', ')):''}</span></div>${r.spot?`<a class="maps" href="${MAPS}" target="_blank" rel="noopener">Map</a>`:''}</div>`;
+const meetBox=r=>`<div class="meet">${r.spot?PIN:CLOCK}<div style="flex:1">${r.spot?`<b>${esc(r.spot.split(', ')[0])}</b><span>${whenTxt(r.at)==='now'?'Now':'At '+hhmm(r.at)} · ${esc(r.spot.split(', ').slice(1).join(', '))}</span>`:`<b>${whenTxt(r.at)==='now'?'Now':'At '+hhmm(r.at)}</b><span>Place to be picked</span>`}</div>${r.spot?`<a class="maps" href="${MAPS}" target="_blank" rel="noopener">Map</a>`:''}</div>`;
 const whoRow=(d,h3)=>`<div class="who"><span class="pic">${ava(bearOf(d),52)}</span><h3>${h3}</h3></div>`;
 const cancelTitle=(who,r)=>r.why==='left'?who+' left the wall':r.why==='found'?who+' found help already':who+' can’t make it';
 const acts=(...b)=>`<div class="acts${b.length===1?' one':''}">${b.join('')}</div>`;
 const sb=(lab,data,ghost)=>`<button class="sbtn${ghost?' ghost':''}" type="button" ${data}>${lab}</button>`;
 const card=(k,body)=>`<div class="req in"><div class="k">${k}</div>${body}</div>`;
+/* the sample neighbour who needs a hand: a normal incoming request that lives only on this phone */
+const LILY='pip';
+function seedLily(){if(store.get('lilyDone')||incoming[LILY])return;const t=Date.now();
+  incoming[LILY]=store.get('lily')||{demo:1,id:'lily',from:{n:'Lily',k:['fixit'],bear:{a:'hardhat',c:'cream',f:'smile'}},kind:'bike',note:'Flat tire in the Wurster lobby',status:'pending',by:'from',at:t,ts:t}}
 function renderHub(){
-  const now=Date.now();
+  const now=Date.now();seedLily();
   /* requests to me (I help) */
   $('inbox').innerHTML=Object.entries(incoming).map(([fid,r])=>{
     const nm=esc((r.from&&r.from.n)||'Someone'),what=esc(skLabel(r.kind,r.from));
     if(r.status==='cancelled')return card(cancelTitle(nm,r),whoRow(r.from,`${what}, cancelled`)+acts(sb('OK',`data-ok-in="${fid}"`,1)));
-    if(r.status==='pending'&&r.by===ROLE_OUT)return card('Request for you',whoRow(r.from,`${nm} needs help with ${what}`)+(r.note?`<div class="note">“${esc(r.note)}”</div>`:'')
-      +(stale(r)?`<p class="hint">The time ${nm} asked for has passed. Pick a new one.</p>`:meetBox(r))+acts(sb('Choose a place',`data-reply="${fid}"`),sb('Can’t help',`data-cancel-in="${fid}"`,1)));
+    if(r.status==='pending'&&r.by===ROLE_OUT)return card(r.demo?'Someone needs a hand':'Request for you',whoRow(r.from,`${nm} needs help with ${what}`)+(r.note?`<div class="note">“${esc(r.note)}”</div>`:'')
+      +(stale(r)?`<p class="hint">The time ${nm} asked for has passed. Pick a new one.</p>`:meetBox(r))+acts(sb('Pick a place',`data-reply="${fid}"`),sb('Can’t help',`data-cancel-in="${fid}"`,1)));
     if(r.status==='pending')return card(`Waiting for ${nm}`,whoRow(r.from,`You suggested ${whenTxt(r.at)}`)+meetBox(r)+acts(sb('Cancel',`data-cancel-in="${fid}"`,1)));
     /* confirmed / on the way */
     return card(r.status==='otw'?`${nm} is on the way`:'Confirmed',whoRow(r.from,`Help ${nm} with ${what}`)+meetBox(r)+acts(sb('Done',`data-done-in="${fid}"`),sb('Can’t make it',`data-cancel-in="${fid}"`,1)));
   }).join('');
+  $('forYouHd').hidden=!Object.keys(incoming).length&&!Object.keys(outgoing).length;
   /* my requests (I ask) */
   $('outbox').innerHTML=Object.entries(outgoing).map(([tid,r])=>{
     const who=esc((r.to&&r.to.n)||'They'),what=esc(skLabel(r.kind,others[tid])),gone=r.status!=='cancelled'&&up&&Date.now()-(window.upAt||0)>5000&&!isLive(others[tid]);
     if(r.status==='cancelled'||gone)return card(r.status==='cancelled'?cancelTitle(who,r):`${who} left the wall`,whoRow(r.to,'Try someone else nearby')+acts(sb('OK',`data-ok-out="${tid}"`,1)));
-    if(r.status==='pending'&&r.by===ROLE_OUT)return card('Your request',whoRow(r.to,`Waiting for ${who}…`)+meetBox(r)+acts(sb('Cancel',`data-cancel-out="${tid}"`,1)));
+    if(r.status==='pending'&&r.by===ROLE_OUT)return stale(r)?card('No answer yet',whoRow(r.to,`${who} hasn’t answered`)+`<p class="hint">That time has passed. Try another time or ask someone else.</p>`+acts(sb('Another time',`data-other="${tid}"`),sb('Cancel',`data-cancel-out="${tid}"`,1)))
+      :card('Your request',whoRow(r.to,`Waiting for ${who}…`)+meetBox(r)+acts(sb('Cancel',`data-cancel-out="${tid}"`,1)));
     if(r.status==='pending')return card(`${who} suggested a time`,whoRow(r.to,`Help with ${what}`)+(stale(r)?`<p class="hint">That time has passed. Pick a new one.</p>`:meetBox(r))
       +acts(...(stale(r)?[sb('Another time',`data-other="${tid}"`)]:[sb('Sounds good',`data-confirm="${tid}"`),sb('Another time',`data-other="${tid}"`,1)]))
       +`<button class="link cxl" type="button" data-cancel-out="${tid}">Cancel request</button>`);
@@ -580,7 +591,8 @@ function renderHub(){
     :`<div class="empty">No one else is on the wall right now.<br>Check back soon.</div>`;
 }
 /* write one request and keep my copy in step */
-function sendIn(fid,r,patch){const n={...r,...patch,ts:Date.now()};if(n.status==='cancelled'){delete incoming[fid]}else incoming[fid]=n;BLO.send(reqTopic(me.id,fid),n);renderHub()}
+function sendIn(fid,r,patch){const n={...r,...patch,ts:Date.now()};if(n.status==='cancelled'){delete incoming[fid]}else incoming[fid]=n;
+  if(r.demo){if(n.status==='cancelled')store.set('lilyDone',1);else store.set('lily',n)}else BLO.send(reqTopic(me.id,fid),n);renderHub()}
 function sendOut(tid,r,patch){const n={...r,...patch,ts:Date.now()};if(n.status==='cancelled'){delete outgoing[tid]}else outgoing[tid]=n;BLO.send(reqTopic(tid,me.id),n);renderHub()}
 /* once one helper is confirmed, my other open asks are withdrawn so I never end up with two meetings */
 function dropOtherAsks(keep){for(const [tid,r] of Object.entries(outgoing))if(tid!==keep&&r.status==='pending')sendOut(tid,r,{status:'cancelled',by:ROLE_OUT,why:'found'})}
@@ -589,7 +601,7 @@ $('d8').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.da
   else if(D.reply)openReply(D.reply,incoming[D.reply]);
   else if(D.cancelIn)sendIn(D.cancelIn,incoming[D.cancelIn],{status:'cancelled',by:ROLE_IN});
   else if(D.okIn){BLO.send(reqTopic(me.id,D.okIn),null);delete incoming[D.okIn];renderHub()}
-  else if(D.doneIn){const r=incoming[D.doneIn];if(r)acorn(r,me.id,D.doneIn);BLO.send(reqTopic(me.id,D.doneIn),null);delete incoming[D.doneIn];renderHub()}
+  else if(D.doneIn){const r=incoming[D.doneIn];if(r)acorn(r,me.id,D.doneIn);if(r&&r.demo)store.set('lilyDone',1);else BLO.send(reqTopic(me.id,D.doneIn),null);delete incoming[D.doneIn];renderHub()}
   else if(D.confirm){const r=outgoing[D.confirm];if(r&&!stale(r)){sendOut(D.confirm,r,{status:'confirmed',by:ROLE_OUT});dropOtherAsks(D.confirm)}}
   else if(D.other)openTime(D.other,outgoing[D.other]);
   else if(D.otw)sendOut(D.otw,outgoing[D.otw],{status:'otw'});
@@ -638,7 +650,7 @@ function openReply(fid,r){if(!r)return;let spot=r.spot||SPOTS[0];
     <p class="small">${asked?`${nm} asked for ${whenTxt(r.at)}. Keep it to confirm, or pick another time and ${nm} will answer.`:`Pick a time and ${nm} will answer.`}</p>
     <label class="f">Where in Wurster</label>
     <div class="chips col" id="spotChips">${SPOTS.map((p,i)=>{const [a,...x]=p.split(', ');return `<button class="chip" type="button" data-i="${i}" aria-pressed="${p===spot}"><b class="sp">${esc(a)}</b><small class="sp2">${esc(x.join(', '))}</small><span class="chk"></span></button>`}).join('')}</div>
-    <label class="f">When <small class="lim">you’re here until ${hhmm(me.until)}</small></label>${timeChips('whenChips',S,sel)}
+    <div class="lrow"><label class="f">When</label><span>You’re here until ${hhmm(me.until)}</span></div>${timeChips('whenChips',S,sel)}
     <button class="btn" type="button" id="sendPlace">${label()}</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
     s.querySelector('#spotChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;spot=SPOTS[+c.dataset.i];pick(s.querySelector('#spotChips'),c)};
@@ -667,12 +679,10 @@ function openStay(live=true){const last=live?Math.max(0,...Object.values(incomin
   })}
 
 $('putMe').onclick=()=>{me.until=Date.now()+(me.stay||60)*60e3;me.help=0;store.set('me',me);publish();show('d4')};
-$('canHelp').onclick=()=>{me.help=Date.now();publish();store.set('lilyDone',1);show('d6')};
-$('notNow').onclick=()=>{me.help=0;publish();store.set('lilyDone',1);$('lilyBox').hidden=true};
 $('toast').onclick=()=>{$('toast').hidden=true;if(!$('toastT').textContent.startsWith('+1'))show('d8')};
 $('leave').onclick=$('leave2').onclick=$('leave3').onclick=()=>{leaveWall();show('d1')};
 
-const last=store.get('screen');show(ORDER.includes(last)&&last!=='d1'&&me.until>Date.now()?last:'d1');
+const last0=store.get('screen'),last=last0==='d6'||last0==='d7'?'d8':last0;show(ORDER.includes(last)&&last!=='d1'&&me.until>Date.now()?last:'d1');
 }
 </script>
 </body>
