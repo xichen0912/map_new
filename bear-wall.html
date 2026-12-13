@@ -517,8 +517,9 @@ const msgs={},slotOf={};let firstLive=true;
 function hashPick(id,arr){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return arr[h%arr.length]}
 function isLive(d){return !!(d&&typeof d==='object'&&Array.isArray(d.k)&&d.k.length&&(!d.until||d.until>Date.now()))}
 function toBear(id,d){const b=d.bear||{},O=window.BEAR.OPTIONS;
-  const skills=[...new Set(d.k.map(k=>KIND2SKILL[k]).filter(Boolean))].slice(0,3);
-  return {id,live:true,n:String(d.n||'').slice(0,14),other:String(d.o||'').trim().slice(0,24),kit:d.k,color:window.BEAR.COLORS.includes(b.c)?b.c:undefined,outfit:window.BEAR.unlocked(d.k).includes(b.o)?b.o:undefined,acc:O.acc.includes(b.a)?b.a:'none',face:O.face.includes(b.f)?b.f:'smile',_oldface:O.face.includes(b.f)?b.f:hashPick(id+'f',O.face),skills:skills.length?skills:['fixit']}}
+  /* what people type under "Add your own" stays on their phone: no 'other' tag, no free text on the wall */
+  const skills=[...new Set(d.k.map(k=>KIND2SKILL[k]).filter(k=>k&&k!=='other'))].slice(0,3);
+  return {id,live:true,n:String(d.n||'').slice(0,14),other:'',kit:d.k,color:window.BEAR.COLORS.includes(b.c)?b.c:undefined,outfit:window.BEAR.unlocked(d.k).includes(b.o)?b.o:undefined,acc:O.acc.includes(b.a)?b.a:'none',face:O.face.includes(b.f)?b.f:'smile',_oldface:O.face.includes(b.f)?b.f:hashPick(id+'f',O.face),skills}}
 function realPeople(){const shown=[],quiet=[];for(const [id,d] of Object.entries(msgs)){if(!isLive(d))continue;(d.show?shown:quiet).push(toBear(id,d))}return {shown,quiet}}
 function recast(newId){
   const {shown,quiet}=realPeople();
@@ -549,8 +550,8 @@ function onPerson(id,d){
   const now=isLive(d)&&d.show,nowQ=isLive(d)&&!d.show;
   if(isLive(d)){seen.add(id);try{localStorage.setItem('blo-bear-seen',JSON.stringify([...seen].slice(-300)))}catch(e){}}
   const sk=d&&isLive(d)?(b=>b.skills.map(k=>k==='other'&&b.other?b.other:SKLABEL[k]).join(' + '))(toBear(id,d)):'',who=SHOW_NAMES?String((d||prev||{}).n||'').slice(0,14):'';
-  if(now&&!was)pushEvent((who||'A new bear')+' checked in: '+sk);
-  else if(nowQ&&!wasQ)pushEvent('Someone is helping quietly: '+sk);
+  if(now&&!was)pushEvent((who||'A new bear')+' checked in'+(sk?': '+sk:''));
+  else if(nowQ&&!wasQ)pushEvent('Someone is helping quietly'+(sk?': '+sk:''));
   else if((was||wasQ)&&!now&&!nowQ&&was)pushEvent((who||'A bear')+' headed out, thanks for helping');
   recast(now&&!was?id:null);
 }
