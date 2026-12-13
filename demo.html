@@ -98,10 +98,6 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .meta{margin-left:12px;color:var(--grey);white-space:nowrap}
 .chip .sp{display:block;font-weight:900}.chip .sp2{display:block;font-size:13px;font-weight:700;color:var(--grey)}
 /* D6 */
-.duo{border:3px solid var(--ink);border-radius:20px;background:var(--meadow);height:280px;position:relative;overflow:hidden;margin:6px 0 24px}
-.duo .b{position:absolute;bottom:14px}
-.duo .bub{position:absolute;top:24px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-weight:900;font-size:15px}
-.duo svg.arc{position:absolute;inset:0;width:100%;height:100%}
 .net{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:16px;font-size:12px;font-weight:800;color:var(--grey);display:flex;gap:6px;align-items:center}
 .net i{width:8px;height:8px;border-radius:50%;background:var(--grey-30)}
 .net.on i{background:#4caf7d}
@@ -145,9 +141,6 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .rules{display:grid;gap:12px;margin:6px 0}
 .rule{display:flex;gap:12px;align-items:center;font-size:17px;font-weight:900;line-height:1.3}
 .rule i{flex:none;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:18px;background:#fff}
-.yesduo{border:3px solid var(--ink);border-radius:20px;background:var(--meadow);height:170px;position:relative;overflow:hidden;margin:6px 0 14px}
-.yesduo .b{position:absolute;bottom:8px}
-.yesduo .bub{position:absolute;top:8px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:3px 10px;font-weight:900;font-size:15px}
 /* D8 · Help nearby (meet flow reused from the first live version) */
 .sec{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--blue);text-transform:uppercase;margin:22px 0 10px}
 .sec span:last-child{color:var(--grey)}
@@ -187,6 +180,13 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .sheet .chips.col .chip{text-align:left}
 .sheet p.small{margin:-6px 0 14px}
 .sheet .btn{margin-top:6px}
+/* the share step can outgrow short screens (iPhone SE, in-app browsers with toolbars, several own skills):
+   keep the time + main button pinned to the bottom, content scrolls under it */
+.cta{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;margin:0 -24px calc(-1 * (env(safe-area-inset-bottom) + 24px));padding:12px 24px calc(env(safe-area-inset-bottom) + 20px);background:var(--paper)}
+.cta::before{content:"";position:absolute;left:0;right:0;top:-18px;height:18px;background:linear-gradient(rgba(245,243,238,0),var(--paper));pointer-events:none}
+.cta .stay{margin:0 0 10px}
+@media (max-height:700px){.app .preview,.app .preview.kit{height:150px}#d3 .unl{top:-148px}}
+@media (max-width:380px){.tile{font-size:12px;letter-spacing:-.01em}}
 /* one scale for Help nearby: section label 13/900, card eyebrow 12/900, names 18/900, meta 14/800, actions 16/900 48px */
 .sec{margin:28px 0 10px}.sec.first{margin-top:6px}.sec[hidden]{display:none}
 .req h3{font-size:18px}
@@ -242,7 +242,6 @@ h1{font-size:30px;margin:0 0 10px}
 .nick input{padding:10px 0;font-size:18px}
 .grid3{gap:8px;margin:0 0 10px}
 .tile{padding:10px 4px 8px}
-.yesduo{height:120px;margin:0 0 10px}
 .rules{gap:8px}
 .rule{font-size:15px}
 .rule i{width:32px;height:32px;font-size:15px}
@@ -303,8 +302,10 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="chips" id="chips"></div>
     <p class="small" style="margin-top:0">Pick or add as many as you like. No contribution is too small!</p>
     <div class="spacer"></div>
+    <div class="cta">
     <button class="stay" type="button" id="stay" aria-label="Change how long you’re around"><span id="stayTxt"></span><u>Edit</u></button>
     <button class="btn" type="button" id="putMe" disabled>Put me on the wall</button>
+    </div>
   </section>
 
   <!-- D4 · Look up! -->
@@ -316,26 +317,6 @@ h1{font-size:30px;margin:0 0 10px}
     <button class="btn" type="button" data-go="d8">Next</button>
   </section>
 
-  <!-- D5 · What it opens up -->
-  <!-- D6 · Connected -->
-  <section id="d6" hidden>
-    <div class="duo" id="duo"></div>
-    <h1>You’re connected with Lily.</h1>
-    <p class="lead">Two strangers, one reason to meet. Today a bike, tomorrow maybe an emergency.</p>
-    <div class="spacer"></div>
-    <button class="btn" type="button" data-near>See who’s nearby</button>
-    <button class="link" type="button" id="leave">Take me off the wall</button>
-  </section>
-
-  <!-- D7 · All set (after Not now) -->
-  <section id="d7" hidden>
-    <h1 style="text-align:center">You’re all set.</h1>
-    <div class="oncard" style="margin:6px 0 4px"><div class="pad" id="d7bear"></div><div class="nm" id="d7name"></div></div>
-    <div class="hz"><img src="art/hazel-sleepy.png" alt=""><div class="say"><b>Hazel</b>No problem. You’re still on the wall.</div></div>
-    <div class="spacer"></div>
-    <button class="btn" type="button" data-near>See who’s nearby</button>
-    <button class="link" type="button" id="leave2">Take me off the wall</button>
-  </section>
 
   <!-- D8 · Help nearby: ask someone, accept a request, agree where to meet -->
   <section id="d8" hidden>
@@ -399,9 +380,9 @@ const TILES=[
 const LABEL=Object.fromEntries([...TILES.map(t=>[t.id,t.label]),['other','Your own']]);
 
 /* screens */
-const ORDER=['d1','g1','d2','d3','d4','d6','d7','d8'];
+const ORDER=['d1','g1','d2','d3','d4','d8'];
 /* back: remembers the screens you came through; after a reload it falls back to the usual previous step */
-const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',d4:'d3',d6:'d8',d7:'d8',d8:'d4'};
+const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',d4:'d3',d8:'d4'};
 let CUR=null;
 function show(id,back){if(!back&&CUR&&CUR!==id)HIST.push(CUR);CUR=id;ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
 function goBack(){let t=HIST.pop();while(t&&t===CUR)t=HIST.pop();show(t||PREV[CUR]||'d1',true)}
@@ -423,8 +404,6 @@ const R={
   hand(){
     $('ced').innerHTML=CED.map((c,i)=>`<button type="button" data-ced="${i}"><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span><b>${c.t}</b><small>${c.w}</small></span><i aria-hidden="true">›</i></button>`).join('')},
   d8(){ $('toast').hidden=true;renderHub();R.hand()},
-  d7(){ $('d7bear').innerHTML=pic(meP(),160,1);$('d7name').textContent=me.n},
-  d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic(meP(),170,1)}</span><span class="b" style="right:10%">${pic({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},170)}</span>`}
 };
 const ava=(p,h=56)=>`<svg viewBox="22 34 156 156" height="${h}" width="${h}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit,color:p.color},{badges:false})}</svg>`;
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -680,7 +659,7 @@ function openStay(live=true){const last=live?Math.max(0,...Object.values(incomin
 
 $('putMe').onclick=()=>{me.until=Date.now()+(me.stay||60)*60e3;me.help=0;store.set('me',me);publish();show('d4')};
 $('toast').onclick=()=>{$('toast').hidden=true;if(!$('toastT').textContent.startsWith('+1'))show('d8')};
-$('leave').onclick=$('leave2').onclick=$('leave3').onclick=()=>{leaveWall();show('d1')};
+$('leave3').onclick=()=>{leaveWall();show('d1')};
 
 const last0=store.get('screen'),last=last0==='d6'||last0==='d7'?'d8':last0;show(ORDER.includes(last)&&last!=='d1'&&me.until>Date.now()?last:'d1');
 }
