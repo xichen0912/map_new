@@ -556,7 +556,9 @@ function onPerson(id,d){
 }
 /* ── W1/W2 beats: "Just joined" callout and Pip's ask linked to a helper ── */
 let manualLink=false;
-function helperId(){let best=null,ts=0;for(const [id,d] of Object.entries(msgs)){if(isLive(d)&&d.show&&d.help==='pip'&&(d.helpTs||0)>Date.now()-15*60e3&&(d.helpTs||0)>ts){best=id;ts=d.helpTs}}
+/* who is helping whom stays on the phones: the wall never shows a pairing */
+const SHOW_PAIRS=false;
+function helperId(){if(!SHOW_PAIRS)return null;let best=null,ts=0;for(const [id,d] of Object.entries(msgs)){if(isLive(d)&&d.show&&d.help==='pip'&&(d.helpTs||0)>Date.now()-15*60e3&&(d.helpTs||0)>ts){best=id;ts=d.helpTs}}
   if(!best&&manualLink){const j=justJoined();best=j?j.id:(PEOPLE.find(p=>p.id!=='pip')||{}).id||null}return best}
 function linkIds(){const h=helperId(),j=justJoined();return [...(h?['pip',h]:[]),...(j?[j.id]:[]),...meetIds()]}
 function justJoined(){let best=null,ts=0;const mt=new Set(meetIds());for(const p of PEOPLE){if(!p.live||mt.has(p.id))continue;const d=msgs[p.id];if((d.ts||0)>ts){ts=d.ts;best=p}}return best&&ts>Date.now()-3*60e3?best:null}
@@ -603,7 +605,7 @@ function onOther(rel,d){
     if(isNew&&d.ts>Date.now()-60e3){const pair=[d.a,d.b].map(id=>svg.querySelector(`#bears [data-id="${id}"] .popw`)).filter(Boolean);(pair.length?pair:[]).forEach(g=>{g.classList.remove('pop');void g.getBBox();g.classList.add('pop')})}}
 }
 const SHORT_SPOT=s=>{const m={'Main entrance':'Main entrance','Env. Design Library':'Library','Material Store':'Material Store','Ramona’s Café':'Ramona’s','1914 Fountain':'Fountain'};return m[s]||(s.length>16?s.slice(0,15)+'…':s)};
-function activeMeets(){const now=Date.now();return Object.values(reqs).filter(r=>(r.status==='accepted'||r.status==='otw')&&now-(r.ts||0)<90*60e3).sort((a,b)=>(b.ts||0)-(a.ts||0))}
+function activeMeets(){if(!SHOW_PAIRS)return [];const now=Date.now();return Object.values(reqs).filter(r=>(r.status==='accepted'||r.status==='otw')&&now-(r.ts||0)<90*60e3).sort((a,b)=>(b.ts||0)-(a.ts||0))}
 function meetIds(){return activeMeets().flatMap(r=>[r.to_id,r.from_id])}
 function drawMeets(){
   const g=svg.querySelector('#meets');if(!g)return;let out='',lines='';const used=new Set();
