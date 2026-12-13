@@ -198,8 +198,9 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .askhint{display:flex;gap:10px;align-items:center;width:100%;margin:-4px 0 16px;border:0;border-left:4px solid var(--blue);border-radius:0 12px 12px 0;background:var(--paper);padding:10px 12px;font:700 14px/1.35 Nunito,system-ui,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
 .askhint u{color:var(--blue);font-weight:900;white-space:nowrap;text-underline-offset:2px}
 .askhint svg{width:24px;height:24px;flex:none}.askhint[hidden]{display:none}
-.stay{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:12px 14px;border:3px solid var(--ink);border-radius:16px;background:#fff;font:800 15px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
-.stay span{color:var(--grey)}.stay b{flex:1;font-weight:900}.stay u{color:var(--blue);font-weight:900;text-underline-offset:2px}
+.stay{display:inline-flex;align-items:center;gap:6px;align-self:center;margin:12px 0 10px;padding:4px 0;border:0;background:none;font:800 16px Nunito,system-ui,sans-serif;color:var(--grey);cursor:pointer}
+.pen{width:16px;height:16px;flex:none}
+.link.inl.pen-l{display:inline-flex;align-items:center;gap:4px;color:var(--grey);text-decoration:none}
 .row .tx em.until{display:block;font-style:normal;font-size:13px;font-weight:800;color:var(--grey);margin:1px 0 2px}
 .link.inl{font:inherit;padding:0;margin:0;min-height:0;color:var(--blue);text-decoration:underline;display:inline}
 .req .hint{margin:10px 0 0;font-weight:800;color:var(--grey)}
@@ -293,8 +294,8 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="grid3" id="tiles"></div>
     <div class="chips" id="chips"></div>
     <p class="small" style="margin-top:0">Pick or add as many as you like. No contribution is too small!</p>
-    <button class="stay" type="button" id="stay"><span>I’m around for</span><b id="stayTxt"></b><u>Change</u></button>
     <div class="spacer"></div>
+    <button class="stay" type="button" id="stay" aria-label="Change how long you’re around"><span id="stayTxt"></span><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
     <button class="btn" type="button" id="putMe" disabled>Put me on the wall</button>
   </section>
 
@@ -446,7 +447,7 @@ $('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14)
 /* D3 */
 const STAYS=[30,60,90,120,180,240];
 const stayLab=m=>m<60?m+' min':(m%60?(m/60).toFixed(1):m/60)+' hr';
-function renderStay(){if(!STAYS.includes(me.stay))me.stay=60;$('stayTxt').textContent=stayLab(me.stay)+' · until '+hhmm(Date.now()+me.stay*60e3)}
+function renderStay(){if(!STAYS.includes(me.stay))me.stay=60;$('stayTxt').textContent='Around until '+hhmm(Date.now()+me.stay*60e3)}
 $('stay').onclick=()=>openStay(false);
 function renderTiles(){renderStay();
   $('tiles').innerHTML=TILES.map(t=>`<button class="tile" type="button" data-k="${t.id}" aria-pressed="${me.k.includes(t.id)}"><span class="chk"></span><svg viewBox="-15 -15 30 30" aria-hidden="true">${t.ic}</svg><span>${t.label}</span></button>`).join('');
@@ -569,14 +570,14 @@ function renderHub(){
   }).join('');
   /* you */
   const on=onWall();
-  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Here until ${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Change</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
+  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`<button class="link inl pen-l" type="button" data-stay>Around until ${hhmm(me.until)} <svg class=\"pen\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1-4L16 5l3 3L8 19l-4 1Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg></button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
   /* people on the wall */
   const ids=Object.keys(others).filter(id=>isLive(others[id])).sort((a,b)=>(others[b].ts||0)-(others[a].ts||0));
   $('nearCount').textContent=ids.length?ids.length+(ids.length===1?' bear':' bears'):'';
   const busy=Object.values(outgoing).some(r=>r.status==='confirmed'||r.status==='otw');
   $('near').innerHTML=ids.length?ids.map(id=>{const d=others[id],o=outgoing[id];
     const lab=o?'Asked':'Ask';
-    return `<div class="row"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><em class="until">${d.until?'Here until '+hhmm(d.until):''}</em><span>${d.k.map(k=>`<i>${skIcon(k)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o||busy?' disabled':''}>${lab}</button></div>`}).join('')
+    return `<div class="row"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><em class="until">${d.until?'Around until '+hhmm(d.until):''}</em><span>${d.k.map(k=>`<i>${skIcon(k)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o||busy?' disabled':''}>${lab}</button></div>`}).join('')
     :`<div class="empty">No one else is on the wall right now.<br>Check back soon.</div>`;
 }
 /* write one request and keep my copy in step */
