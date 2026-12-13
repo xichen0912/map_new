@@ -176,10 +176,12 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .empty{border:3px dashed var(--grey-30);border-radius:18px;padding:18px;text-align:center;color:var(--grey);font-size:15px}
 .sheet.tall{max-height:88dvh;overflow:auto}
 .sheet .chips .chip{flex:1 1 auto}
-.sheet .chips.col{flex-direction:column}
-.sheet .chips.col .chip{text-align:left}
+.sheet .chips.col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet .chips.col .chip{text-align:left;padding:9px 12px;min-height:0}.sheet .chips.col .chk{display:none}
+.sheet .chips.col .sp{display:block;font-size:15px;line-height:1.2}.sheet .chips.col .sp2{display:block;font-size:12px;font-weight:800;color:var(--grey);line-height:1.25;margin-top:2px}
 .sheet p.small{margin:-6px 0 14px}
 .sheet .btn{margin-top:6px}
+.acts2{display:grid;gap:10px}.acts2 .btn{margin:0}
 /* the share step can outgrow short screens (iPhone SE, in-app browsers with toolbars, several own skills):
    keep the time + main button pinned to the bottom, content scrolls under it */
 .cta{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;margin:0 -24px calc(-1 * (env(safe-area-inset-bottom) + 24px));padding:12px 24px calc(env(safe-area-inset-bottom) + 20px);background:var(--paper)}
@@ -430,7 +432,7 @@ $('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14)
 /* D3 */
 const STAYS=[30,60,90,120,180,240];
 const stayLab=m=>m<60?m+' min':(m%60?(m/60).toFixed(1):m/60)+' hr';
-function renderStay(){if(!STAYS.includes(me.stay))me.stay=60;$('stayTxt').textContent='Around until '+hhmm(Date.now()+me.stay*60e3)}
+function renderStay(){if(!STAYS.includes(me.stay))me.stay=60;$('stayTxt').textContent='Available until '+hhmm(Date.now()+me.stay*60e3)}
 $('stay').onclick=()=>openStay(false);
 function renderTiles(){renderStay();
   $('tiles').innerHTML=TILES.map(t=>`<button class="tile" type="button" data-k="${t.id}" aria-pressed="${me.k.includes(t.id)}"><span class="chk"></span><svg viewBox="-15 -15 30 30" aria-hidden="true">${t.ic}</svg><span>${t.label}</span></button>`).join('');
@@ -559,14 +561,14 @@ function renderHub(){
   }).join('');
   /* you */
   const on=onWall();
-  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Until ${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Edit</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
+  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Available until ${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Edit</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
   /* people on the wall */
   const ids=Object.keys(others).filter(id=>isLive(others[id])).sort((a,b)=>(others[b].ts||0)-(others[a].ts||0));
   $('nearCount').textContent=ids.length?ids.length+(ids.length===1?' bear':' bears'):'';
   const busy=Object.values(outgoing).some(r=>r.status==='confirmed'||r.status==='otw');
   $('near').innerHTML=ids.length?ids.map(id=>{const d=others[id],o=outgoing[id];
     const lab=o?'Asked':'Ask';
-    return `<div class="row"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><em class="until">${d.until?'Around until '+hhmm(d.until):''}</em><span>${d.k.map(k=>`<i>${skIcon(k)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o||busy?' disabled':''}>${lab}</button></div>`}).join('')
+    return `<div class="row"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><em class="until">${d.until?'Available until '+hhmm(d.until):''}</em><span>${d.k.map(k=>`<i>${skIcon(k)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o||busy?' disabled':''}>${lab}</button></div>`}).join('')
     :`<div class="empty">No one else is on the wall right now.<br>Check back soon.</div>`;
 }
 /* write one request and keep my copy in step */
@@ -590,6 +592,26 @@ $('d8').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.da
   else if(D.stay!==undefined)openStay();
   else if(b.id==='toggleMe'){if(onWall())leaveWall();else{me.until=Date.now()+(me.stay||60)*60e3;publish()}renderHub()}
 };
+/* check-ins: the time people set is their own guess, so ask before acting on it.
+   10 min before "available until": still around? At the end with no answer: off the wall (waiting people are told).
+   5 min before an agreed meeting: still on? */
+const asked=new Set();
+function checkIns(){if(!onWall()&&!me.until)return;const now=Date.now();if(!$('sheet2').hidden)return;
+  if(me.until&&me.until<=now){leaveWall();if(!$('d8').hidden)renderHub();$('toastT').textContent='You’re off the wall';$('toastS').textContent='Your time ran out. Tap Show me to come back.';$('toast').hidden=false;setTimeout(()=>{$('toast').hidden=true},5000);return}
+  const k='stay'+me.until;
+  if(me.until-now<=10*60e3&&!asked.has(k)){asked.add(k);nudge('Still around?','Your time ends at '+hhmm(me.until));
+    openSheet2(sheetHd('Still around?')+`<p class="small">You’re available until ${hhmm(me.until)}. If you leave, people waiting on you will be told.</p><div class="acts2"><button class="btn" type="button" id="more30">I’m here 30 min more</button><button class="btn ghost" type="button" id="goNow">I’m leaving</button></div>`,s=>{
+      s.querySelector('[data-x]').onclick=closeSheet2;
+      s.querySelector('#more30').onclick=()=>{me.until=Math.max(me.until,Date.now())+30*60e3;store.set('me',me);publish();closeSheet2();if(!$('d8').hidden)renderHub()};
+      s.querySelector('#goNow').onclick=()=>{closeSheet2();leaveWall();show('d1')}});return}
+  for(const [fid,r] of Object.entries(incoming)){if(r.status!=='confirmed'||!r.at)continue;const kk='meet'+fid+r.at;
+    if(r.at-now<=5*60e3&&r.at-now>-5*60e3&&!asked.has(kk)){asked.add(kk);const nm=esc((r.from&&r.from.n)||'They');nudge('Still on with '+nm+'?','At '+hhmm(r.at));
+      openSheet2(sheetHd(`Still on with ${nm}?`)+`<p class="small">${r.spot?esc(r.spot.split(', ')[0])+' · ':''}${whenTxt(r.at)==='now'?'now':'at '+hhmm(r.at)}</p><div class="acts2"><button class="btn" type="button" id="yesOn">Yes, see you there</button><button class="btn ghost" type="button" id="noOn">I can’t make it</button></div>`,s=>{
+        s.querySelector('[data-x]').onclick=closeSheet2;s.querySelector('#yesOn').onclick=closeSheet2;
+        s.querySelector('#noOn').onclick=()=>{closeSheet2();sendIn(fid,incoming[fid],{status:'cancelled',by:ROLE_IN})}});return}}
+}
+window.BLO_DEBUG={get me(){return me},get incoming(){return incoming}};
+setInterval(checkIns,20e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIns()});
 /* leaving the wall tells everyone waiting on me */
 function leaveWall(){for(const [fid,r] of Object.entries(incoming))if(r.status!=='cancelled')sendIn(fid,r,{status:'cancelled',by:ROLE_IN,why:'left'});
   BLO.publish(me.id,null);me.until=0;me.help=0;store.set('me',me)}
@@ -606,7 +628,7 @@ function openAsk(id,d){if(!d||!isLive(d))return;let kind=d.k[0];const S=slots(d.
   openSheet2(sheetHd(`Ask ${nm}`)+`
     ${one?`<p class="for">${skIcon(kind)}${esc(skLabel(kind,d))}</p>`:`<div class="chips times" id="kChips">${d.k.map((k,i)=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${i===0}">${esc(skLabel(k,d))}</button>`).join('')}</div>`}
     <button type="button" class="tip" id="askHint" hidden></button>
-    <div class="lrow"><label class="f">When</label><span>${nm} is here until ${hhmm(d.until)}</span></div>${timeChips('tChips',S,0)}
+    <div class="lrow"><label class="f">When</label><span>${nm} is available until ${hhmm(d.until)}</span></div>${timeChips('tChips',S,0)}
     <input id="askNote" maxlength="80" placeholder="Add a note (optional)" aria-label="Note" autocomplete="off">
     <button class="btn" type="button" id="sendAsk">Send request</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
@@ -629,7 +651,7 @@ function openReply(fid,r){if(!r)return;let spot=r.spot||SPOTS[0];
     <p class="small">${asked?`${nm} asked for ${whenTxt(r.at)}. Keep it to confirm, or pick another time and ${nm} will answer.`:`Pick a time and ${nm} will answer.`}</p>
     <label class="f">Where in Wurster</label>
     <div class="chips col" id="spotChips">${SPOTS.map((p,i)=>{const [a,...x]=p.split(', ');return `<button class="chip" type="button" data-i="${i}" aria-pressed="${p===spot}"><b class="sp">${esc(a)}</b><small class="sp2">${esc(x.join(', '))}</small><span class="chk"></span></button>`}).join('')}</div>
-    <div class="lrow"><label class="f">When</label><span>You’re here until ${hhmm(me.until)}</span></div>${timeChips('whenChips',S,sel)}
+    <div class="lrow"><label class="f">When</label><span>You’re available until ${hhmm(me.until)}</span></div>${timeChips('whenChips',S,sel)}
     <button class="btn" type="button" id="sendPlace">${label()}</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
     s.querySelector('#spotChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;spot=SPOTS[+c.dataset.i];pick(s.querySelector('#spotChips'),c)};
@@ -640,7 +662,7 @@ function openReply(fid,r){if(!r)return;let spot=r.spot||SPOTS[0];
 /* asker: another time inside the helper's window (place stays as the helper chose) */
 function openTime(tid,r){if(!r)return;const d=others[tid];if(!isLive(d))return;
   const S=slots(d.until).filter(s=>!(r.at&&Math.abs(s.t-r.at)<60e3));let sel=0;const who=esc((r.to&&r.to.n)||'They');
-  openSheet2(sheetHd('Another time')+`<p class="small">${who} is here until ${hhmm(d.until)}. ${who} will confirm.</p>${timeChips('t2',S,0)}<button class="btn" type="button" id="sendT">Suggest ${S[0].l==='Now'?'now':S[0].l}</button>`,s=>{
+  openSheet2(sheetHd('Another time')+`<p class="small">${who} is available until ${hhmm(d.until)} and will confirm.</p>${timeChips('t2',S,0)}<button class="btn" type="button" id="sendT">Suggest ${S[0].l==='Now'?'now':S[0].l}</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
     s.querySelector('#t2').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;sel=+c.dataset.i;pick(s.querySelector('#t2'),c);s.querySelector('#sendT').textContent='Suggest '+(S[sel].l==='Now'?'now':S[sel].l)};
     s.querySelector('#sendT').onclick=()=>{sendOut(tid,r,{status:'pending',by:ROLE_OUT,countered:1,at:S[sel].l==='Now'?Date.now():S[sel].t});closeSheet2()};
