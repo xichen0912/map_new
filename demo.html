@@ -196,7 +196,7 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .link.inl{font:inherit;padding:0;margin:0;min-height:0;color:var(--blue);text-decoration:underline;display:inline}
 .req .hint{margin:10px 0 0;font-weight:800;color:var(--grey)}
 .req .link.cxl{display:block;margin:10px auto 0;font-size:14px}
-.chips.times{gap:8px}.chips.times .chip{flex:1 0 auto;white-space:nowrap;padding:10px 32px 10px 12px;min-height:44px;font-size:15px}
+.chips.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.chips.times .chip{white-space:nowrap;padding:10px 6px;min-height:48px;font-size:16px;text-align:center}.chips.times .chk{display:none}
 .chips.times .chip small{display:block;font-size:12px;color:var(--grey);font-weight:800}
 .chip[disabled]{opacity:.35;cursor:default}
 label.f small.lim{font-weight:800;color:var(--grey);font-size:13px;margin-left:6px}
@@ -503,7 +503,7 @@ const whenTxt=t=>!t||t<=Date.now()+60e3?'now':hhmm(t);
 /* times someone can pick: now, then quarter hours, ending 10 min before the helper leaves */
 function slots(end){const now=Date.now(),out=[{t:now,l:'Now'}];if(!end)end=now+3600e3;
   let t=Math.ceil((now+10*60e3)/(15*60e3))*15*60e3;
-  while(t<=end-10*60e3&&out.length<5){out.push({t,l:hhmm(t)});t+=15*60e3}return out}
+  while(t<=end-10*60e3&&out.length<6){out.push({t,l:hhmm(t)});t+=15*60e3}return out}
 function nudgeFor(mine,who,r){
   const key=(mine===ROLE_IN?'i':'o')+r.status+(r.by||'')+r.ts;if(seen[key])return;seen[key]=1;
   if(r.status==='pending'&&r.by!==mine)nudge(mine===ROLE_IN&&!r.countered?who+' asked you for help':who+' suggested '+whenTxt(r.at),'Tap to answer');
