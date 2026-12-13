@@ -187,6 +187,11 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .sheet .chips.col .chip{text-align:left}
 .sheet p.small{margin:-6px 0 14px}
 .sheet .btn{margin-top:6px}
+.ced{grid-template-columns:repeat(4,1fr)!important;gap:8px}
+.ced button{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px 8px;text-align:center;min-height:78px}
+.ced button span{display:block}.ced button small,.ced button i{display:none}.ced b{font-size:14px;white-space:nowrap}
+.askhint{display:flex;gap:10px;align-items:center;width:100%;margin:-2px 0 14px;border:2.5px dashed var(--gold);border-radius:14px;background:var(--gold-soft);padding:9px 12px;font:800 14px Nunito,system-ui,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+.askhint svg{width:26px;height:26px;flex:none}.askhint[hidden]{display:none}
 .stay{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;font-weight:900;font-size:15px}
 .seg{display:flex;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
 .seg button{border:0;background:#fff;font:900 15px Nunito,system-ui,sans-serif;padding:9px 12px;color:var(--ink);cursor:pointer}
@@ -325,8 +330,10 @@ h1{font-size:30px;margin:0 0 10px}
     <p class="kick">Berkeley Looks Out</p>
     <h1>Help nearby</h1>
     <p class="lead" style="margin-bottom:6px">Ask someone on the wall, or answer when someone asks you.</p>
+    <p class="sec5" style="margin-top:4px">Free to use in Wurster</p>
+    <div class="ced" id="ced"></div>
     <div id="lilyBox">
-    <p class="sec5" style="margin-top:4px">Someone needs a hand</p>
+    <p class="sec5">Someone needs a hand</p>
     <div class="ask"><span id="pipPic" class="av"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire<small><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12Z" fill="#fdb515" stroke="#141414" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="#141414"/></svg>Wurster lobby</small></span></div></div>
     <div class="pair"><button class="btn" type="button" id="canHelp">I can help Lily</button><button class="btn ghost" type="button" id="notNow">Not now</button></div>
     </div>
@@ -336,8 +343,6 @@ h1{font-size:30px;margin:0 0 10px}
     <div id="meRow"></div>
     <div class="sec"><span>On the wall</span><span id="nearCount"></span></div>
     <div id="near"></div>
-    <p class="sec5">Borrow from CED</p>
-    <div class="ced" id="ced"></div>
     
     <button class="link" type="button" id="leave3">Take me off the wall</button>
   </section>
@@ -449,7 +454,10 @@ function renderTiles(){renderStay();
 $('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k,was=myOutfit();me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];renderTiles();if(myOutfit()!==was){const u=$('unl');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop')}};
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const o=me.own[+c.dataset.o];me.ownOn=me.ownOn.includes(o)?me.ownOn.filter(x=>x!==o):[...me.ownOn,o];renderTiles()};
 const closeSheet=()=>{$('sheet').hidden=true};
-$('ced').onclick=e=>{const b=e.target.closest('[data-ced]');if(!b)return;const c=CED[+b.dataset.ced];$('s3T').textContent=c.t;$('s3W').innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-7.6 8-13a8 8 0 0 0-16 0c0 5.4 8 13 8 13Z" fill="#fdb515" stroke="#141414" stroke-width="2"/></svg>${c.w}`;$('s3H').innerHTML=c.how.map(h=>`<li>${h}</li>`).join('');$('sheet3').hidden=false};
+/* skills a free CED item can cover; the ask sheet points to it */
+const SELF={bike:[3,'a free bike pump by the bike racks'],firstaid:[1,'a free first-aid kit at the front office'],charger:[2,'free charging in the lobby']};
+$('ced').onclick=e=>{const b=e.target.closest('[data-ced]');if(b)openCed(+b.dataset.ced)};
+function openCed(i){const c=CED[i];$('s3T').textContent=c.t;$('s3W').innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-7.6 8-13a8 8 0 0 0-16 0c0 5.4 8 13 8 13Z" fill="#fdb515" stroke="#141414" stroke-width="2"/></svg>${c.w}`;$('s3H').innerHTML=c.how.map(h=>`<li>${h}</li>`).join('');$('sheet3').hidden=false}
 $('close3').onclick=$('ok3').onclick=()=>{$('sheet3').hidden=true};$('sheet3').onclick=e=>{if(e.target===$('sheet3'))$('sheet3').hidden=true};
 $('closeSheet').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
 $('addOwn').onclick=()=>{const v=$('ownTxt').value.trim().slice(0,24);if(!v)return;if(!me.own.includes(v))me.own.push(v);if(!me.ownOn.includes(v))me.ownOn.push(v);closeSheet();renderTiles()};
@@ -602,12 +610,15 @@ function openAsk(id,d){if(!d||!isLive(d))return;let kind=d.k[0];const S=slots(d.
     <p class="small">${esc(d.n||'They')} is here until ${hhmm(d.until)}. They’ll pick a place in Wurster.</p>
     <label class="f">What do you need?</label>
     <div class="chips" id="kChips">${d.k.map((k,i)=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${i===0}">${esc(skLabel(k,d))}<span class="chk"></span></button>`).join('')}</div>
+    <button type="button" class="askhint" id="askHint" hidden></button>
     <label class="f">When?</label>${timeChips('tChips',S,0)}
     <label class="f" for="askNote">A short note (optional)</label>
     <input id="askNote" maxlength="80" placeholder="e.g. my back tire is flat" autocomplete="off">
     <button class="btn" type="button" id="sendAsk">Send request</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
-    s.querySelector('#kChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;kind=c.dataset.k;pick(s.querySelector('#kChips'),c)};
+    const hint=()=>{const m=SELF[kind],h=s.querySelector('#askHint');h.hidden=!m;if(!m)return;const i=m[0],c=CED[i];
+      h.innerHTML=`<svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span>Can’t wait? There’s ${m[1]}.</span>`;h.onclick=()=>{closeSheet2();openCed(i)}};hint();
+    s.querySelector('#kChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;kind=c.dataset.k;pick(s.querySelector('#kChips'),c);hint()};
     s.querySelector('#tChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;at=+c.dataset.i;pick(s.querySelector('#tChips'),c)};
     s.querySelector('#sendAsk').onclick=()=>{const t=at?S[at].t:Date.now();
       const r={v:2,id:me.id.slice(0,6)+Date.now().toString(36),from:{n:me.n,k:myK(),o:me.ownOn.join(', ').slice(0,24),bear:myBear()},to:{n:d.n,bear:d.bear},kind,note:s.querySelector('#askNote').value.trim().slice(0,80),status:'pending',by:ROLE_OUT,at:t,ts:Date.now()};
