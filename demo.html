@@ -127,7 +127,7 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .step span{font-size:15px;font-weight:700;color:var(--grey)}
 /* dress up */
 .preview{border:3px solid var(--ink);border-radius:20px;background:var(--meadow);display:grid;place-items:end center;height:200px;position:relative;margin:6px 0 12px;overflow:hidden}
-.preview .ring{bottom:2px;z-index:0}.preview svg{position:relative;z-index:1;margin-bottom:-4px}
+.preview{place-items:center}.preview .pv{position:relative;height:calc(100% - 20px);display:flex;justify-content:center}.preview svg{position:relative;z-index:1;display:block;height:100%;width:auto}
 .opt{margin-bottom:12px}
 .opt label.f{margin-bottom:6px}
 .optrow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
@@ -252,7 +252,7 @@ h1{font-size:30px;margin:0 0 10px}
   <section id="d2" hidden>
     <div class="tut"><span class="dots" data-step="2"></span><span></span></div>
     <h1>Make your bear</h1>
-    <div class="preview" id="preview"><div class="ring"></div></div>
+    <div class="preview" id="preview"></div>
     <div class="opt"><label class="f">Face</label><div class="optrow" id="oFace"></div></div>
     <div class="opt"><label class="f">Color</label><div class="optrow" id="oColor"></div></div>
     <div class="opt"><label class="f">Extra</label><div class="optrow" id="oAcc"></div></div>
@@ -266,7 +266,7 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="tut"><span class="dots" data-step="3"></span><span></span></div>
     <h1>What can you share?</h1>
     <p class="lead">Your bear wears your skill.</p>
-    <div class="preview kit" id="kitPrev"><div class="ring"></div></div><div class="unl" id="unl" aria-live="polite"></div>
+    <div class="preview kit" id="kitPrev"></div><div class="unl" id="unl" aria-live="polite"></div>
     <div class="grid3" id="tiles"></div>
     <div class="chips" id="chips"></div>
     <p class="small" style="margin-top:0">Pick or add as many as you like. No contribution is too small!</p>
@@ -371,8 +371,8 @@ const $=id=>document.getElementById(id);
 const B=window.BEAR;
 const store={get:k=>{try{return JSON.parse(localStorage.getItem('blo-demo-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('blo-demo-'+k,JSON.stringify(v))}catch(e){}}};
 const NICKS=['Maya','Jordan','Alex','Sam','Priya','Leo','Emma','Daniel','Chloe','Ethan','Sofia','Kevin','Grace','Ryan','Nina','Marcus','Olivia','Diego','Hannah','Jason'];
-let me=store.get('me')||{face:'smile',acc:'none',color:'cream',id:'d'+Math.random().toString(36).slice(2,10),n:NICKS[Math.floor(Math.random()*NICKS.length)],bear:'polar',k:['bike','firstaid'],own:[],ownOn:[]};
-const myOutfit=()=>B.outfitOf([...me.k].reverse());
+let me=store.get('me')||{face:'smile',acc:'none',color:'cream',id:'d'+Math.random().toString(36).slice(2,10),n:NICKS[Math.floor(Math.random()*NICKS.length)],bear:'polar',k:[],own:[],ownOn:[]};
+const myOutfit=()=>me.k.length?B.outfitOf([...me.k].reverse()):'plain';
 if(['Spokes','Mochi','Tofu','Juniper','Basil','Remy','Wren','Maple','Biscuit','Pebble','Clover','Sesame'].includes(me.n)){me.n=NICKS[Math.floor(Math.random()*NICKS.length)];store.set('me',me)}
 const meP=(x={})=>{const outfit=x.outfit||myOutfit();return{kit:me.k,skills:me.k,outfit,color:B.COLORS.includes(me.color)?me.color:'cream',face:B.FACES.includes(me.face)?me.face:'smile',acc:B.ACCS.includes(me.acc)?me.acc:'none',...x}};
 const pic=(p,h,_b,badges=false)=>`<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit,color:p.color},{badges:false})}</svg>`;
@@ -427,9 +427,11 @@ const CED=[{t:'AED',w:'Entrance',how:['Call 911 first, or ask someone to.','Open
 const NAMES={cream:'Honey',white:'Polar',grey:'Grey',brown:'Brown',accessories:'Everyday',bike:'Bike repair',firstaid:'First aid',multilingual:'Languages',nert:'NERT',tech:'Tech repair',tools:'Tools',fixit:'Fix-it',none:'None',smile:'Smile',happy:'Happy',wink:'Wink',sleepy:'Sleepy',wow:'Wow',hardhat:'Hard hat',medkit:'First-aid kit',wrench:'Wrench',flashlight:'Flashlight'};
 function optRow(id,key,opts,mk){$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${meP()[key]===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')}
 const zoom=(svg,vb)=>svg.replace('viewBox="22 34 156 156"',`viewBox="${vb}"`);
-const BASE_OUTFIT='tech'; // no hat, holds nothing: every extra shows on it
+/* fit the preview's viewBox to the drawn bear so it sits centred and nothing is cut */
+function fitPrev(id,svg){const box=$(id);box.innerHTML=`<div class="pv">${svg}</div>`;const s=box.querySelector('svg'),vb=s.viewBox.baseVal,r=s.getBoundingClientRect();if(!r.height)return;const k=vb.height/r.height;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;s.querySelectorAll('*').forEach(n=>{if(n.closest('defs'))return;const b=n.getBoundingClientRect();if(!b.width&&!b.height)return;x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom)});if(x1<x0)return;const L=(x0-r.left)*k+vb.x,T=(y0-r.top)*k+vb.y,R=(x1-r.left)*k+vb.x,Bm=(y1-r.top)*k+vb.y,cx=100,hw=Math.max(cx-L,R-cx)+4;s.setAttribute('viewBox',`${(cx-hw).toFixed(1)} ${(T-4).toFixed(1)} ${(2*hw).toFixed(1)} ${(Bm-T+8).toFixed(1)}`);s.removeAttribute('width');s.removeAttribute('height')}
+const BASE_OUTFIT='plain'; // a bare bear: no clothes until a skill unlocks an outfit
 function renderDress(){
-  $('preview').innerHTML=`<div class="ring"></div>${pic(meP({outfit:BASE_OUTFIT}),210)}`;
+  fitPrev('preview',pic(meP({outfit:BASE_OUTFIT}),210));
   optRow('oFace','face',B.FACES,o=>zoom(ava(meP({outfit:BASE_OUTFIT,face:o,acc:'none'}),60),'50 70 100 100'));
   optRow('oColor','color',B.COLORS,o=>`<span class="sw" style="background:${B.BODY[o][0]}"></span>`);
   optRow('oAcc','acc',B.ACCS,o=>o==='none'?'<span style="font:900 12px Nunito,system-ui,sans-serif;color:var(--grey);align-self:center">None</span>':zoom(ava(meP({outfit:BASE_OUTFIT,acc:o}),60),'-5 25 210 210'));
@@ -443,8 +445,8 @@ function renderTiles(){
   $('chips').innerHTML=me.own.map((o,i)=>`<button class="chip" type="button" data-o="${i}" aria-pressed="${me.ownOn.includes(o)}">${esc(o)}<span class="chk"></span></button>`).join('')+`<button class="addbtn${me.own.length?'':' wide'}" type="button" id="openSheet"><span style="font-size:24px">+</span> ${me.own.length?'Add':'Add your own'}</button>`;
   $('openSheet').onclick=()=>{$('sheet').hidden=false;$('ownTxt').value='';setTimeout(()=>$('ownTxt').focus(),50)};
   $('putMe').disabled=!(me.k.filter(k=>k!=='other').length||me.ownOn.length);
-  $('kitPrev').innerHTML=`<div class="ring"></div>${pic(meP(),185)}`;
-  const o=myOutfit();$('unl').textContent=o==='accessories'?'':`${NAMES[o]} outfit`;
+  fitPrev('kitPrev',pic(meP(),185));
+  const o=myOutfit();$('unl').textContent=o==='accessories'||o==='plain'?'':`${NAMES[o]} outfit`;
 }
 $('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k,was=myOutfit();me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];renderTiles();if(myOutfit()!==was){const u=$('unl');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop')}};
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const o=me.own[+c.dataset.o];me.ownOn=me.ownOn.includes(o)?me.ownOn.filter(x=>x!==o):[...me.ownOn,o];renderTiles()};
