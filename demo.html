@@ -80,6 +80,7 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .ask{border:3px solid var(--gold);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:10px 16px;display:flex;gap:12px;align-items:center;position:relative;padding-top:8px;padding-bottom:8px}
 .sec5{margin:18px 0 8px;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
 .ced{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.pair .btn{margin:0;min-height:50px;font-size:17px}
 .ced button{display:flex;align-items:center;gap:9px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;padding:8px 10px;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit}
 .ced button span{display:grid;flex:1;min-width:0}.ced b{font-size:16px;font-weight:900;line-height:1.15}.ced small{white-space:nowrap;font-size:13px;font-weight:800;color:var(--grey)}
 .ced i{font-style:normal;font-size:18px;font-weight:900;color:var(--grey)}
@@ -201,9 +202,9 @@ h1{font-size:30px;margin:0 0 10px}
 .hz img{width:58px}
 .hz .say{font-size:15px;padding:14px 12px 10px;box-shadow:0 3px 0 var(--ink)}
 .scene{height:220px;margin:4px 0 6px}
-#d2 .hz,#d2 label.f,#dO label.f,#g2 .hz{display:none}
+#d2 .hz,#d2 label.f,#dO label.f{display:none}
 .preview{height:180px;margin:0 0 10px}
-.preview.kit{height:150px;margin:0 0 8px}
+.preview.kit{height:180px;margin:0 0 10px}
 .opt{margin-bottom:6px}
 .optrow{gap:8px;padding:0 0 2px}
 .ob{width:54px;height:54px;border-radius:14px}
@@ -280,21 +281,10 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="oncard"><div class="pad" id="d4bear"></div><div class="nm" id="d4name"></div><div class="sk" id="d4skills"></div></div>
     <p class="center">Look up at the screen.<br>Can you find yourself?</p>
     <div class="spacer"></div>
-    <button class="btn" type="button" data-go="d5">Next</button>
+    <button class="btn" type="button" data-go="d8">Next</button>
   </section>
 
   <!-- D5 · What it opens up -->
-  <section id="d5" hidden>
-    <h1>Now people nearby can find you</h1>
-    <p class="sec5">Someone needs a hand</p>
-    <div class="ask"><span id="pipPic" class="av"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire<small><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12Z" fill="#fdb515" stroke="#141414" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="#141414"/></svg>Wurster lobby</small></span></div></div>
-    <p class="sec5">Borrow from CED</p>
-    <div class="ced" id="ced"></div>
-    <div class="spacer"></div>
-    <button class="btn" type="button" id="canHelp">I can help Lily</button>
-    <button class="btn ghost" type="button" id="notNow">Not now</button>
-  </section>
-
   <!-- D6 · Connected -->
   <section id="d6" hidden>
     <div class="duo" id="duo"></div>
@@ -315,22 +305,6 @@ h1{font-size:30px;margin:0 0 10px}
     <button class="link" type="button" id="leave2">Take me off the wall</button>
   </section>
 
-  <!-- G2 · Safety (from Tutorial — Alt T20), shown once before Help nearby -->
-  <section id="g2" hidden>
-    <p class="kick">Safety first</p>
-    <h1>You both say yes first</h1>
-    <div class="yesduo" id="yesduo"></div>
-    <div class="rules">
-      <div class="rule"><i>✓</i>Help only in ways you’re comfortable with.</div>
-      <div class="rule"><i>✕</i>Changed your mind? Cancel anytime.</div>
-      <div class="rule"><i>🔔</i>We’ll tell the other person.</div>
-      <div class="rule"><i>☎</i>Emergency? Call 911.</div>
-    </div>
-    <div class="hz"><img src="art/hazel-idle.png" alt=""><div class="say"><b>Hazel</b>You both say yes first. Changed your mind? Cancel anytime.</div></div>
-    <div class="spacer"></div>
-    <button class="btn" type="button" id="gotIt">Got it</button>
-  </section>
-
   <!-- D8 · Help nearby: ask someone, accept a request, agree where to meet -->
   <section id="d8" hidden>
     <p class="kick">Berkeley Looks Out</p>
@@ -342,6 +316,14 @@ h1{font-size:30px;margin:0 0 10px}
     <div id="meRow"></div>
     <div class="sec"><span>On the wall</span><span id="nearCount"></span></div>
     <div id="near"></div>
+    <div id="lilyBox">
+    <p class="sec5">Someone needs a hand</p>
+    <div class="ask"><span id="pipPic" class="av"></span><div><b>Lily</b><span class="w"><svg class="bk" viewBox="-14 -14 28 28" aria-hidden="true"></svg>Flat tire<small><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12Z" fill="#fdb515" stroke="#141414" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="#141414"/></svg>Wurster lobby</small></span></div></div>
+    <div class="pair"><button class="btn" type="button" id="canHelp">I can help Lily</button><button class="btn ghost" type="button" id="notNow">Not now</button></div>
+    </div>
+    <p class="sec5">Borrow from CED</p>
+    <div class="ced" id="ced"></div>
+    
     <button class="link" type="button" id="leave3">Take me off the wall</button>
   </section>
 </main>
@@ -389,9 +371,9 @@ const TILES=[
 const LABEL=Object.fromEntries([...TILES.map(t=>[t.id,t.label]),['other','Your own']]);
 
 /* screens */
-const ORDER=['d1','g1','d2','d3','d4','d5','d6','d7','g2','d8'];
+const ORDER=['d1','g1','d2','d3','d4','d6','d7','d8'];
 /* back: remembers the screens you came through; after a reload it falls back to the usual previous step */
-const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',d4:'d3',d5:'d4',d6:'d5',d7:'d5',g2:'d5',d8:'d5'};
+const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',d4:'d3',d6:'d8',d7:'d8',d8:'d4'};
 let CUR=null;
 function show(id,back){if(!back&&CUR&&CUR!==id)HIST.push(CUR);CUR=id;ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
 function goBack(){let t=HIST.pop();while(t&&t===CUR)t=HIST.pop();show(t||PREV[CUR]||'d1',true)}
@@ -402,7 +384,7 @@ ORDER.filter(id=>id!=='d1').forEach(id=>{const sec=$(id);let bar=sec.querySelect
   const left=document.createElement('div');left.className='tleft';left.append(b);const first=bar.firstElementChild;if(first&&first.classList.contains('dots'))left.append(first);bar.prepend(left)});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 document.querySelectorAll('.dots').forEach(d=>{const n=+d.dataset.step;d.innerHTML=[0,1,2,3].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')});
-document.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>show(store.get('safety')?'d8':'g2'));
+document.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>show('d8'));
 const R={
   d1(){ $('scene1').innerHTML=`<svg class="tree" viewBox="0 0 120 170"><rect x="52" y="90" width="16" height="80" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="60" cy="58" r="50" fill="#6f9f6a" stroke="#141414" stroke-width="3"/><circle cx="85" cy="40" r="24" fill="#6f9f6a" stroke="#141414" stroke-width="3"/></svg><div class="ring"></div><span class="b" style="left:6%">${pic({kit:['firstaid'],face:'happy'},150,1)}</span><span class="b" style="left:50%;margin-left:-58px;bottom:12px">${pic({kit:[],face:'smile',acc:'hardhat'},210)}</span><span class="b" style="right:6%">${pic({kit:['tools'],face:'wink'},150,1)}</span>`},
   d2(){ renderDress();$('nick').value=me.n},
@@ -410,10 +392,9 @@ const R={
   d4(){ const skills=me.k.filter(k=>k!=='other');
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('')},
-  d5(){ $('pipPic').innerHTML=ava({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},56);document.querySelector('.ask .bk').innerHTML=TILES[0].ic;
+  hand(){ $('lilyBox').hidden=!!store.get('lilyDone');$('pipPic').innerHTML=ava({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},56);document.querySelector('.ask .bk').innerHTML=TILES[0].ic;
     $('ced').innerHTML=CED.map((c,i)=>`<button type="button" data-ced="${i}"><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span><b>${c.t}</b><small>${c.w}</small></span><i aria-hidden="true">›</i></button>`).join('')},
-  g2(){ $('yesduo').innerHTML=`<span class="bub" style="left:10%">yes! ✓</span><span class="bub" style="right:10%">yes! ✓</span><span class="b" style="left:16%">${pic(meP(),92)}</span><span class="b" style="right:16%">${pic({kit:['firstaid'],face:'happy'},92)}</span>`},
-  d8(){ $('toast').hidden=true;renderHub()},
+  d8(){ $('toast').hidden=true;renderHub();R.hand()},
   d7(){ $('d7bear').innerHTML=pic(meP(),160,1);$('d7name').textContent=me.n},
   d6(){ $('duo').innerHTML=`<svg class="arc" viewBox="0 0 380 280" preserveAspectRatio="none"><path d="M105 120Q190 40 275 120" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="190" cy="80" r="7" fill="#fdb515" stroke="#141414" stroke-width="2.5"/></svg><span class="bub" style="left:6%">on my way!</span><span class="bub" style="right:6%">thank you!</span><span class="b" style="left:10%">${pic(meP(),170,1)}</span><span class="b" style="right:10%">${pic({kit:['fixit'],color:'cream',face:'smile',acc:'hardhat'},170)}</span>`}
 };
@@ -578,11 +559,10 @@ function openAccept(fid,r){if(!r)return;let spot=SPOTS[0],mins=0;
     s.querySelector('#sendPlace').onclick=()=>{answer(fid,r,{status:'accepted',spot,at:Date.now()+mins*60e3});closeSheet2()};
   })}
 
-$('gotIt').onclick=()=>{store.set('safety',1);show('d8')};
 $('putMe').onclick=()=>{me.until=Date.now()+2*3600e3;me.help=0;store.set('me',me);publish();show('d4')};
-$('canHelp').onclick=()=>{me.help=Date.now();publish();show('d6')};
-$('notNow').onclick=()=>{me.help=0;publish();show('d7')};
-$('toast').onclick=()=>{$('toast').hidden=true;if(!$('toastT').textContent.startsWith('+1'))show(store.get('safety')?'d8':'g2')};
+$('canHelp').onclick=()=>{me.help=Date.now();publish();store.set('lilyDone',1);show('d6')};
+$('notNow').onclick=()=>{me.help=0;publish();store.set('lilyDone',1);$('lilyBox').hidden=true};
+$('toast').onclick=()=>{$('toast').hidden=true;if(!$('toastT').textContent.startsWith('+1'))show('d8')};
 $('leave').onclick=$('leave2').onclick=$('leave3').onclick=()=>{BLO.publish(me.id,null);me.until=0;me.help=0;store.set('me',me);show('d1')};
 
 const last=store.get('screen');show(ORDER.includes(last)&&last!=='d1'&&me.until>Date.now()?last:'d1');
