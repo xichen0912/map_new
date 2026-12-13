@@ -187,6 +187,11 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .sheet .chips.col .chip{text-align:left}
 .sheet p.small{margin:-6px 0 14px}
 .sheet .btn{margin-top:6px}
+.sheet .for{display:flex;align-items:center;gap:8px;margin:-6px 0 14px;font-size:17px;font-weight:900;color:var(--ink)}.sheet .for svg{width:22px;height:22px}
+.tip{display:block;width:100%;margin:-4px 0 18px;padding:0;border:0;background:none;font:700 14px/1.4 Nunito,system-ui,sans-serif;color:var(--grey);text-align:left;cursor:pointer}
+.tip svg{width:20px;height:20px;flex:none;margin-top:0}.tip u{color:var(--blue);font-weight:900;white-space:nowrap;text-underline-offset:2px}.tip[hidden]{display:none}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.lrow span{font-size:13px;font-weight:800;color:var(--grey)}
+.sheet #kChips{margin-bottom:12px}
 .ced{grid-template-columns:repeat(4,1fr)!important;gap:8px}
 .ced button{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px 8px;text-align:center;min-height:78px}
 .ced button span{display:block}.ced button small,.ced button i{display:none}.ced b{font-size:14px;white-space:nowrap}
@@ -607,19 +612,17 @@ const timeChips=(id,list,sel)=>`<div class="chips times" id="${id}">${list.map((
 const sheetHd=t=>`<div class="hd"><h2 id="s2T">${t}</h2><button class="x" type="button" data-x aria-label="Close">×</button></div>`;
 /* asker: what and when */
 function openAsk(id,d){if(!d||!isLive(d))return;let kind=d.k[0];const S=slots(d.until);let at=0;
-  openSheet2(sheetHd(`Ask ${esc(d.n||'them')}`)+`
-    <p class="small">${esc(d.n||'They')} is here until ${hhmm(d.until)}. They’ll pick a place in Wurster.</p>
-    <label class="f">What do you need?</label>
-    <div class="chips" id="kChips">${d.k.map((k,i)=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${i===0}">${esc(skLabel(k,d))}<span class="chk"></span></button>`).join('')}</div>
-    <button type="button" class="askhint" id="askHint" hidden></button>
-    <label class="f">When?</label>${timeChips('tChips',S,0)}
-    <label class="f" for="askNote">A short note (optional)</label>
-    <input id="askNote" maxlength="80" placeholder="e.g. my back tire is flat" autocomplete="off">
+  const one=d.k.length===1,nm=esc(d.n||'them');
+  openSheet2(sheetHd(`Ask ${nm}`)+`
+    ${one?`<p class="for">${skIcon(kind)}${esc(skLabel(kind,d))}</p>`:`<div class="chips times" id="kChips">${d.k.map((k,i)=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${i===0}">${esc(skLabel(k,d))}</button>`).join('')}</div>`}
+    <button type="button" class="tip" id="askHint" hidden></button>
+    <div class="lrow"><label class="f">When</label><span>${nm} is here until ${hhmm(d.until)}</span></div>${timeChips('tChips',S,0)}
+    <input id="askNote" maxlength="80" placeholder="Add a note (optional)" aria-label="Note" autocomplete="off">
     <button class="btn" type="button" id="sendAsk">Send request</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
     const hint=()=>{const m=SELF[kind],h=s.querySelector('#askHint');h.hidden=!m;if(!m)return;const i=m[0],c=CED[i];
-      h.innerHTML=`<svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span>Can’t wait? There’s ${m[1]}. <u>How to use</u></span>`;h.onclick=()=>{closeSheet2();openCed(i)}};hint();
-    s.querySelector('#kChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;kind=c.dataset.k;pick(s.querySelector('#kChips'),c);hint()};
+      h.innerHTML=`<span>Can’t wait? There’s ${m[1]}. <u>How to use</u></span>`;h.onclick=()=>{closeSheet2();openCed(i)}};hint();
+    if(!one)s.querySelector('#kChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;kind=c.dataset.k;pick(s.querySelector('#kChips'),c);hint()};
     s.querySelector('#tChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;at=+c.dataset.i;pick(s.querySelector('#tChips'),c)};
     s.querySelector('#sendAsk').onclick=()=>{const t=at?S[at].t:Date.now();
       const r={v:2,id:me.id.slice(0,6)+Date.now().toString(36),from:{n:me.n,k:myK(),o:me.ownOn.join(', ').slice(0,24),bear:myBear()},to:{n:d.n,bear:d.bear},kind,note:s.querySelector('#askNote').value.trim().slice(0,80),status:'pending',by:ROLE_OUT,at:t,ts:Date.now()};
