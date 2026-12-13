@@ -244,7 +244,7 @@ h1{font-size:30px;margin:0 0 10px}
   <section id="d1">
     <div class="tut"><span class="dots" data-step="0"></span><button class="skip" type="button" data-go="d2">Skip</button></div>
     <p class="kick">Berkeley Looks Out</p>
-    <h1>You’re in The College of Environmental Design</h1>
+    <h1>You’re in Wurster Hall</h1>
     <p class="lead">Get on the Living Wall.</p>
     <div class="scene" id="scene1"></div>
     <div class="hz"><img src="art/hazel-wave.png" alt=""><div class="say"><b>Hazel</b>Hi, I’m Hazel. This is neighbors helping neighbors on campus.</div></div>
@@ -423,7 +423,7 @@ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 /* D2 */
 /* dress up: bear, hat, neck, face (same parts as the wall) */
-/* what the college provides (same list as the sign on the wall) */
+/* what Wurster provides (same list as the sign on the wall) */
 const CED=[{t:'AED',w:'Entrance',how:['Call 911 first, or ask someone to.','Open the wall cabinet. An alarm may sound; that is normal.','Turn it on and follow the voice.'],ic:'<path d="M0 10C-12 2-12-8-6-9c3-.5 5 1 6 3 1-2 3-3.5 6-3 6 1 6 11-6 19Z" fill="#e4574f" transform="scale(.8)"/><path d="M1-5-3 1h4l-2 6" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" transform="scale(.8)"/>'},{t:'First aid',w:'Front office',how:['Ask at the front office desk.','Take what you need: bandages, gauze, cold packs.','Tell staff what you used so they can restock.'],ic:`<g transform="scale(.75)">${B.ICON.firstaid}</g>`},{t:'Charging',w:'Lobby',how:['Use the charging station in the lobby.','Cables are attached; plug in and wait nearby.','Free, no sign-up.'],ic:`<g transform="scale(.75)">${B.ICON.charger}</g>`},{t:'Bike pump',w:'Bike racks',how:['The pump is fixed to the bike racks outside.','Match the head to your valve (Presta or Schrader).','Free to use, any time.'],ic:`<g transform="scale(.75)">${B.ICON.bike}</g>`}];
 const NAMES={cream:'Honey',white:'Polar',grey:'Grey',brown:'Brown',accessories:'Everyday',bike:'Bike repair',firstaid:'First aid',multilingual:'Languages',nert:'NERT',tech:'Tech repair',tools:'Tools',fixit:'Fix-it',none:'None',smile:'Smile',happy:'Happy',wink:'Wink',sleepy:'Sleepy',wow:'Wow',hardhat:'Hard hat',medkit:'First-aid kit',wrench:'Wrench',flashlight:'Flashlight'};
 function optRow(id,key,opts,mk){$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${meP()[key]===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')}
@@ -454,7 +454,7 @@ function renderTiles(){renderStay();
 $('tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const k=t.dataset.k,was=myOutfit();me.k=me.k.includes(k)?me.k.filter(x=>x!==k):[...me.k,k];renderTiles();if(myOutfit()!==was){const u=$('unl');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop')}};
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const o=me.own[+c.dataset.o];me.ownOn=me.ownOn.includes(o)?me.ownOn.filter(x=>x!==o):[...me.ownOn,o];renderTiles()};
 const closeSheet=()=>{$('sheet').hidden=true};
-/* skills a free CED item can cover; the ask sheet points to it */
+/* skills a free Wurster item can cover; the ask sheet points to it */
 const SELF={bike:[3,'a free bike pump by the bike racks'],firstaid:[1,'a free first-aid kit at the front office'],charger:[2,'free charging in the lobby']};
 $('ced').onclick=e=>{const b=e.target.closest('[data-ced]');if(b)openCed(+b.dataset.ced)};
 function openCed(i){const c=CED[i];$('s3T').textContent=c.t;$('s3W').innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-7.6 8-13a8 8 0 0 0-16 0c0 5.4 8 13 8 13Z" fill="#fdb515" stroke="#141414" stroke-width="2"/></svg>${c.w}`;$('s3H').innerHTML=c.how.map(h=>`<li>${h}</li>`).join('');$('sheet3').hidden=false}
@@ -483,7 +483,7 @@ const bearOf=d=>{const b=(d&&d.bear)||{},kit=(d&&d.k)||[];return{kit,outfit:B.ST
 const myBear=()=>{const p=meP();return{f:p.face,a:p.acc,c:p.color,o:p.outfit}};
 const others={},incoming={},outgoing={},seen={},FRESH=3*3600e3;
 const reqTopic=(to,from)=>'req/'+to+'/'+from;
-/* meeting places in Bauer Wurster Hall (room numbers from CED / UC Berkeley Library pages) */
+/* meeting places in Bauer Wurster Hall (room numbers from UC Berkeley Library pages) */
 const SPOTS=['Main entrance, west side, ground level','Env. Design Library, room 210','Material Store, room 277, by the Fab Shop','Ramona’s Café, inside Wurster','1914 Fountain, just south of Wurster'];
 const MAPS='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Bauer Wurster Hall, Berkeley, CA');
 /* every finished help adds one acorn to the building's weekly stash (shown on the wall) */

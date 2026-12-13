@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE  quiet and considered, a printed poster on the wall rather than a cartoon
-   IDEA   a risograph courtyard print of Jacobs Hall that changes with the real light outside
+   IDEA   a risograph courtyard print of Wurster Hall that changes with the real light outside
    PICTURE fine-line elevation of the hall, stippled trees, paved plaza in perspective, the app's bears small within it
    COLOUR app tokens kept (ink, paper, Berkeley blue, gold) but desaturated skies and soft light; gold only for light sources
    TYPE   Nunito 300 for the clock, 800 for the title, 600 for text; hairlines instead of hard shadows */
@@ -219,7 +219,7 @@ function treeMass(cx,cy,r){
 }
 
 function build(){
-  // Jacobs Hall elevation: three floors of tall windows between slim mullions
+  // Wurster Hall elevation: three floors of tall windows between slim mullions
   const X0=250,X1=1350,cols=26,cw=(X1-X0-40)/cols,rows=[[292,62],[372,62],[452,46]];
   const wins=[];rows.forEach(([y,h],r)=>{for(let c=0;c<cols;c++){if(r===2&&c>=11&&c<=14)continue;wins.push({x:X0+20+c*cw,y,w:cw-6,h})}});
   const winRects=(cls,extra='')=>wins.map((w,i)=>`<rect class="${cls}" x="${w.x.toFixed(1)}" y="${w.y}" width="${w.w.toFixed(1)}" height="${w.h}" ${typeof extra==='function'?extra(i):extra}/>`).join('');
