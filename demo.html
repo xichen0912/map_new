@@ -198,11 +198,8 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .askhint{display:flex;gap:10px;align-items:center;width:100%;margin:-4px 0 16px;border:0;border-left:4px solid var(--blue);border-radius:0 12px 12px 0;background:var(--paper);padding:10px 12px;font:700 14px/1.35 Nunito,system-ui,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
 .askhint u{color:var(--blue);font-weight:900;white-space:nowrap;text-underline-offset:2px}
 .askhint svg{width:24px;height:24px;flex:none}.askhint[hidden]{display:none}
-.stay{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;font-weight:900;font-size:15px}
-.seg{display:flex;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
-.seg button{border:0;background:#fff;font:900 15px Nunito,system-ui,sans-serif;padding:9px 12px;color:var(--ink);cursor:pointer}
-.seg button+button{border-left:2px solid var(--ink)}
-.seg button[aria-pressed=true]{background:var(--gold-soft);box-shadow:inset 0 -4px 0 var(--gold)}
+.stay{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:12px 14px;border:3px solid var(--ink);border-radius:16px;background:#fff;font:800 15px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.stay span{color:var(--grey)}.stay b{flex:1;font-weight:900}.stay u{color:var(--blue);font-weight:900;text-underline-offset:2px}
 .row .tx em.until{display:block;font-style:normal;font-size:13px;font-weight:800;color:var(--grey);margin:1px 0 2px}
 .link.inl{font:inherit;padding:0;margin:0;min-height:0;color:var(--blue);text-decoration:underline;display:inline}
 .req .hint{margin:10px 0 0;font-weight:800;color:var(--grey)}
@@ -296,7 +293,7 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="grid3" id="tiles"></div>
     <div class="chips" id="chips"></div>
     <p class="small" style="margin-top:0">Pick or add as many as you like. No contribution is too small!</p>
-    <div class="stay"><span>I’m around for</span><div class="seg" id="stay"><button type="button" data-m="30">30 min</button><button type="button" data-m="60">1 hr</button><button type="button" data-m="120">2 hr</button></div></div>
+    <button class="stay" type="button" id="stay"><span>I’m around for</span><b id="stayTxt"></b><u>Change</u></button>
     <div class="spacer"></div>
     <button class="btn" type="button" id="putMe" disabled>Put me on the wall</button>
   </section>
@@ -447,8 +444,10 @@ document.querySelector('#d2').addEventListener('click',e=>{const b=e.target.clos
 $('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14);store.set('me',me);show('d3')};
 
 /* D3 */
-function renderStay(){if(!me.stay)me.stay=60;document.querySelectorAll('#stay button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===me.stay)))}
-$('stay').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.stay=+b.dataset.m;store.set('me',me);renderStay()};
+const STAYS=[30,60,90,120,180,240];
+const stayLab=m=>m<60?m+' min':(m%60?(m/60).toFixed(1):m/60)+' hr';
+function renderStay(){if(!STAYS.includes(me.stay))me.stay=60;$('stayTxt').textContent=stayLab(me.stay)+' · until '+hhmm(Date.now()+me.stay*60e3)}
+$('stay').onclick=()=>openStay(false);
 function renderTiles(){renderStay();
   $('tiles').innerHTML=TILES.map(t=>`<button class="tile" type="button" data-k="${t.id}" aria-pressed="${me.k.includes(t.id)}"><span class="chk"></span><svg viewBox="-15 -15 30 30" aria-hidden="true">${t.ic}</svg><span>${t.label}</span></button>`).join('');
   $('chips').innerHTML=me.own.map((o,i)=>`<button class="chip" type="button" data-o="${i}" aria-pressed="${me.ownOn.includes(o)}">${esc(o)}<span class="chk"></span></button>`).join('')+`<button class="addbtn${me.own.length?'':' wide'}" type="button" id="openSheet"><span style="font-size:24px">+</span> ${me.own.length?'Add':'Add your own'}</button>`;
@@ -656,14 +655,15 @@ function openTime(tid,r){if(!r)return;const d=others[tid];if(!isLive(d))return;
     s.querySelector('#sendT').onclick=()=>{sendOut(tid,r,{status:'pending',by:ROLE_OUT,countered:1,at:S[sel].l==='Now'?Date.now():S[sel].t});closeSheet2()};
   })}
 /* helper: how long am I around; never shorter than a meeting I already agreed to */
-function openStay(){const last=Math.max(0,...Object.values(incoming).filter(r=>r.status==='confirmed'||r.status==='otw'||(r.status==='pending'&&r.by===ROLE_IN)).map(r=>(r.at||0)+15*60e3));
-  const opts=[30,60,120].map(m=>({m,t:Date.now()+m*60e3})).map(o=>({...o,off:o.t<last}));let sel=opts.findIndex(o=>!o.off);if(sel<0)sel=opts.length-1;
-  openSheet2(sheetHd('How long are you around?')+`<p class="small">From now. People can only pick times before you leave.${last?' You have a meeting at '+hhmm(last-15*60e3)+'.':''}</p>
-    <div class="chips times" id="stayChips">${opts.map((o,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===sel}"${o.off?' disabled':''}>${o.m<60?o.m+' min':o.m/60+' hr'} <small>until ${hhmm(o.t)}</small><span class="chk"></span></button>`).join('')}</div>
-    <button class="btn" type="button" id="saveStay">Update</button>`,s=>{
+/* how long am I around: 6 options from now. On the wall it can never end before a meeting I already agreed to */
+function openStay(live=true){const last=live?Math.max(0,...Object.values(incoming).filter(r=>r.status==='confirmed'||r.status==='otw'||(r.status==='pending'&&r.by===ROLE_IN)).map(r=>(r.at||0)+15*60e3)):0;
+  const opts=STAYS.map(m=>({m,t:Date.now()+m*60e3})).map(o=>({...o,off:o.t<last}));let sel=opts.findIndex(o=>o.m===me.stay&&!o.off);if(sel<0)sel=opts.findIndex(o=>!o.off);if(sel<0)sel=opts.length-1;
+  openSheet2(sheetHd('How long are you around?')+`<p class="small">People can only pick times before you leave.${last?' You have a meeting at '+hhmm(last-15*60e3)+'.':''}</p>
+    <div class="chips times" id="stayChips">${opts.map((o,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===sel}"${o.off?' disabled':''}>${stayLab(o.m)}<small>until ${hhmm(o.t)}</small></button>`).join('')}</div>
+    <button class="btn" type="button" id="saveStay">${live?'Update':'Done'}</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
     s.querySelector('#stayChips').onclick=e=>{const c=e.target.closest('.chip');if(!c||c.disabled)return;sel=+c.dataset.i;pick(s.querySelector('#stayChips'),c)};
-    s.querySelector('#saveStay').onclick=()=>{me.stay=opts[sel].m;me.until=opts[sel].t;store.set('me',me);publish();closeSheet2();renderHub()};
+    s.querySelector('#saveStay').onclick=()=>{me.stay=opts[sel].m;if(live){me.until=opts[sel].t;publish()}store.set('me',me);closeSheet2();if(live)renderHub();else renderStay()};
   })}
 
 $('putMe').onclick=()=>{me.until=Date.now()+(me.stay||60)*60e3;me.help=0;store.set('me',me);publish();show('d4')};
