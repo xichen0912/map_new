@@ -246,10 +246,10 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .askv #kOpts .aopt:not(:has(svg)):not([data-solo]){min-height:44px;border-width:2px;font-weight:800;color:var(--grey)}
 .askv #kOpts .aopt:not(:has(svg))[aria-pressed=true]{color:var(--ink)}
 /* You're on the wall: the bear is the same size as on the two steps before; the card hugs it */
-#d4 .oncard{padding:14px 16px 16px;gap:4px;margin:10px 0 20px}
+#d4 .oncard{padding:14px 16px 16px;gap:4px;margin:4px 0 20px}
 #d4bear{position:relative;width:100%;height:calc((var(--pvh) - 6px) * .8);display:block}
 #d4bear .pv{position:absolute;inset:0;display:flex;justify-content:center}#d4bear .pv svg{width:100%;height:100%;display:block}
-#d4 h1{margin-top:auto!important}#d4 .d4look{margin:0 0 auto;display:grid;justify-items:center;gap:4px;padding:0 0 20px}#d4 .oncard{margin-bottom:22px!important}#d4 .d4look .center{margin:0}#d4 .btn{margin-top:0}
+#d4 .d4look{margin:0 0 auto;display:grid;justify-items:center;gap:4px;padding:0 0 20px}#d4 .oncard{margin-bottom:18px!important}#d4 .d4look .center{margin:0}#d4 .btn{margin-top:0}
 .seewall{display:block;margin:0 auto;min-height:40px;font-size:15px;color:var(--blue);font-weight:900}
 .askv .aopt.two{min-height:56px;padding:8px 14px}
 .askv .aopt.two b{display:block;font-size:16px;line-height:1.2}.askv .aopt.two small{display:block;font-size:13px;font-weight:800;color:var(--grey);line-height:1.25}
@@ -422,7 +422,7 @@ h1{font-size:30px;margin:0 0 10px}
 
   <!-- D4 · Look up! -->
   <section id="d4" hidden>
-    <h1 style="text-align:center;margin-top:16px">You’re on the wall!</h1>
+    <h1>You’re on the wall!</h1>
     <div class="oncard"><div class="pad" id="d4bear"></div><div class="nm" id="d4name"></div><div class="sk" id="d4skills"></div></div>
     <div class="d4look"><p class="center">Look up at the screen.<br>Can you find yourself?</p>
     <button class="link seewall" type="button" id="seeWall4">Not near the screen? See the wall</button></div>
