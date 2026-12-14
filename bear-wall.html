@@ -570,7 +570,9 @@ function shortWord(k,p){return SHORT[k]||SKLABEL[k]||k}
 /* icon on top, one short word under each, no counts */
 function skillCardSVG(x,y,p,minW=0){
   tagCtx.font='800 13px Nunito, system-ui, sans-serif';
-  const cols=p.skills.map(k=>{const t=shortWord(k,p);return{k,t,w:Math.max(26,Math.ceil(tagCtx.measureText(t).width))}});
+  /* someone who only added their own skills: their words stay on their phone, so the card says something general */
+  const list=p.skills.length?p.skills.map(k=>({k,t:shortWord(k,p)})):[{k:'other',t:'Here to help'}];
+  const cols=list.map(({k,t})=>({k,t,w:Math.max(26,Math.ceil(tagCtx.measureText(t).width))}));
   const gap=12,pad=12,inner=cols.reduce((a,c)=>a+c.w,0)+gap*(cols.length-1),w=Math.max(minW,inner+pad*2),h=62;x=Math.max(16,Math.min(1584-w,x-w/2));
   let cx=(w-inner)/2;const body=cols.map(c=>{const m=cx+c.w/2;cx+=c.w+gap;return `<g transform="translate(${m} 27)"><circle r="11" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-dasharray="2.5 2"/><g transform="scale(.62)">${ICON[c.k]||ICON.other}</g></g><text x="${m}" y="54" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="13" fill="${INK}">${escX(c.t)}</text>`}).join('');
   return {w,h,x,svg:`<g transform="translate(${x.toFixed(1)} ${y})"><rect width="${w}" height="${h}" rx="14" fill="#fffdf6" stroke="#fdb515" stroke-width="2.5"/>${body}</g>`};
