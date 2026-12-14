@@ -219,6 +219,13 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .tip svg{width:20px;height:20px;flex:none;margin-top:0}.tip u{color:var(--blue);font-weight:900;white-space:nowrap;text-underline-offset:2px}.tip[hidden]{display:none}
 .lrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.lrow span{font-size:13px;font-weight:800;color:var(--grey)}
 .sheet #kChips{margin-bottom:12px}
+/* Ask sheet: say plainly what the chips are, and what the time limit is (Dec 13) */
+.sheet .lrow label.f{display:block!important;margin-bottom:8px}
+.sheet #kChips{display:flex!important;flex-wrap:wrap;gap:8px}
+.sheet #kChips .chip{flex:0 0 auto;max-width:100%;display:inline-flex;align-items:center;gap:7px;width:auto;white-space:nowrap;padding:10px 14px;min-height:48px;font-size:16px}
+.sheet #kChips .chip svg{width:20px;height:20px;flex:none}
+.sheet .avail{margin:-4px 0 10px;font-size:14px;font-weight:800;color:var(--grey)}
+.sheet .lrow + .for{margin:0 0 14px}
 .ced{grid-template-columns:repeat(4,1fr)!important;gap:8px}
 .ced button{flex-direction:column;justify-content:center;gap:4px;padding:10px 2px 8px;text-align:center;min-height:78px}
 .ced button span{display:block}.ced button small,.ced button i{display:none}.ced b{font-size:13px;white-space:nowrap;letter-spacing:-.01em}
@@ -578,7 +585,8 @@ const STALE=5*60e3;
 const stale=r=>r.status==='pending'&&r.at&&r.at<Date.now()-STALE;
 const whenTxt=t=>!t||t<=Date.now()+60e3?'now':hhmm(t);
 /* times someone can pick: now, then quarter hours, ending 10 min before the helper leaves */
-function slots(end){const now=Date.now(),out=[{t:now,l:'Now'}];if(!end)end=now+3600e3;
+/* no end time set (older join page) = we only know they're here now; past their end time = nothing to pick */
+function slots(end){const now=Date.now(),out=[{t:now,l:'Now'}];if(!end)return out;if(end<=now)return [];
   let t=Math.ceil((now+10*60e3)/(15*60e3))*15*60e3;
   while(t<=end-10*60e3&&out.length<6){out.push({t,l:hhmm(t)});t+=15*60e3}return out}
 function nudgeFor(mine,who,r){
@@ -651,7 +659,7 @@ function renderHub(){
   const busy=Object.values(outgoing).some(r=>r.status==='confirmed'||r.status==='otw');
   $('near').innerHTML=ids.length?ids.map(id=>{const d=others[id],o=outgoing[id];
     const lab=o?'Asked':'Ask';
-    return `<div class="row" data-id="${id}"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><em class="until">${d.until?'Available until '+hhmm(d.until):''}</em><span>${d.k.map(k=>`<i>${skIcon(k)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o||busy?' disabled':''}>${lab}</button></div>`}).join('')
+    return `<div class="row" data-id="${id}"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><em class="until">${d.until?'Around until '+hhmm(d.until):'Here now'}</em><span>${d.k.map(k=>`<i>${skIcon(k)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o||busy?' disabled':''}>${lab}</button></div>`}).join('')
     :`<div class="empty">No one else is on the wall right now.<br>Check back soon.</div>`;
   $('near').insertAdjacentHTML('beforeend','<p class="qnone" id="qNone" hidden></p>');applySearch();
 }
@@ -709,13 +717,15 @@ const pick=(box,btn)=>{box.querySelectorAll('.chip').forEach(c=>c.setAttribute('
 const timeChips=(id,list,sel)=>`<div class="chips times" id="${id}">${list.map((s,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===sel}">${s.l}<span class="chk"></span></button>`).join('')}</div>`;
 const sheetHd=t=>`<div class="hd"><h2 id="s2T">${t}</h2><button class="x" type="button" data-x aria-label="Close">×</button></div>`;
 /* asker: what and when */
+const availTxt=(nm,until)=>until?`${nm} is around until ${hhmm(until)}`:`${nm} didn’t set an end time, so ask for now`;
 function openAsk(id,d){if(!d||!isLive(d))return;let kind=d.k[0];const S=slots(d.until);let at=0;
   const one=d.k.length===1,nm=esc(d.n||'them');
-  openSheet2(sheetHd(`Ask ${nm}`)+`
-    ${one?`<p class="for">${skIcon(kind)}${esc(skLabel(kind,d))}</p>`:`<div class="chips times" id="kChips">${d.k.map((k,i)=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${i===0}">${esc(skLabel(k,d))}</button>`).join('')}</div>`}
+  openSheet2(sheetHd(`Ask ${nm} for help`)+`
+    <div class="lrow"><label class="f">Here’s how ${nm} can help</label>${one?'':'<span>Pick one</span>'}</div>
+    ${one?`<p class="for">${skIcon(kind)}${esc(skLabel(kind,d))}</p>`:`<div class="chips times" id="kChips">${d.k.map((k,i)=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${i===0}">${skIcon(k)}${esc(skLabel(k,d))}</button>`).join('')}</div>`}
     <button type="button" class="urgtog" id="urgTog" aria-pressed="false"><span class="box"></span><span><b>It’s urgent</b><small>Goes to the top of their list</small></span></button>
     <button type="button" class="tip" id="askHint" hidden></button>
-    <div class="lrow"><label class="f">When</label><span>${nm} is available until ${hhmm(d.until)}</span></div>${timeChips('tChips',S,0)}
+    <div class="lrow"><label class="f">When can you meet?</label></div><p class="avail">${availTxt(nm,d.until)}</p>${timeChips('tChips',S,0)}
     <input id="askNote" maxlength="80" placeholder="Add a note (optional)" aria-label="Note" autocomplete="off">
     <button class="btn" type="button" id="sendAsk">Send request</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
@@ -750,8 +760,8 @@ function openReply(fid,r){if(!r)return;let spot=r.spot||SPOTS[0];
   })}
 /* asker: another time inside the helper's window (place stays as the helper chose) */
 function openTime(tid,r){if(!r)return;const d=others[tid];if(!isLive(d))return;
-  const S=slots(d.until).filter(s=>!(r.at&&Math.abs(s.t-r.at)<60e3));let sel=0;const who=esc((r.to&&r.to.n)||'They');
-  openSheet2(sheetHd('Another time')+`<p class="small">${who} is available until ${hhmm(d.until)} and will confirm.</p>${timeChips('t2',S,0)}<button class="btn" type="button" id="sendT">Suggest ${S[0].l==='Now'?'now':S[0].l}</button>`,s=>{
+  let S=slots(d.until).filter(s=>!(r.at&&Math.abs(s.t-r.at)<60e3));if(!S.length)S=[{t:Date.now(),l:'Now'}];let sel=0;const who=esc((r.to&&r.to.n)||'They');
+  openSheet2(sheetHd('Another time')+`<p class="small">${d.until?`${who} is around until ${hhmm(d.until)} and will confirm.`:`${who} didn’t set an end time, so only now works.`}</p>${timeChips('t2',S,0)}<button class="btn" type="button" id="sendT">Suggest ${S[0].l==='Now'?'now':S[0].l}</button>`,s=>{
     s.querySelector('[data-x]').onclick=closeSheet2;
     s.querySelector('#t2').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;sel=+c.dataset.i;pick(s.querySelector('#t2'),c);s.querySelector('#sendT').textContent='Suggest '+(S[sel].l==='Now'?'now':S[sel].l)};
     s.querySelector('#sendT').onclick=()=>{sendOut(tid,r,{status:'pending',by:ROLE_OUT,countered:1,at:S[sel].l==='Now'?Date.now():S[sel].t});closeSheet2()};
