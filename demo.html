@@ -243,9 +243,6 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .askv .aopt[aria-pressed=true]{background:var(--gold-soft);border-color:var(--gold)}
 .askv .aopt[aria-pressed=true] .rd{border:6px solid var(--ink);background:#fff}
 .askv .aopt[data-solo]{border:0;background:var(--paper);cursor:default}
-.askv .aown{margin:6px 0 -2px;font-size:13px;font-weight:800;color:var(--grey)}
-.askv #kOpts .aopt:not(:has(svg)):not([data-solo]){min-height:44px;border-width:2px;font-weight:800;color:var(--grey)}
-.askv #kOpts .aopt:not(:has(svg))[aria-pressed=true]{color:var(--ink)}
 /* You're on the wall: the bear is the same size as on the two steps before; the card hugs it */
 #d4 .oncard{padding:14px 16px 16px;gap:4px;margin:4px 0 20px}
 #d4bear{position:relative;width:100%;height:calc((var(--pvh) - 6px) * .8);display:block}
@@ -265,6 +262,8 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .askv .aopt.t{flex-direction:column;gap:0}
 .askv .aopt[disabled]{opacity:.35;cursor:default}
 .askv .ahint{margin:12px 0 12px;font-size:14px;font-weight:800;color:var(--grey)}
+#chips .chip{display:inline-flex;align-items:center;gap:8px}#chips .chip svg{width:20px;height:20px;flex:none}
+.oncard .sk span svg{width:22px;height:22px}
 .askv .atimes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .askv .aopt.t{justify-content:center;padding:8px 4px;white-space:nowrap}
 .askv .anow{display:flex;align-items:baseline;gap:10px;margin:0;padding:12px 14px;border-radius:14px;background:var(--paper)}
@@ -529,7 +528,7 @@ const R={
   d3(){ renderTiles();growPv(document.querySelector('#d3 .kwrap'))},
   d4(){ const skills=me.k.filter(k=>k!=='other');
     fitPrev('d4bear',pic(meP({skills:skills.slice(0,2)}),170,1));loadThumb();$('d4name').textContent=me.n;
-    $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('')},
+    $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${ownIc(o)}${esc(o)}</span>`)].join('')},
   hand(){
     $('ced').innerHTML=CED.map((c,i)=>`<button type="button" data-ced="${i}"><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span><b>${c.t}</b><small>${c.w}</small></span><i aria-hidden="true">›</i></button>`).join('')},
   d8(){ $('toast').hidden=true;R.hand();renderHub()},
@@ -580,7 +579,7 @@ function renderStay(){if(!STAYS.includes(me.stay))me.stay=60;$('stayTxt').textCo
 $('stay').onclick=()=>openStay(false);
 function renderTiles(){renderStay();
   $('tiles').innerHTML=TILES.map(t=>`<button class="tile" type="button" data-k="${t.id}" aria-pressed="${me.k.includes(t.id)}"><span class="chk"></span><svg viewBox="-15 -15 30 30" aria-hidden="true">${t.ic}</svg><span>${t.label}</span></button>`).join('');
-  $('chips').innerHTML=me.own.map((o,i)=>`<button class="chip" type="button" data-o="${i}" aria-pressed="${me.ownOn.includes(o)}">${esc(o)}<span class="chk"></span></button>`).join('')+`<button class="addbtn${me.own.length?'':' wide'}" type="button" id="openSheet"><span style="font-size:24px">+</span> ${me.own.length?'Add':'Add your own'}</button>`;
+  $('chips').innerHTML=me.own.map((o,i)=>`<button class="chip" type="button" data-o="${i}" aria-pressed="${me.ownOn.includes(o)}">${ownIc(o)}${esc(o)}<span class="chk"></span></button>`).join('')+`<button class="addbtn${me.own.length?'':' wide'}" type="button" id="openSheet"><span style="font-size:24px">+</span> ${me.own.length?'Add':'Add your own'}</button>`;
   $('openSheet').onclick=()=>{$('sheet').hidden=false;$('ownTxt').value='';setTimeout(()=>$('ownTxt').focus(),50)};
   $('putMe').disabled=!(me.k.filter(k=>k!=='other').length||me.ownOn.length);
   fitPrev('kitPrev',pic(meP(),185));
@@ -624,7 +623,10 @@ function publish(){
 /* ---------- meet flow (logic reused from the first live version: req/<to>/<from>, retained) ---------- */
 const ALL=[...B.SKILLS,...B.EXTRA];
 const skLabel=(k,d)=>k==='other'?((d&&d.o)||'Something else'):((ALL.find(s=>s.id===k)||{}).label||LABEL[k]||k);
-const skIcon=k=>B.ICON&&B.ICON[k]?`<svg viewBox="-14 -14 28 28" aria-hidden="true">${B.ICON[k]}</svg>`:'';
+/* skills people write themselves get an icon too: a cross if it's about health or the body, otherwise a small star */
+const HEALTHY=/heart|cpr|first.?aid|medic|nurs|doctor|bandage|health|injur|blood|aed|emt|body|pain|allerg|wound|cert/i;
+const ownIc=t=>`<svg viewBox="-14 -14 28 28" aria-hidden="true">${HEALTHY.test(t||'')?'<rect x="-11" y="-11" width="22" height="22" rx="5" fill="#fff" stroke="#141414" stroke-width="2.4"/><path d="M-2.6-7h5.2v4.4H7v5.2H2.6V7h-5.2V2.6H-7v-5.2h4.4z" fill="#e4574f"/>':'<path d="M0-11.5 3.3-4.3 11-3.4 5.3 1.9 6.8 9.6 0 5.8-6.8 9.6-5.3 1.9-11-3.4-3.3-4.3z" fill="#fdb515" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/>'}</svg>`;
+const skIcon=(k,d)=>B.ICON&&B.ICON[k]?`<svg viewBox="-14 -14 28 28" aria-hidden="true">${B.ICON[k]}</svg>`:ownIc(skLabel(k,d));
 const bearOf=d=>{const b=(d&&d.bear)||{},kit=(d&&d.k)||[];return{kit,outfit:B.STICKER[b.o]?b.o:undefined,color:B.COLORS.includes(b.c)?b.c:undefined,face:B.FACES.includes(b.f)?b.f:'smile',acc:B.ACCS.includes(b.a)?b.a:'none'}};
 const myBear=()=>{const p=meP();return{f:p.face,a:p.acc,c:p.color,o:p.outfit}};
 const others={},incoming={},outgoing={},seen={},FRESH=3*3600e3;
@@ -741,7 +743,7 @@ function renderHub(){
   const busy=Object.values(outgoing).some(r=>r.status==='confirmed'||r.status==='otw');
   $('near').innerHTML=ids.length?ids.map(id=>{const d=others[id],o=outgoing[id];
     const lab=o?'Asked':'Ask';
-    return `<div class="row" data-id="${id}"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><em class="until">${d.until?'Around until '+hhmm(d.until):'Here now'}</em><span>${d.k.map(k=>`<i>${skIcon(k)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o||busy?' disabled':''}>${lab}</button></div>`}).join('')
+    return `<div class="row" data-id="${id}"><span class="pic">${ava(bearOf(d))}</span><div class="tx"><b>${esc(d.n||'A neighbor')}</b><em class="until">${d.until?'Around until '+hhmm(d.until):'Here now'}</em><span>${d.k.map(k=>`<i>${skIcon(k,d)}${esc(skLabel(k,d))}</i>`).join('')}</span></div><button class="sbtn" type="button" data-ask="${id}"${o||busy?' disabled':''}>${lab}</button></div>`}).join('')
     :`<div class="empty">No one else is on the wall right now.<br>Check back soon.</div>`;
   $('near').insertAdjacentHTML('beforeend','<p class="qnone" id="qNone" hidden></p>');applySearch();
 }
@@ -815,11 +817,11 @@ const availTxt=(nm,until)=>until?`${nm} is around until ${hhmm(until)}`:`${nm} d
 const isPre=k=>k!=='other'&&!!((ALL.find(s=>s.id===k)||{}).label||LABEL[k]);
 function openAsk(id,d){if(!d||!isLive(d))return;const pre=d.k.filter(isPre),own=d.k.filter(k=>!isPre(k)),ks=[...pre,...own];let kind=ks[0];const S=slots(d.until);let at=0;
   const nm=esc(d.n||'them'),one=ks.length===1;
-  const opt=k=>`<button class="aopt" type="button" data-k="${k}" ${one?' data-solo':''} aria-pressed="${!one&&k===kind}">${isPre(k)?skIcon(k):''}<span>${esc(skLabel(k,d))}</span>${one?'':'<i class="rd"></i>'}</button>`;
+  const opt=k=>`<button class="aopt" type="button" data-k="${k}" ${one?' data-solo':''} aria-pressed="${!one&&k===kind}">${skIcon(k,d)}<span>${esc(skLabel(k,d))}</span>${one?'':'<i class="rd"></i>'}</button>`;
   openSheet2(`<div class="askv">
     <div class="ahd"><span class="pic">${ava(bearOf(d),44)}</span><div><h2 id="s2T">Ask ${nm}</h2><span>${d.until?'Around until '+hhmm(d.until):'Here now · no end time set'}</span></div><button class="x" type="button" data-x aria-label="Close">×</button></div>
     <p class="asec">Here’s how ${nm} can help</p>
-    <div class="aopts" id="kOpts">${pre.map(opt).join('')}${own.length?`<p class="aown">${pre.length?'Also, in their own words':'In their own words'}</p>${own.map(opt).join('')}`:''}</div>
+    <div class="aopts" id="kOpts">${ks.map(opt).join('')}</div>
     <button type="button" class="tip" id="askHint" hidden></button>
     <p class="asec">When</p>
     ${S.length>1?`<div class="atimes" id="tOpts">${S.map((x,i)=>`<button class="aopt t" type="button" data-i="${i}" aria-pressed="${i===0}">${x.l}</button>`).join('')}</div>`:`<p class="anow"><b>Now</b><span>no later times without an end time</span></p>`}
