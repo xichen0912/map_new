@@ -39,6 +39,7 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .nick{display:flex;align-items:center;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:0 16px}
 .nick input{flex:1;border:0;outline:0;font:900 20px Nunito,system-ui,sans-serif;padding:14px 0;background:none;color:var(--ink)}
 .nick span{font-size:15px;color:var(--blue);text-decoration:underline}
+.nick input::placeholder{color:#a3a09a;font-weight:800}.nick:has(input:placeholder-shown) span,.nick:focus-within span{display:none}
 .small{font-size:14px;color:var(--grey);margin:8px 0 0}
 /* D3 */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
@@ -404,7 +405,7 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="preview" id="preview"></div>
     <div class="opt"><label class="f">Face</label><div class="optrow" id="oFace"></div></div>
     <div class="opt"><label class="f">Color</label><div class="optrow" id="oColor"></div></div>
-    <div class="nick"><input id="nick" maxlength="14" autocomplete="nickname" aria-label="Nickname"><span aria-hidden="true">Edit</span></div>
+    <div class="nick"><input id="nick" maxlength="14" autocomplete="nickname" aria-label="Your name" placeholder="Your name"><span aria-hidden="true">Edit</span></div>
     <button class="btn" type="button" id="toD3">Next</button>
   </section>
 
@@ -489,9 +490,10 @@ const $=id=>document.getElementById(id);
 const B=window.BEAR;
 const store={get:k=>{try{return JSON.parse(localStorage.getItem('blo-demo2-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('blo-demo2-'+k,JSON.stringify(v))}catch(e){}}};
 const NICKS=['Maya','Jordan','Alex','Sam','Priya','Leo','Emma','Daniel','Chloe','Ethan','Sofia','Kevin','Grace','Ryan','Nina','Marcus','Olivia','Diego','Hannah','Jason'];
-let me=store.get('me')||{face:'smile',acc:'none',color:'cream',id:'d'+Math.random().toString(36).slice(2,10),n:NICKS[Math.floor(Math.random()*NICKS.length)],bear:'polar',k:[],own:[],ownOn:[]};
+let me=store.get('me')||{face:'smile',acc:'none',color:'cream',id:'d'+Math.random().toString(36).slice(2,10),n:'',bear:'polar',k:[],own:[],ownOn:[]};
 const myOutfit=()=>me.k.length?B.outfitOf([...me.k].reverse()):'plain';
-if(['Spokes','Mochi','Tofu','Juniper','Basil','Remy','Wren','Maple','Biscuit','Pebble','Clover','Sesame'].includes(me.n)){me.n=NICKS[Math.floor(Math.random()*NICKS.length)];store.set('me',me)}
+/* names used to be pre-filled at random; clear any that the person never typed themselves */
+if(!me.named&&(NICKS.includes(me.n)||['Spokes','Mochi','Tofu','Juniper','Basil','Remy','Wren','Maple','Biscuit','Pebble','Clover','Sesame'].includes(me.n))){me.n='';store.set('me',me)}
 const meP=(x={})=>{const outfit=x.outfit||myOutfit();return{kit:me.k,skills:me.k,outfit,color:B.COLORS.includes(me.color)?me.color:'cream',face:B.FACES.includes(me.face)?me.face:'smile',acc:B.ACCS.includes(me.acc)?me.acc:'none',...x}};
 const pic=(p,h,_b,badges=false)=>`<svg viewBox="0 -60 200 360" height="${h}" width="${Math.round(h*200/360)}" aria-hidden="true"><defs><clipPath id="bodyClip"><path d="${B.BASE.body}"/></clipPath></defs>${B.bearSVG({kit:p.kit||p.skills||[],face:p.face||'smile',acc:p.acc||'none',outfit:p.outfit,color:p.color},{badges:false})}</svg>`;
 
@@ -523,7 +525,7 @@ document.querySelectorAll('.dots').forEach(d=>{const n=+d.dataset.step;d.innerHT
 document.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>show('d8'));
 const R={
   d1(){ $('scene1').innerHTML=`<svg class="tree" viewBox="0 0 120 170"><rect x="52" y="90" width="16" height="80" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="60" cy="58" r="50" fill="#6f9f6a" stroke="#141414" stroke-width="3"/><circle cx="85" cy="40" r="24" fill="#6f9f6a" stroke="#141414" stroke-width="3"/></svg><div class="ring"></div><span class="b" style="left:6%">${pic({kit:['firstaid'],face:'happy'},150,1)}</span><span class="b" style="left:50%;margin-left:-58px;bottom:12px">${pic({kit:[],face:'smile',acc:'hardhat'},210)}</span><span class="b" style="right:6%">${pic({kit:['tools'],face:'wink'},150,1)}</span>`},
-  d2(){ renderDress();$('nick').value=me.n;growPv($('preview'))},
+  d2(){ renderDress();$('nick').value=me.n||'';nickOk();growPv($('preview'))},
   d3(){ renderTiles();growPv(document.querySelector('#d3 .kwrap'))},
   d4(){ const skills=me.k.filter(k=>k!=='other');
     fitPrev('d4bear',pic(meP({skills:skills.slice(0,2)}),170,1));loadThumb();$('d4name').textContent=me.n;
@@ -565,7 +567,11 @@ function renderDress(){
   optRow('oColor','color',B.COLORS,o=>`<span class="sw" style="background:${B.BODY[o][0]}"></span>`);
 }
 document.querySelector('#d2').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;me[b.dataset.k]=b.dataset.v;store.set('me',me);renderDress()});
-$('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14);store.set('me',me);show('d3')};
+/* no name is filled in for people: Next waits until they type one */
+function nickOk(){const ok=!!$('nick').value.trim();$('toD3').disabled=!ok;return ok}
+$('nick').addEventListener('input',nickOk);
+$('nick').addEventListener('keydown',e=>{if(e.key==='Enter'&&nickOk())$('toD3').click()});
+$('toD3').onclick=()=>{if(!nickOk()){$('nick').focus();return}me.n=$('nick').value.trim().slice(0,14);me.named=1;store.set('me',me);show('d3')};
 
 /* D3 */
 const STAYS=[30,60,90,120,180,240];
