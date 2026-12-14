@@ -245,6 +245,10 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .askv .aown{margin:6px 0 -2px;font-size:13px;font-weight:800;color:var(--grey)}
 .askv #kOpts .aopt:not(:has(svg)):not([data-solo]){min-height:44px;border-width:2px;font-weight:800;color:var(--grey)}
 .askv #kOpts .aopt:not(:has(svg))[aria-pressed=true]{color:var(--ink)}
+/* You're on the wall: the bear is the same size as on the two steps before; the card hugs it */
+#d4 .oncard{padding:14px 16px 16px;gap:4px;margin:10px 0 20px}
+#d4bear{position:relative;width:100%;height:calc((var(--pvh) - 6px) * .8);display:block}
+#d4bear .pv{position:absolute;inset:0;display:flex;justify-content:center}#d4bear .pv svg{width:100%;height:100%;display:block}
 .seewall{display:block;margin:6px auto 0;font-size:15px;color:var(--blue);font-weight:900}
 .askv .aopt.two{min-height:56px;padding:8px 14px}
 .askv .aopt.two b{display:block;font-size:16px;line-height:1.2}.askv .aopt.two small{display:block;font-size:13px;font-weight:800;color:var(--grey);line-height:1.25}
@@ -514,7 +518,7 @@ const R={
   d2(){ renderDress();$('nick').value=me.n;growPv($('preview'))},
   d3(){ renderTiles();growPv(document.querySelector('#d3 .kwrap'))},
   d4(){ const skills=me.k.filter(k=>k!=='other');
-    $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
+    fitPrev('d4bear',pic(meP({skills:skills.slice(0,2)}),170,1));$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('')},
   hand(){
     $('ced').innerHTML=CED.map((c,i)=>`<button type="button" data-ced="${i}"><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span><b>${c.t}</b><small>${c.w}</small></span><i aria-hidden="true">›</i></button>`).join('')},
