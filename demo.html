@@ -318,7 +318,7 @@ h1{font-size:30px;margin:0 0 10px}
 @media (orientation:landscape){.wallv{padding:10px}.whd{position:absolute;top:14px;right:14px;z-index:2;margin:0}.whd>div{display:none}.wbox{flex:1;border-radius:10px;margin:0;overflow:hidden}.whint{display:none}}
 /* Make your bear: the bear is the hero, filling the middle; choices sit low, right above Next (Dec 13) */
 #d2 .preview{flex:1;height:auto;min-height:220px;margin:4px 0 16px}
-#d2 .preview .pv{height:80%}
+#d2 .preview .pv{position:absolute;inset:9% 6%;height:auto}#d2 .preview .pv svg{width:100%;height:100%}
 #d2 .optrow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:visible;padding:0}
 #d2 .ob{width:auto;height:auto;aspect-ratio:1}
 #d2 .opt{margin-bottom:10px}
@@ -327,7 +327,7 @@ h1{font-size:30px;margin:0 0 10px}
 /* What can you share: bear fills the middle, skills sit low; Wi-Fi presence card replaces the plain time button (Dec 13) */
 #d3 .kwrap{flex:1;position:relative;display:flex;flex-direction:column;min-height:150px;margin:4px 0 14px}
 #d3 .kwrap .preview{flex:1;height:auto;margin:0}
-#d3 .kwrap .preview .pv{height:80%}
+#d3 .kwrap .preview .pv{position:absolute;inset:10% 6%;height:auto}#d3 .kwrap .preview .pv svg{width:100%;height:100%}
 #d3 .kwrap .unl{position:absolute;top:12px;left:12px;margin:0}
 .wifi{border:3px solid var(--ink);border-radius:16px;background:#fff;margin:0 0 10px;overflow:hidden}
 .wtop{display:flex;gap:12px;align-items:center;padding:10px 14px}
@@ -523,7 +523,10 @@ const NAMES={cream:'Honey',white:'Polar',grey:'Grey',brown:'Brown',accessories:'
 function optRow(id,key,opts,mk){$(id).innerHTML=opts.map(o=>`<button class="ob" type="button" data-k="${key}" data-v="${o}" aria-pressed="${meP()[key]===o}" aria-label="${NAMES[o]||o}" title="${NAMES[o]||o}">${mk(o)}</button>`).join('')}
 const zoom=(svg,vb)=>svg.replace('viewBox="22 34 156 156"',`viewBox="${vb}"`);
 /* fit the preview's viewBox to the drawn bear so it sits centred and nothing is cut */
-function fitPrev(id,svg){const box=$(id);box.innerHTML=`<div class="pv">${svg}</div>`;const s=box.querySelector('svg'),vb=s.viewBox.baseVal,r=s.getBoundingClientRect();if(!r.height)return;const k=vb.height/r.height;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;s.querySelectorAll('*').forEach(n=>{if(n.closest('defs'))return;const b=n.getBoundingClientRect();if(!b.width&&!b.height)return;x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom)});if(x1<x0)return;const L=(x0-r.left)*k+vb.x,T=(y0-r.top)*k+vb.y,R=(x1-r.left)*k+vb.x,Bm=(y1-r.top)*k+vb.y,cx=100,hw=Math.max(cx-L,R-cx)+4;s.setAttribute('viewBox',`${(cx-hw).toFixed(1)} ${(T-4).toFixed(1)} ${(2*hw).toFixed(1)} ${(Bm-T+8).toFixed(1)}`);s.removeAttribute('width');s.removeAttribute('height')}
+function fitPrev(id,svg){const box=$(id);box.innerHTML=`<div class="pv">${svg}</div>`;const s=box.querySelector('svg');
+  /* frame the drawn bear in its own units (getBBox), so the result doesn't depend on how the browser sized the box (Safari) */
+  let b;try{b=s.getBBox()}catch(e){return}if(!b||!b.height)return;const cx=100,hw=Math.max(cx-b.x,b.x+b.width-cx)+4;
+  s.setAttribute('viewBox',`${(cx-hw).toFixed(1)} ${(b.y-4).toFixed(1)} ${(2*hw).toFixed(1)} ${(b.height+8).toFixed(1)}`);s.removeAttribute('width');s.removeAttribute('height');s.setAttribute('preserveAspectRatio','xMidYMid meet')}
 me.acc='none'; // no extras at this step: skill outfits dress the bear later (Dec 13)
 const BASE_OUTFIT='plain'; // a bare bear: no clothes until a skill unlocks an outfit
 function renderDress(){
