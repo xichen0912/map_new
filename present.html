@@ -16,6 +16,7 @@
            ?drive=1             no phones: click both phones on this screen with the mouse
            ?drive=B             phone A is a real phone, phone B is clicked here
            &offline=1           with drive: no message server, everything runs in this one browser
+           ?wall=1              also show the wall on this screen (left), phones on the right
    Keys: 1 one phone · 2 two phones · Q show QR codes · R reset the demo room (press twice) · F full screen */
 (function(){const q=new URLSearchParams(location.search);const r=(q.get('room')||'').replace(/[^a-z0-9_-]/gi,'').toLowerCase();
   if(!r||r==='jacobs-hall'){q.set('room','demo');history.replaceState(null,'','?'+q.toString())}})();
@@ -47,6 +48,13 @@ body{font:700 16px/1.35 Nunito,system-ui,sans-serif;color:#fff}
 /* one phone first (A, larger, centred); press 2 when it's time to meet and B slides in */
 .solo #pA{transform:translateX(156px) scale(1.08)}
 .solo #pB{transform:translateX(220px);opacity:0;pointer-events:none}
+/* phones only (default): the wall is on the other screen, so the two phones take the stage, bigger and centred */
+.nowall .wall,.nowall .wlab{display:none}
+.nowall .phones{left:548px;top:118px;width:824px;height:760px}
+.nowall .ph{width:352px}
+.nowall.solo #pA{transform:translateX(236px)}
+.nowall.solo #pB{transform:translateX(300px)}
+.nowall .steps{top:912px}
 .solo .who i.b{display:none}
 .ph .lab{position:static;align-self:stretch;text-align:center;margin-bottom:14px}
 .dev{position:relative;padding:10px;border-radius:46px;background:#141414;box-shadow:0 0 0 2px #2c2c2c,0 24px 60px rgba(0,0,0,.5)}
@@ -94,7 +102,7 @@ body.mouse .ctl{opacity:1}
     <div class="brand"><b>Berkeley Looks Out</b><span>Live demo</span></div>
   </div>
 
-  <div class="lab" style="left:56px;top:140px">The wall</div>
+  <div class="lab wlab" style="left:56px;top:140px">The wall</div>
   <div class="wall"><iframe id="wallF" title="The wall, live" tabindex="-1"></iframe></div>
 
   <div class="phones">
@@ -124,14 +132,15 @@ const pass=extra=>{const p=new URLSearchParams();p.set('room',ROOM);if(Q.get('br
 function fit(){const s=$('stage'),k=Math.min(innerWidth/1920,innerHeight/1080);s.style.transform=`scale(${k})`;s.style.left=(innerWidth-1920*k)/2+'px';s.style.top=(innerHeight-1080*k)/2+'px'}
 addEventListener('resize',fit);fit();
 
-$('wallF').src='bear-wall.html?'+pass({embed:1});
+const WALL=Q.has('wall');
+if(WALL)$('wallF').src='bear-wall.html?'+pass({embed:1});else $('stage').classList.add('nowall');
 $('capA').textContent=Q.get('a')||'';$('capB').textContent=Q.get('b')||'';
 
 /* phones */
 const PH={A:{w:390,h:844,ts:0,step:0},B:{w:390,h:844,ts:0,step:0}};
 /* which phones are clicked here instead of being real phones */
 const DV=(Q.get('drive')||'').toUpperCase(),DRIVE={A:Q.has('drive')&&DV!=='B',B:Q.has('drive')&&DV!=='A'};
-const SCR_W=276,SCR_H=600;   // screen box inside the bezel
+const SCR_W=WALL?276:332,SCR_H=WALL?600:720;   // screen box inside the bezel
 /* the frame always has a real phone's proportions (iPhone, 19.5:9). The browser's own height is shorter
    (Safari's address bar and toolbar take a slice), so the copy is laid out at the phone's width and a full-screen height */
 const PHONE_RATIO=852/393;
