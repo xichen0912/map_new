@@ -245,6 +245,7 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .askv .aown{margin:6px 0 -2px;font-size:13px;font-weight:800;color:var(--grey)}
 .askv #kOpts .aopt:not(:has(svg)):not([data-solo]){min-height:44px;border-width:2px;font-weight:800;color:var(--grey)}
 .askv #kOpts .aopt:not(:has(svg))[aria-pressed=true]{color:var(--ink)}
+.seewall{display:block;margin:6px auto 0;font-size:15px;color:var(--blue);font-weight:900}
 .askv .aopt.two{min-height:56px;padding:8px 14px}
 .askv .aopt.two b{display:block;font-size:16px;line-height:1.2}.askv .aopt.two small{display:block;font-size:13px;font-weight:800;color:var(--grey);line-height:1.25}
 .askv .aopt.t small{display:block;font-size:12px;font-weight:800;color:var(--grey)}
@@ -419,6 +420,7 @@ h1{font-size:30px;margin:0 0 10px}
     <h1 style="text-align:center;margin-top:16px">You’re on the wall!</h1>
     <div class="oncard"><div class="pad" id="d4bear"></div><div class="nm" id="d4name"></div><div class="sk" id="d4skills"></div></div>
     <p class="center">Look up at the screen.<br>Can you find yourself?</p>
+    <button class="link seewall" type="button" id="seeWall4">Not near the screen? See the wall</button>
     <div class="spacer"></div>
     <button class="btn" type="button" data-go="d8">Next</button>
   </section>
@@ -703,7 +705,7 @@ function renderHub(){
   $('outbox').innerHTML='';
   /* you */
   const on=onWall();
-  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Here till ~${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Edit</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
+  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Around till ~${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Edit</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
   /* people on the wall */
   const ids=Object.keys(others).filter(id=>isLive(others[id])).sort((a,b)=>(others[b].ts||0)-(others[a].ts||0));
   $('nearCount').textContent=ids.length?ids.length+(ids.length===1?' bear':' bears'):'';
@@ -860,6 +862,7 @@ function fitWall(){const b=$('wBox'),pn=$('wPan'),f=$('wFrame');if($('wallV').hi
   if(land){b.style.height='';pn.style.width='100%';const W=b.clientWidth,H=b.clientHeight,k=Math.min(W/1280,H/720);f.style.transform=`translate(${(W-1280*k)/2}px,${(H-720*k)/2}px) scale(${k})`;return}
   const W=b.clientWidth,PW=Math.round(W*2),k=PW/1280,H=Math.round(720*k);b.style.height=H+'px';pn.style.width=PW+'px';f.style.transform=`scale(${k})`;b.scrollLeft=(PW-W)/2}
 $('openWall').onclick=()=>{const q=new URLSearchParams(location.search);q.set('embed','1');$('wFrame').src='bear-wall.html?'+q.toString();$('wallV').hidden=false;fitWall()};
+$('seeWall4').onclick=()=>$('openWall').onclick();
 $('closeWall').onclick=()=>{$('wallV').hidden=true;$('wFrame').removeAttribute('src')};
 addEventListener('resize',fitWall);
 $('putMe').onclick=()=>{me.until=Date.now()+(me.stay||60)*60e3;me.help=0;store.set('me',me);publish();show('d4')};
