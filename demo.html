@@ -249,7 +249,14 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 #d4 .oncard{padding:14px 16px 16px;gap:4px;margin:4px 0 20px}
 #d4bear{position:relative;width:100%;height:calc((var(--pvh) - 6px) * .8);display:block}
 #d4bear .pv{position:absolute;inset:0;display:flex;justify-content:center}#d4bear .pv svg{width:100%;height:100%;display:block}
-#d4 .d4look{margin:0 0 auto;display:grid;justify-items:center;gap:4px;padding:0 0 20px}#d4 .oncard{margin-bottom:18px!important}#d4 .d4look .center{margin:0}#d4 .btn{margin-top:0}
+#d4 .d4look{margin:0 0 auto;display:grid;gap:14px;padding:0 0 16px}
+.wthumb{position:relative;display:block;width:100%;padding:0;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:#0b1424;box-shadow:0 4px 0 var(--ink);cursor:pointer;text-align:left}
+.wthumb .wtf{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden}
+.wthumb iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+.wthumb .wtl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:22px 14px 10px;background:linear-gradient(rgba(11,20,36,0),rgba(11,20,36,.85));color:#f5f3ee;font:800 14px Nunito,system-ui,sans-serif}
+.wthumb .wtl i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(253,181,21,.3)}
+.wthumb .wtl b{font-weight:800;opacity:.85}.wthumb .wtl u{margin-left:auto;font-weight:900;color:#fff;text-underline-offset:3px}
+@media (max-height:600px){.wthumb .wtf{aspect-ratio:auto;height:96px}}#d4 .oncard{margin-bottom:18px!important}#d4 .d4look .center{margin:0;font-size:18px}#d4 .btn{margin-top:0}
 .seewall{display:block;margin:0 auto;min-height:40px;font-size:15px;color:var(--blue);font-weight:900}
 .askv .aopt.two{min-height:56px;padding:8px 14px}
 .askv .aopt.two b{display:block;font-size:16px;line-height:1.2}.askv .aopt.two small{display:block;font-size:13px;font-weight:800;color:var(--grey);line-height:1.25}
@@ -425,7 +432,8 @@ h1{font-size:30px;margin:0 0 10px}
     <h1>You’re on the wall!</h1>
     <div class="oncard"><div class="pad" id="d4bear"></div><div class="nm" id="d4name"></div><div class="sk" id="d4skills"></div></div>
     <div class="d4look"><p class="center">Look up at the screen.<br>Can you find yourself?</p>
-    <button class="link seewall" type="button" id="seeWall4">Not near the screen? See the wall</button></div>
+    <button class="wthumb" type="button" id="seeWall4" aria-label="See the wall live"><span class="wtf" id="wThumb"><iframe id="wThumbF" title="The wall, live" tabindex="-1" aria-hidden="true"></iframe></span>
+      <span class="wtl"><i></i><b>Not near the screen?</b><u>See the wall</u></span></button></div>
     <button class="btn" type="button" data-go="d8">Next</button>
   </section>
 
@@ -503,7 +511,7 @@ const ORDER=['d1','g1','d2','d3','d4','d8'];
 /* back: remembers the screens you came through; after a reload it falls back to the usual previous step */
 const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',d4:'d3',d8:'d4'};
 let CUR=null;
-function show(id,back){{const pv=document.querySelector('section:not([hidden]) .preview');window.lastPvH=pv?pv.getBoundingClientRect().height:0}if(!back&&CUR&&CUR!==id)HIST.push(CUR);CUR=id;ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
+function show(id,back){if(id!=='d4'&&$('wThumbF'))$('wThumbF').removeAttribute('src');{const pv=document.querySelector('section:not([hidden]) .preview');window.lastPvH=pv?pv.getBoundingClientRect().height:0}if(!back&&CUR&&CUR!==id)HIST.push(CUR);CUR=id;ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
 function goBack(){let t=HIST.pop();while(t&&t===CUR)t=HIST.pop();show(t||PREV[CUR]||'d1',true)}
 const BACK_ICON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ORDER.filter(id=>id!=='d1').forEach(id=>{const sec=$(id);let bar=sec.querySelector('.tut');
@@ -518,7 +526,7 @@ const R={
   d2(){ renderDress();$('nick').value=me.n;growPv($('preview'))},
   d3(){ renderTiles();growPv(document.querySelector('#d3 .kwrap'))},
   d4(){ const skills=me.k.filter(k=>k!=='other');
-    fitPrev('d4bear',pic(meP({skills:skills.slice(0,2)}),170,1));$('d4name').textContent=me.n;
+    fitPrev('d4bear',pic(meP({skills:skills.slice(0,2)}),170,1));loadThumb();$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('')},
   hand(){
     $('ced').innerHTML=CED.map((c,i)=>`<button type="button" data-ced="${i}"><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#141414" stroke-width="2"/>${c.ic}</svg><span><b>${c.t}</b><small>${c.w}</small></span><i aria-hidden="true">›</i></button>`).join('')},
@@ -872,6 +880,10 @@ function fitWall(){const b=$('wBox'),pn=$('wPan'),f=$('wFrame');if($('wallV').hi
   const W=b.clientWidth,PW=Math.round(W*2),k=PW/1280,H=Math.round(720*k);b.style.height=H+'px';pn.style.width=PW+'px';f.style.transform=`scale(${k})`;b.scrollLeft=(PW-W)/2}
 $('openWall').onclick=()=>{const q=new URLSearchParams(location.search);q.set('embed','1');$('wFrame').src='bear-wall.html?'+q.toString();$('wallV').hidden=false;fitWall()};
 $('seeWall4').onclick=()=>$('openWall').onclick();
+/* a small live view of the wall on 'You're on the wall', for anyone who can't see the projection */
+function loadThumb(){const f=$('wThumbF'),q=new URLSearchParams(location.search);q.set('embed','1');const u='bear-wall.html?'+q.toString();if(f.getAttribute('src')!==u)f.src=u;fitThumb()}
+function fitThumb(){const b=$('wThumb');if(!b||!b.clientWidth)return;$('wThumbF').style.transform=`scale(${b.clientWidth/1280})`}
+addEventListener('resize',fitThumb);
 $('closeWall').onclick=()=>{$('wallV').hidden=true;$('wFrame').removeAttribute('src')};
 addEventListener('resize',fitWall);
 $('putMe').onclick=()=>{me.until=Date.now()+(me.stay||60)*60e3;me.help=0;store.set('me',me);publish();show('d4')};
