@@ -324,8 +324,7 @@ h1{font-size:30px;margin:0 0 10px}
 .whint{margin:14px 4px auto;font-size:14px;font-weight:700;color:rgba(245,243,238,.7);text-align:center}
 @media (orientation:landscape){.wallv{padding:10px}.whd{position:absolute;top:14px;right:14px;z-index:2;margin:0}.whd>div{display:none}.wbox{flex:1;border-radius:10px;margin:0;overflow:hidden}.whint{display:none}}
 /* Make your bear: the bear is the hero, filling the middle; choices sit low, right above Next (Dec 13) */
-#d2 .preview{flex:none;height:var(--pvh);min-height:0;margin:4px 0 16px}
-#d2 .opt:has(#oFace){margin-top:auto}
+#d2 .preview{flex:1;height:auto;min-height:var(--pvh);margin:4px 0 16px}
 #d2 .preview .pv{position:absolute;inset:9% 6%;height:auto}#d2 .preview .pv svg{width:100%;height:100%}
 #d2 .optrow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:visible;padding:0}
 #d2 .ob{width:auto;height:auto;aspect-ratio:1}
@@ -500,7 +499,7 @@ const ORDER=['d1','g1','d2','d3','d4','d8'];
 /* back: remembers the screens you came through; after a reload it falls back to the usual previous step */
 const HIST=[],PREV={g1:'d1',d2:'g1',d3:'d2',d4:'d3',d8:'d4'};
 let CUR=null;
-function show(id,back){if(!back&&CUR&&CUR!==id)HIST.push(CUR);CUR=id;ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
+function show(id,back){{const pv=document.querySelector('section:not([hidden]) .preview');window.lastPvH=pv?pv.getBoundingClientRect().height:0}if(!back&&CUR&&CUR!==id)HIST.push(CUR);CUR=id;ORDER.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);store.set('screen',id);if(R[id])R[id]()}
 function goBack(){let t=HIST.pop();while(t&&t===CUR)t=HIST.pop();show(t||PREV[CUR]||'d1',true)}
 const BACK_ICON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ORDER.filter(id=>id!=='d1').forEach(id=>{const sec=$(id);let bar=sec.querySelector('.tut');
@@ -512,8 +511,8 @@ document.querySelectorAll('.dots').forEach(d=>{const n=+d.dataset.step;d.innerHT
 document.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>show('d8'));
 const R={
   d1(){ $('scene1').innerHTML=`<svg class="tree" viewBox="0 0 120 170"><rect x="52" y="90" width="16" height="80" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="60" cy="58" r="50" fill="#6f9f6a" stroke="#141414" stroke-width="3"/><circle cx="85" cy="40" r="24" fill="#6f9f6a" stroke="#141414" stroke-width="3"/></svg><div class="ring"></div><span class="b" style="left:6%">${pic({kit:['firstaid'],face:'happy'},150,1)}</span><span class="b" style="left:50%;margin-left:-58px;bottom:12px">${pic({kit:[],face:'smile',acc:'hardhat'},210)}</span><span class="b" style="right:6%">${pic({kit:['tools'],face:'wink'},150,1)}</span>`},
-  d2(){ renderDress();$('nick').value=me.n},
-  d3(){ renderTiles()},
+  d2(){ renderDress();$('nick').value=me.n;growPv($('preview'))},
+  d3(){ renderTiles();growPv(document.querySelector('#d3 .kwrap'))},
   d4(){ const skills=me.k.filter(k=>k!=='other');
     $('d4bear').innerHTML=pic(meP({skills:skills.slice(0,2)}),170,1);$('d4name').textContent=me.n;
     $('d4skills').innerHTML=[...me.k.filter(k=>k!=='other').map(k=>`<span><svg viewBox="-14 -14 28 28">${(TILES.find(t=>t.id===k)||{}).ic||''}</svg>${LABEL[k]}</span>`),...me.ownOn.map(o=>`<span>${esc(o)}</span>`)].join('')},
@@ -541,6 +540,12 @@ function fitPrev(id,svg){const box=$(id);box.innerHTML=`<div class="pv">${svg}</
   if(b)b={x:b.x,y:b.y,width:b.r-b.x,height:b.bt-b.y};else{try{b=s.getBBox()}catch(e){return}}if(!b||!b.height)return;const cx=100,hw=Math.max(cx-b.x,b.x+b.width-cx)+4;
   s.setAttribute('viewBox',`${(cx-hw).toFixed(1)} ${(b.y-4).toFixed(1)} ${(2*hw).toFixed(1)} ${(b.height+8).toFixed(1)}`);s.removeAttribute('width');s.removeAttribute('height');s.setAttribute('preserveAspectRatio','xMidYMid meet')}
 me.acc='none'; // no extras at this step: skill outfits dress the bear later (Dec 13)
+/* the bear box is tall on Make your bear and shorter on What can you share: ease between the two instead of snapping */
+function growPv(el){const h0=window.lastPvH;if(!el||!h0)return;const h1=el.getBoundingClientRect().height;if(!h1||Math.abs(h1-h0)<2)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  el.style.transition='none';el.style.flex='none';el.style.height=h0+'px';void el.offsetHeight;
+  el.style.transition='height .35s cubic-bezier(.2,.8,.2,1)';el.style.height=h1+'px';
+  const done=()=>{el.style.transition='';el.style.height='';el.style.flex='';el.removeEventListener('transitionend',done)};el.addEventListener('transitionend',done);setTimeout(done,500)}
 const BASE_OUTFIT='plain'; // a bare bear: no clothes until a skill unlocks an outfit
 function renderDress(){
   fitPrev('preview',pic(meP({outfit:BASE_OUTFIT}),210));
