@@ -655,17 +655,20 @@ function seedLily(){if(store.get('lilyDone')||incoming[LILY])return;const t=Date
   incoming[LILY]=store.get('lily')||{demo:1,id:'lily'+(me.id||'').slice(0,6)+t.toString(36),from:{n:'Lily',k:['fixit'],bear:{a:'hardhat',c:'cream',f:'smile'}},kind:'bike',note:'Flat tire in the Wurster lobby',status:'pending',by:'from',at:t,ts:t}}
 function renderHub(){
   const now=Date.now();seedLily();
+  /* the sample request never goes stale: if its time passed unanswered, she asks again for now */
+  {const l=incoming[LILY];if(l&&l.demo&&stale(l)&&l.by==='from'){l.at=now;l.ts=now;store.set('lily',l)}}
   /* requests to me (I help) */
   const inItems=Object.entries(incoming).map(([fid,r])=>({r,act:(r.status==='pending'&&r.by===ROLE_OUT)||r.status==='confirmed'||r.status==='otw',html:(()=>{
     const nm=esc((r.from&&r.from.n)||'Someone'),what=esc(skLabel(r.kind,r.from));
     if(r.status==='cancelled')return card(cancelTitle(nm,r),whoRow(r.from,`${what}, cancelled`)+acts(sb('OK',`data-ok-in="${fid}"`,1)));
+    /* an ask whose time has passed is gone: nothing left to act on */
+    if(r.status==='pending'&&r.by===ROLE_OUT&&stale(r))return '';
     if(r.status==='pending'&&r.by===ROLE_OUT)return card(r.demo?'Someone needs a hand':'Request for you',whoRow(r.from,`${nm} needs help with ${what}`)+(r.note?`<div class="note">“${esc(r.note)}”</div>`:'')
-      +(stale(r)?`<p class="hint">The time ${nm} asked for has passed. Pick a new one.</p>`:meetBox(r))+acts(sb('Pick a place',`data-reply="${fid}"`),sb('Can’t help',`data-cancel-in="${fid}"`,1)));
+      +meetBox(r)+acts(sb('Pick a place',`data-reply="${fid}"`),sb('Can’t help',`data-cancel-in="${fid}"`,1)));
     if(r.status==='pending')return card(`Waiting for ${nm}`,whoRow(r.from,`You suggested ${whenTxt(r.at)}`)+meetBox(r)+acts(sb('Cancel',`data-cancel-in="${fid}"`,1)));
     /* confirmed / on the way */
     return card(r.status==='otw'?`${nm} is on the way`:'Confirmed',whoRow(r.from,`Help ${nm} with ${what}`)+meetBox(r)+acts(sb('Done',`data-done-in="${fid}"`),sb('Can’t make it',`data-cancel-in="${fid}"`,1)));
   })()}));
-  $('forYouHd').hidden=!Object.keys(incoming).length&&!Object.keys(outgoing).length;
   /* my requests (I ask) */
   const outItems=Object.entries(outgoing).map(([tid,r])=>({r,act:(r.status==='pending'&&r.by===ROLE_IN)||r.status==='confirmed'||r.status==='otw',html:(()=>{
     const who=esc((r.to&&r.to.n)||'They'),what=esc(skLabel(r.kind,others[tid])),gone=r.status!=='cancelled'&&up&&Date.now()-(window.upAt||0)>5000&&!isLive(others[tid]);
@@ -681,6 +684,7 @@ function renderHub(){
   /* one list for everything I'm involved in: urgent first, then what needs me, then soonest */
   const urg=x=>x.r.urgent&&x.r.status!=='cancelled'?0:1;
   const items=[...inItems,...outItems].filter(x=>x.html).sort((a,b)=>urg(a)-urg(b)||(b.act-a.act)||((a.r.at||a.r.ts||0)-(b.r.at||b.r.ts||0)));
+  $('forYouHd').hidden=!items.length;
   $('inbox').innerHTML=items.map(x=>urg(x)?x.html:x.html.replace('<div class="req in"><div class="k">','<div class="req in urgent"><div class="k"><span class="urg">Urgent</span>')).join('');
   $('outbox').innerHTML='';
   /* you */
