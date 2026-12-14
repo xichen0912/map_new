@@ -621,7 +621,7 @@ function renderHub(){
   $('outbox').innerHTML='';
   /* you */
   const on=onWall();
-  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Until ${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Edit</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
+  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Here till ~${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Edit</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
   /* people on the wall */
   const ids=Object.keys(others).filter(id=>isLive(others[id])).sort((a,b)=>(others[b].ts||0)-(others[a].ts||0));
   $('nearCount').textContent=ids.length?ids.length+(ids.length===1?' bear':' bears'):'';
@@ -658,12 +658,13 @@ $('d8').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.da
    5 min before an agreed meeting: still on? */
 const asked=new Set();
 function checkIns(){if(!onWall()&&!me.until)return;const now=Date.now();if(!$('sheet2').hidden)return;
-  if(me.until&&me.until<=now){leaveWall();if(!$('d8').hidden)renderHub();$('toastT').textContent='You’re off the wall';$('toastS').textContent='Your time ran out. Tap Show me to come back.';$('toast').hidden=false;setTimeout(()=>{$('toast').hidden=true},5000);return}
+  if(me.until&&me.until<=now){leaveWall();if(!$('d8').hidden)renderHub();$('toastT').textContent='Looks like you’ve left Wurster';$('toastS').textContent='Your bear headed home. Tap Show me when you’re back.';$('toast').hidden=false;setTimeout(()=>{$('toast').hidden=true},5000);return}
   const k='stay'+me.until;
-  if(me.until-now<=10*60e3&&!asked.has(k)){asked.add(k);nudge('Still around?','Your time ends at '+hhmm(me.until));
-    openSheet2(sheetHd('Still around?')+`<p class="small">You’re available until ${hhmm(me.until)}. If you leave, people waiting on you will be told.</p><div class="acts2"><button class="btn" type="button" id="more30">I’m here 30 min more</button><button class="btn ghost" type="button" id="goNow">I’m leaving</button></div>`,s=>{
-      s.querySelector('[data-x]').onclick=closeSheet2;
-      s.querySelector('#more30').onclick=()=>{me.until=Math.max(me.until,Date.now())+30*60e3;store.set('me',me);publish();closeSheet2();if(!$('d8').hidden)renderHub()};
+  if(me.until-now<=10*60e3&&!asked.has(k)){asked.add(k);nudge('Still in Wurster','Your bear stays up while you’re on Berkeley Wi-Fi');
+    const keep=()=>{me.until=Math.max(me.until,Date.now())+30*60e3;store.set('me',me);publish();closeSheet2();if(!$('d8').hidden)renderHub()};
+    openSheet2(sheetHd('Still in Wurster')+`<p class="small">You said about ${hhmm(me.until)}, but you’re still on Berkeley Wi-Fi, so your bear stays up. Nothing to do. When you leave the building it heads home and anyone waiting on you is told.</p><div class="acts2"><button class="btn" type="button" id="more30">Got it</button><button class="btn ghost" type="button" id="goNow">Take me off now</button></div>`,s=>{
+      s.querySelector('[data-x]').onclick=keep;
+      s.querySelector('#more30').onclick=keep;
       s.querySelector('#goNow').onclick=()=>{closeSheet2();leaveWall();show('d1')}});return}
   for(const [fid,r] of Object.entries(incoming)){if(r.status!=='confirmed'||!r.at)continue;const kk='meet'+fid+r.at;
     if(r.at-now<=5*60e3&&r.at-now>-5*60e3&&!asked.has(kk)){asked.add(kk);const nm=esc((r.from&&r.from.n)||'They');nudge('Still on with '+nm+'?','At '+hhmm(r.at));
