@@ -181,8 +181,11 @@ function reset(){
   if(!armed){armed=setTimeout(()=>{armed=0;btn.classList.remove('arm');btn.textContent='Reset demo (R)'},3000);btn.classList.add('arm');btn.textContent='Press again to reset';toast('Press R again to reset room “'+ROOM+'”');return}
   clearTimeout(armed);armed=0;btn.classList.remove('arm');btn.textContent='Reset demo (R)';
   /* phones in this room clear their own data and reload; then everything left on the wall is cleared */
-  BLO.pub('ctl/reset',{ts:Date.now()},false);
+  /* a new reset id, kept on the broker: open phones start over now, closed ones the next time they open */
+  BLO.send('ctl/epoch',{id:Math.random().toString(36).slice(2,10),ts:Date.now()});
   const n=held.size;[...held].forEach(rel=>BLO.send(rel,null));held.clear();
+  /* and the last screen each phone left behind */
+  ['A','B'].forEach(as=>BLO.send('mirror/'+as+'/s',null));
   ['A','B'].forEach(as=>{PH[as].step=0});drawSteps();phones(1);
   toast(n?`Cleared ${n} item${n===1?'':'s'} · phones are starting over`:'Phones are starting over');
 }

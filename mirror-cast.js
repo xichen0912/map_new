@@ -73,12 +73,23 @@
     BLO.pub(T + 't', {x:Math.round(e.clientX), y:Math.round(e.clientY), ts:Date.now()}, false);
   }, true);
 
-  /* "Reset demo" on the presentation screen: start this phone over (demo rooms only) */
+  /* "Reset demo" on the presentation screen sets a new reset id (kept on the broker).
+     A phone whose saved id differs starts over: right away if it is open, or the next time it is opened,
+     even if its tab was closed during the reset (demo rooms only). */
+  var EK = 'blo-demo2-epoch';
   BLO.on('ctl/', function(rel, d){
-    if (rel !== 'ctl/reset' || !d) return; // not retained, so only phones open right now get it
-    if (BLO.ROOM === 'jacobs-hall') return;
-    try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('blo-demo2-') === 0) localStorage.removeItem(k); }); } catch(e){}
+    if (rel !== 'ctl/epoch' || !d || !d.id || BLO.ROOM === 'jacobs-hall') return;
+    var mine = null; try { mine = localStorage.getItem(EK); } catch(e){}
+    if (mine === d.id) return;
+    var had = false, old = null;
+    try {
+      old = JSON.parse(localStorage.getItem('blo-demo2-me') || 'null');
+      Object.keys(localStorage).forEach(function(k){ if (k.indexOf('blo-demo2-') === 0){ if (k !== EK) had = true; localStorage.removeItem(k); } });
+      localStorage.setItem(EK, d.id);
+    } catch(e){}
+    if (!had) return;                                   // a fresh phone: nothing to clear
+    if (old && old.id) BLO.publish(old.id, null);         // take the old bear off the wall, in case it just reappeared
     BLO.pub(T + 's', null, true);
-    setTimeout(function(){ location.reload(); }, 300);
+    setTimeout(function(){ location.reload(); }, 400);
   });
 })();
