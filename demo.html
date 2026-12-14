@@ -525,7 +525,11 @@ const zoom=(svg,vb)=>svg.replace('viewBox="22 34 156 156"',`viewBox="${vb}"`);
 /* fit the preview's viewBox to the drawn bear so it sits centred and nothing is cut */
 function fitPrev(id,svg){const box=$(id);box.innerHTML=`<div class="pv">${svg}</div>`;const s=box.querySelector('svg');
   /* frame the drawn bear in its own units (getBBox), so the result doesn't depend on how the browser sized the box (Safari) */
-  let b;try{b=s.getBBox()}catch(e){return}if(!b||!b.height)return;const cx=100,hw=Math.max(cx-b.x,b.x+b.width-cx)+4;
+  /* the bears are sticker images in a translate+scale group: work their box out from the attributes (Safari's getBBox came back short) */
+  let b=null;s.querySelectorAll('image').forEach(im=>{const m=/translate\(([-\d.]+)[ ,]+([-\d.]+)\)\s*scale\(([-\d.]+)\)/.exec((im.parentNode.getAttribute&&im.parentNode.getAttribute('transform'))||'');
+    const k=m?+m[3]:1,x=(m?+m[1]:0)+k*(+im.getAttribute('x')||0),y=(m?+m[2]:0)+k*(+im.getAttribute('y')||0),w=k*(+im.getAttribute('width')||0),h=k*(+im.getAttribute('height')||0);if(!w||!h)return;
+    b=b?{x:Math.min(b.x,x),y:Math.min(b.y,y),r:Math.max(b.r,x+w),bt:Math.max(b.bt,y+h)}:{x,y,r:x+w,bt:y+h}});
+  if(b)b={x:b.x,y:b.y,width:b.r-b.x,height:b.bt-b.y};else{try{b=s.getBBox()}catch(e){return}}if(!b||!b.height)return;const cx=100,hw=Math.max(cx-b.x,b.x+b.width-cx)+4;
   s.setAttribute('viewBox',`${(cx-hw).toFixed(1)} ${(b.y-4).toFixed(1)} ${(2*hw).toFixed(1)} ${(b.height+8).toFixed(1)}`);s.removeAttribute('width');s.removeAttribute('height');s.setAttribute('preserveAspectRatio','xMidYMid meet')}
 me.acc='none'; // no extras at this step: skill outfits dress the bear later (Dec 13)
 const BASE_OUTFIT='plain'; // a bare bear: no clothes until a skill unlocks an outfit
