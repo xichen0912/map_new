@@ -36,9 +36,11 @@ html,body{pointer-events:none!important;scrollbar-width:none}
     d.head.querySelectorAll('style').forEach(n=>document.head.insertBefore(document.importNode(n,true),ms));
   }).catch(()=>{});
 
-  let lastSeq=-1,lastTs=0,pending=null,busy=false;
+  let lastSeq=-1,lastTs=0,pending=null,busy=false,shown=null;
+  /* the presentation screen asks for this when a hidden phone is revealed: scroll again now that it has a size */
+  addEventListener('message',e=>{if(e.data&&e.data.blo==='reapply'&&shown)requestAnimationFrame(()=>apply(shown))});
   function apply(st){
-    if(!st||!st.html)return;
+    if(!st||!st.html)return;shown=st;
     document.documentElement.className=(st.cls||'')+' mirror';
     document.body.className=st.bcls||'';
     morphdom(document.body,'<body>'+st.html+'</body>',{childrenOnly:true});
