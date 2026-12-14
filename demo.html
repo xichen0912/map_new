@@ -242,6 +242,9 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .askv .aopt[aria-pressed=true]{background:var(--gold-soft);border-color:var(--gold)}
 .askv .aopt[aria-pressed=true] .rd{border:6px solid var(--ink);background:#fff}
 .askv .aopt[data-solo]{border:0;background:var(--paper);cursor:default}
+.askv .aown{margin:6px 0 -2px;font-size:13px;font-weight:800;color:var(--grey)}
+.askv .aopt:not(:has(svg)):not([data-solo]){min-height:44px;border-width:2px;font-weight:800;color:var(--grey)}
+.askv .aopt:not(:has(svg))[aria-pressed=true]{color:var(--ink)}
 .askv .atimes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .askv .aopt.t{justify-content:center;padding:8px 4px;white-space:nowrap}
 .askv .anow{display:flex;align-items:baseline;gap:10px;margin:0;padding:12px 14px;border-radius:14px;background:var(--paper)}
@@ -752,11 +755,11 @@ const availTxt=(nm,until)=>until?`${nm} is around until ${hhmm(until)}`:`${nm} d
 const isPre=k=>k!=='other'&&!!((ALL.find(s=>s.id===k)||{}).label||LABEL[k]);
 function openAsk(id,d){if(!d||!isLive(d))return;const pre=d.k.filter(isPre),own=d.k.filter(k=>!isPre(k)),ks=[...pre,...own];let kind=ks[0];const S=slots(d.until);let at=0;
   const nm=esc(d.n||'them'),one=ks.length===1;
-  const opt=k=>`<button class="aopt" type="button" data-k="${k}" ${one?' data-solo':''} aria-pressed="${!one&&k===kind}">${isPre(k)?skIcon(k):'<span class="q">“</span>'}<span>${esc(skLabel(k,d))}</span>${one?'':'<i class="rd"></i>'}</button>`;
+  const opt=k=>`<button class="aopt" type="button" data-k="${k}" ${one?' data-solo':''} aria-pressed="${!one&&k===kind}">${isPre(k)?skIcon(k):''}<span>${esc(skLabel(k,d))}</span>${one?'':'<i class="rd"></i>'}</button>`;
   openSheet2(`<div class="askv">
     <div class="ahd"><span class="pic">${ava(bearOf(d),44)}</span><div><h2 id="s2T">Ask ${nm}</h2><span>${d.until?'Around until '+hhmm(d.until):'Here now · no end time set'}</span></div><button class="x" type="button" data-x aria-label="Close">×</button></div>
-    <p class="asec">${one?'Can help with':'What do you need?'}</p>
-    <div class="aopts" id="kOpts">${ks.map(opt).join('')}</div>
+    <p class="asec">Here’s how ${nm} can help</p>
+    <div class="aopts" id="kOpts">${pre.map(opt).join('')}${own.length?`<p class="aown">${pre.length?'Also, in their own words':'In their own words'}</p>${own.map(opt).join('')}`:''}</div>
     <button type="button" class="tip" id="askHint" hidden></button>
     <p class="asec">When</p>
     ${S.length>1?`<div class="atimes" id="tOpts">${S.map((x,i)=>`<button class="aopt t" type="button" data-i="${i}" aria-pressed="${i===0}">${x.l}</button>`).join('')}</div>`:`<p class="anow"><b>Now</b><span>no later times without an end time</span></p>`}
