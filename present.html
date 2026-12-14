@@ -120,10 +120,13 @@ $('capA').textContent=Q.get('a')||'';$('capB').textContent=Q.get('b')||'';
 
 /* phones */
 const PH={A:{w:390,h:844,ts:0,step:0},B:{w:390,h:844,ts:0,step:0}};
-const SCR_W=276,SCR_H=600;
-function size(as){const p=PH[as],k=Math.min(SCR_W/p.w,SCR_H/p.h),s=$('s'+as),f=$('f'+as);
-  s.style.width=Math.round(p.w*k)+'px';s.style.height=Math.round(p.h*k)+'px';
-  f.style.width=p.w+'px';f.style.height=p.h+'px';f.style.transform=`scale(${k})`}
+const SCR_W=276,SCR_H=600;   // screen box inside the bezel
+/* the frame always has a real phone's proportions (iPhone, 19.5:9). The browser's own height is shorter
+   (Safari's address bar and toolbar take a slice), so the copy is laid out at the phone's width and a full-screen height */
+const PHONE_RATIO=852/393;
+function size(as){const p=PH[as],h=Math.max(p.h,Math.round(p.w*PHONE_RATIO)),k=Math.min(SCR_W/p.w,SCR_H/h),s=$('s'+as),f=$('f'+as);
+  s.style.width=Math.round(p.w*k)+'px';s.style.height=Math.round(h*k)+'px';
+  f.style.width=p.w+'px';f.style.height=h+'px';f.style.transform=`scale(${k})`}
 function qr(as){const u=new URL('demo.html?'+pass({as}),location.href).href;let svg='';
   try{const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;svg=`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><path d="${d}" fill="#141414"/></svg>`}catch(e){}
   $('q'+as).innerHTML=`<b>Scan with phone ${as}</b>${svg}<small>${u}</small>`}
