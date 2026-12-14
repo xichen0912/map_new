@@ -708,7 +708,7 @@ function renderHub(){
     if(r.status==='cancelled')return card(cancelTitle(nm,r),whoRow(r.from,`${what}, cancelled`)+acts(sb('OK',`data-ok-in="${fid}"`,1)));
     /* an ask whose time has passed is gone: nothing left to act on */
     if(r.status==='pending'&&r.by===ROLE_OUT&&stale(r))return '';
-    if(r.status==='pending'&&r.by===ROLE_OUT)return card(r.demo?(me.k.includes(r.kind)?'Matches your skills':'Someone needs a hand'):'Asked you',whoRow(r.from,`${nm} needs ${NEED[r.kind]||'help with '+what}`)+(r.note?`<div class="note">“${esc(r.note)}”</div>`:'')
+    if(r.status==='pending'&&r.by===ROLE_OUT)return card(r.demo?(me.k.includes(r.kind)?'Matches your skills':'General request'):'Asked you',whoRow(r.from,`${nm} needs ${NEED[r.kind]||'help with '+what}`)+(r.note?`<div class="note">“${esc(r.note)}”</div>`:'')
       +meetBox(r)+acts(sb('Pick a place',`data-reply="${fid}"`),sb('Can’t help',`data-cancel-in="${fid}"`,1)));
     if(r.status==='pending')return card(`Waiting for ${nm}`,whoRow(r.from,`You suggested ${whenTxt(r.at)}`)+meetBox(r)+acts(sb('Cancel',`data-cancel-in="${fid}"`,1)));
     /* confirmed / on the way */
