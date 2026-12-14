@@ -260,6 +260,22 @@ h1{font-size:30px;margin:0 0 10px}
 .nick input{padding:10px 0;font-size:18px}
 .grid3{gap:8px;margin:0 0 10px}
 .tile{padding:10px 4px 8px}
+/* See the wall from the phone (Dec 13) */
+.hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.hrow h1{margin-bottom:10px}
+.mapbtn{flex:none;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 11px;margin-top:-2px;border:3px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 3px 0 var(--ink);font:900 15px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.mapbtn svg{width:22px;height:22px}.mapbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.wallv{position:fixed;inset:0;z-index:60;background:#0b1424;display:flex;flex-direction:column;color:#f5f3ee;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.wallv[hidden]{display:none}
+.whd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 14px}
+.whd h2{margin:0;font:900 22px Nunito,system-ui,sans-serif}
+.whd span{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:rgba(245,243,238,.7)}
+.whd i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(253,181,21,.25)}
+.wallv .x{width:44px;height:44px;border-radius:50%;border:2px solid rgba(245,243,238,.5);background:none;color:#f5f3ee;font-size:26px;line-height:1;cursor:pointer}
+.wbox{position:relative;width:100%;border-radius:14px;overflow-x:auto;overflow-y:hidden;background:#0b1424;flex:none;margin:auto 0 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}.wbox::-webkit-scrollbar{display:none}
+.wpan{position:relative;height:100%}
+.wbox iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+.whint{margin:14px 4px auto;font-size:14px;font-weight:700;color:rgba(245,243,238,.7);text-align:center}
+@media (orientation:landscape){.wallv{padding:10px}.whd{position:absolute;top:14px;right:14px;z-index:2;margin:0}.whd>div{display:none}.wbox{flex:1;border-radius:10px;margin:0;overflow:hidden}.whint{display:none}}
 /* Make your bear: the bear is the hero, filling the middle; choices sit low, right above Next (Dec 13) */
 #d2 .preview{flex:1;height:auto;min-height:220px;margin:4px 0 16px}
 #d2 .preview .pv{height:80%}
@@ -364,7 +380,7 @@ h1{font-size:30px;margin:0 0 10px}
   <!-- D8 · Help nearby: ask someone, accept a request, agree where to meet -->
   <section id="d8" hidden>
     <p class="kick">Berkeley Looks Out</p>
-    <h1>Help nearby</h1>
+    <div class="hrow"><h1>Help nearby</h1><button class="mapbtn" type="button" id="openWall" aria-label="See the wall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 4v13.5M15.5 6.5V20" stroke="currentColor" stroke-width="2.2"/></svg><span>Wall</span></button></div>
     <p class="lead" style="margin-bottom:6px">Ask someone on the wall, or answer when someone asks you.</p>
     <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="What do you need? e.g. flat tire" autocomplete="off" aria-label="Search for help"><button type="button" id="qx" aria-label="Clear" hidden>×</button></div>
     <div class="sec first" id="cedHd"><span>Free to use in Wurster</span><span></span></div>
@@ -380,6 +396,13 @@ h1{font-size:30px;margin:0 0 10px}
     <button class="link" type="button" id="leave3">Take me off the wall</button>
   </section>
 </main>
+
+<!-- the wall, live, for anyone who can't see the projection (in class, elsewhere in Wurster) -->
+<div class="wallv" id="wallV" hidden role="dialog" aria-modal="true" aria-labelledby="wallT">
+  <div class="whd"><div><h2 id="wallT">The wall</h2><span><i></i>Live in Wurster</span></div><button class="x" type="button" id="closeWall" aria-label="Close">×</button></div>
+  <div class="wbox" id="wBox"><div class="wpan" id="wPan"><iframe id="wFrame" title="The wall, live" tabindex="-1"></iframe></div></div>
+  <p class="whint">Drag to look around, or turn your phone sideways to see it all</p>
+</div>
 
 <div class="dim" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
   <div class="grab"></div>
@@ -745,6 +768,14 @@ function openStay(live=true){const last=live?Math.max(0,...Object.values(incomin
     s.querySelector('#saveStay').onclick=()=>{me.stay=opts[sel].m;if(live){me.until=opts[sel].t;publish()}store.set('me',me);closeSheet2();if(live)renderHub();else renderStay()};
   })}
 
+/* the wall in a phone-sized frame: render the projection at 1280×720 and scale it to fit */
+/* portrait: twice the phone's width, so bears are readable; drag sideways, starts on the centre */
+function fitWall(){const b=$('wBox'),pn=$('wPan'),f=$('wFrame');if($('wallV').hidden)return;const land=innerWidth>innerHeight;
+  if(land){b.style.height='';pn.style.width='100%';const W=b.clientWidth,H=b.clientHeight,k=Math.min(W/1280,H/720);f.style.transform=`translate(${(W-1280*k)/2}px,${(H-720*k)/2}px) scale(${k})`;return}
+  const W=b.clientWidth,PW=Math.round(W*2),k=PW/1280,H=Math.round(720*k);b.style.height=H+'px';pn.style.width=PW+'px';f.style.transform=`scale(${k})`;b.scrollLeft=(PW-W)/2}
+$('openWall').onclick=()=>{const q=new URLSearchParams(location.search);q.set('embed','1');$('wFrame').src='bear-wall.html?'+q.toString();$('wallV').hidden=false;fitWall()};
+$('closeWall').onclick=()=>{$('wallV').hidden=true;$('wFrame').removeAttribute('src')};
+addEventListener('resize',fitWall);
 $('putMe').onclick=()=>{me.until=Date.now()+(me.stay||60)*60e3;me.help=0;store.set('me',me);publish();show('d4')};
 $('toast').onclick=()=>{$('toast').hidden=true;if(!$('toastT').textContent.startsWith('+1'))show('d8')};
 $('leave3').onclick=()=>{leaveWall();show('d1')};
