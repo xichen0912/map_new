@@ -260,6 +260,14 @@ h1{font-size:30px;margin:0 0 10px}
 .nick input{padding:10px 0;font-size:18px}
 .grid3{gap:8px;margin:0 0 10px}
 .tile{padding:10px 4px 8px}
+/* Make your bear: the bear is the hero, filling the middle; choices sit low, right above Next (Dec 13) */
+#d2 .preview{flex:1;height:auto;min-height:220px;margin:4px 0 16px}
+#d2 .preview .pv{height:80%}
+#d2 .optrow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:visible;padding:0}
+#d2 .ob{width:auto;height:auto;aspect-ratio:1}
+#d2 .opt{margin-bottom:10px}
+#d2 .nick{margin:4px 0 16px}
+#d2 .btn{margin-top:0}
 .rules{gap:8px}
 .rule{font-size:15px}
 .rule i{width:32px;height:32px;font-size:15px}
@@ -304,9 +312,7 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="preview" id="preview"></div>
     <div class="opt"><label class="f">Face</label><div class="optrow" id="oFace"></div></div>
     <div class="opt"><label class="f">Color</label><div class="optrow" id="oColor"></div></div>
-    <div class="opt"><label class="f">Extra</label><div class="optrow" id="oAcc"></div></div>
     <div class="nick"><input id="nick" maxlength="14" autocomplete="nickname" aria-label="Nickname"><span aria-hidden="true">Edit</span></div>
-    <div class="spacer"></div>
     <button class="btn" type="button" id="toD3">Next</button>
   </section>
 
@@ -436,12 +442,12 @@ function optRow(id,key,opts,mk){$(id).innerHTML=opts.map(o=>`<button class="ob" 
 const zoom=(svg,vb)=>svg.replace('viewBox="22 34 156 156"',`viewBox="${vb}"`);
 /* fit the preview's viewBox to the drawn bear so it sits centred and nothing is cut */
 function fitPrev(id,svg){const box=$(id);box.innerHTML=`<div class="pv">${svg}</div>`;const s=box.querySelector('svg'),vb=s.viewBox.baseVal,r=s.getBoundingClientRect();if(!r.height)return;const k=vb.height/r.height;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;s.querySelectorAll('*').forEach(n=>{if(n.closest('defs'))return;const b=n.getBoundingClientRect();if(!b.width&&!b.height)return;x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom)});if(x1<x0)return;const L=(x0-r.left)*k+vb.x,T=(y0-r.top)*k+vb.y,R=(x1-r.left)*k+vb.x,Bm=(y1-r.top)*k+vb.y,cx=100,hw=Math.max(cx-L,R-cx)+4;s.setAttribute('viewBox',`${(cx-hw).toFixed(1)} ${(T-4).toFixed(1)} ${(2*hw).toFixed(1)} ${(Bm-T+8).toFixed(1)}`);s.removeAttribute('width');s.removeAttribute('height')}
+me.acc='none'; // no extras at this step: skill outfits dress the bear later (Dec 13)
 const BASE_OUTFIT='plain'; // a bare bear: no clothes until a skill unlocks an outfit
 function renderDress(){
   fitPrev('preview',pic(meP({outfit:BASE_OUTFIT}),210));
   optRow('oFace','face',B.FACES,o=>zoom(ava(meP({outfit:BASE_OUTFIT,face:o,acc:'none'}),60),'50 70 100 100'));
   optRow('oColor','color',B.COLORS,o=>`<span class="sw" style="background:${B.BODY[o][0]}"></span>`);
-  optRow('oAcc','acc',B.ACCS,o=>o==='none'?'<span style="font:900 12px Nunito,system-ui,sans-serif;color:var(--grey);align-self:center">None</span>':zoom(ava(meP({outfit:BASE_OUTFIT,acc:o}),60),'-5 25 210 210'));
 }
 document.querySelector('#d2').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;me[b.dataset.k]=b.dataset.v;store.set('me',me);renderDress()});
 $('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14);store.set('me',me);show('d3')};
