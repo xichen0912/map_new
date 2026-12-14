@@ -268,6 +268,22 @@ h1{font-size:30px;margin:0 0 10px}
 #d2 .opt{margin-bottom:10px}
 #d2 .nick{margin:4px 0 16px}
 #d2 .btn{margin-top:0}
+/* What can you share: bear fills the middle, skills sit low; Wi-Fi presence card replaces the plain time button (Dec 13) */
+#d3 .kwrap{flex:1;position:relative;display:flex;flex-direction:column;min-height:150px;margin:4px 0 14px}
+#d3 .kwrap .preview{flex:1;height:auto;margin:0}
+#d3 .kwrap .preview .pv{height:80%}
+#d3 .kwrap .unl{position:absolute;top:12px;left:12px;margin:0}
+.wifi{border:3px solid var(--ink);border-radius:16px;background:#fff;margin:0 0 10px;overflow:hidden}
+.wtop{display:flex;gap:12px;align-items:center;padding:10px 14px}
+.wtop b{display:block;font-size:16px;font-weight:900;line-height:1.2}
+.wtop span:not(.wic){display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--grey);margin-top:2px}
+.wic{flex:none;width:38px;height:38px;border-radius:50%;background:var(--meadow);border:2px solid var(--ink);display:grid;place-items:center;color:var(--ink);position:relative}
+.wic svg{width:22px;height:22px}
+.wic::after{content:"";position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#3a9a4a;border:2px solid #fff}
+.wifi .stay,.cta .wifi .stay{margin:0;border:0;border-top:2px dashed var(--grey-30);border-radius:0;padding:9px 14px;font-size:15px;min-height:44px}
+.wifi .stay u{font-size:14px}
+.wtop{padding:8px 12px}.wic{width:34px;height:34px}.wic svg{width:20px;height:20px}
+@media (max-height:700px){#d3 .kwrap{min-height:110px;margin-bottom:10px}#d3 .grid3{margin-bottom:8px}#d3 .tile{min-height:84px;padding:8px 4px 6px;gap:4px}#d3 .addbtn{min-height:44px;padding:8px 14px;font-size:16px}#d3 .chips{margin-bottom:6px}.wtop span:not(.wic){display:none}.wifi .stay{min-height:38px;padding:6px 12px}}
 .rules{gap:8px}
 .rule{font-size:15px}
 .rule i{width:32px;height:32px;font-size:15px}
@@ -321,13 +337,16 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="tut"><span class="dots" data-step="3"></span><span></span></div>
     <h1>What can you share?</h1>
     <p class="lead">Your bear wears your skill.</p>
-    <div class="preview kit" id="kitPrev"></div><div class="unl" id="unl" aria-live="polite"></div>
+    <div class="kwrap"><div class="preview kit" id="kitPrev"></div><div class="unl" id="unl" aria-live="polite"></div></div>
     <div class="grid3" id="tiles"></div>
     <div class="chips" id="chips"></div>
     <p class="small" style="margin-top:0">Pick or add as many as you like. No contribution is too small!</p>
-    <div class="spacer"></div>
     <div class="cta">
-    <button class="stay" type="button" id="stay" aria-label="Change how long you’re around"><span id="stayTxt"></span><u>Edit</u></button>
+    <div class="wifi">
+      <div class="wtop"><span class="wic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.8 12.4a9.3 9.3 0 0 1 12.4 0M9.1 15.7a4.6 4.6 0 0 1 5.8 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg></span>
+        <div><b>You’re on Berkeley Wi-Fi</b><span>We can tell you’re in Wurster. Leave and your bear heads home, no check-out.</span></div></div>
+      <button class="stay" type="button" id="stay" aria-label="Change roughly how long you’re around"><span id="stayTxt"></span><u>Edit</u></button>
+    </div>
     <button class="btn" type="button" id="putMe" disabled>Put me on the wall</button>
     </div>
   </section>
@@ -455,7 +474,7 @@ $('toD3').onclick=()=>{const n=$('nick').value.trim();me.n=(n||me.n).slice(0,14)
 /* D3 */
 const STAYS=[30,60,90,120,180,240];
 const stayLab=m=>m<60?m+' min':(m%60?(m/60).toFixed(1):m/60)+' hr';
-function renderStay(){if(!STAYS.includes(me.stay))me.stay=60;$('stayTxt').textContent='Available until '+hhmm(Date.now()+me.stay*60e3)}
+function renderStay(){if(!STAYS.includes(me.stay))me.stay=60;$('stayTxt').textContent='Around until about '+hhmm(Date.now()+me.stay*60e3)}
 $('stay').onclick=()=>openStay(false);
 function renderTiles(){renderStay();
   $('tiles').innerHTML=TILES.map(t=>`<button class="tile" type="button" data-k="${t.id}" aria-pressed="${me.k.includes(t.id)}"><span class="chk"></span><svg viewBox="-15 -15 30 30" aria-hidden="true">${t.ic}</svg><span>${t.label}</span></button>`).join('');
