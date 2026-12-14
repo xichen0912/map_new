@@ -447,7 +447,7 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="What do you need? e.g. flat tire" autocomplete="off" aria-label="Search for help"><button type="button" id="qx" aria-label="Clear" hidden>×</button></div>
     <div class="sec first" id="cedHd"><span>Free to use in Wurster</span><span></span></div>
     <div class="ced" id="ced"></div>
-    <div class="sec" id="forYouHd" hidden><span>For you</span><span></span></div>
+    <div class="sec" id="forYouHd" hidden><span>Requests</span><span></span></div>
     <div id="inbox"></div>
     <div id="outbox"></div>
     <div class="sec"><span>You</span><span id="untilTxt"></span></div>
@@ -690,8 +690,14 @@ const sb=(lab,data,ghost)=>`<button class="sbtn${ghost?' ghost':''}" type="butto
 const card=(k,body)=>`<div class="req in"><div class="k">${k}</div>${body}</div>`;
 /* the sample neighbour who needs a hand: a normal incoming request that lives only on this phone */
 const LILY='pip';
-function seedLily(){if(store.get('lilyDone')||incoming[LILY])return;const t=Date.now();
-  incoming[LILY]=store.get('lily')||{demo:1,id:'lily'+(me.id||'').slice(0,6)+t.toString(36),from:{n:'Lily',k:['fixit'],bear:{a:'hardhat',c:'cream',f:'smile'}},kind:'bike',note:'Flat tire in the Wurster lobby',status:'pending',by:'from',at:t,ts:t}}
+/* Lily asks for something you actually said you can do, so the sample is really for you */
+const LILY_ASK={bike:'Flat tire in the Wurster lobby',firstaid:'Cut my hand in the Fab Shop, need a bandage',tools:'Need a screwdriver for 5 minutes',electronics:'Laptop won’t charge before my crit',asl:'Meeting a Deaf visitor, could use a hand',epipen:'Bee sting, I’m allergic and forgot my EpiPen'};
+/* how a request reads, by skill (‘Lily needs a bike fix’, not ‘help with Fix a bike’) */
+const NEED={bike:'a bike fix',firstaid:'first aid',tools:'to borrow a tool',electronics:'a tech fix',asl:'someone who knows ASL',epipen:'an EpiPen',charger:'a charger',umbrella:'an umbrella'};
+const lilyKind=()=>me.k.find(k=>LILY_ASK[k])||'bike';
+function seedLily(){if(store.get('lilyDone'))return;const t=Date.now(),k=lilyKind();
+  if(!incoming[LILY])incoming[LILY]=store.get('lily')||{demo:1,id:'lily'+(me.id||'').slice(0,6)+t.toString(36),from:{n:'Lily',k:['fixit'],bear:{a:'hardhat',c:'cream',f:'smile'}},kind:k,note:LILY_ASK[k],status:'pending',by:'from',at:t,ts:t};
+  const l=incoming[LILY];if(l&&l.demo&&l.status==='pending'&&l.by==='from'&&l.kind!==k){l.kind=k;l.note=LILY_ASK[k];l.urgent=URGENT.includes(k);store.set('lily',l)}}
 function renderHub(){
   const now=Date.now();seedLily();
   /* the sample request never goes stale: if its time passed unanswered, she asks again for now */
@@ -702,7 +708,7 @@ function renderHub(){
     if(r.status==='cancelled')return card(cancelTitle(nm,r),whoRow(r.from,`${what}, cancelled`)+acts(sb('OK',`data-ok-in="${fid}"`,1)));
     /* an ask whose time has passed is gone: nothing left to act on */
     if(r.status==='pending'&&r.by===ROLE_OUT&&stale(r))return '';
-    if(r.status==='pending'&&r.by===ROLE_OUT)return card(r.demo?'Someone needs a hand':'Request for you',whoRow(r.from,`${nm} needs help with ${what}`)+(r.note?`<div class="note">“${esc(r.note)}”</div>`:'')
+    if(r.status==='pending'&&r.by===ROLE_OUT)return card(r.demo?(me.k.includes(r.kind)?'Matches your skills':'Someone needs a hand'):'Asked you',whoRow(r.from,`${nm} needs ${NEED[r.kind]||'help with '+what}`)+(r.note?`<div class="note">“${esc(r.note)}”</div>`:'')
       +meetBox(r)+acts(sb('Pick a place',`data-reply="${fid}"`),sb('Can’t help',`data-cancel-in="${fid}"`,1)));
     if(r.status==='pending')return card(`Waiting for ${nm}`,whoRow(r.from,`You suggested ${whenTxt(r.at)}`)+meetBox(r)+acts(sb('Cancel',`data-cancel-in="${fid}"`,1)));
     /* confirmed / on the way */
