@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Built from Figma "Berkeley Looks Out — Onboarding Reel", page Demo — Live, frames D1–D6 */
-:root{--pvh:clamp(140px,24svh,240px);--ink:#141414;--paper:#f5f3ee;--grey:#6e6b66;--grey-30:#beb9af;--blue:#003262;--gold:#fdb515;--gold-soft:#fff3d1;--meadow:#e3edd6;--leaf:#6f9f6a}
+:root{--pvh:clamp(150px,calc(100svh - 640px),360px);--ink:#141414;--paper:#f5f3ee;--grey:#6e6b66;--grey-30:#beb9af;--blue:#003262;--gold:#fdb515;--gold-soft:#fff3d1;--meadow:#e3edd6;--leaf:#6f9f6a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:#dcd8cf}
 body{font:700 16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
@@ -324,7 +324,8 @@ h1{font-size:30px;margin:0 0 10px}
 .whint{margin:14px 4px auto;font-size:14px;font-weight:700;color:rgba(245,243,238,.7);text-align:center}
 @media (orientation:landscape){.wallv{padding:10px}.whd{position:absolute;top:14px;right:14px;z-index:2;margin:0}.whd>div{display:none}.wbox{flex:1;border-radius:10px;margin:0;overflow:hidden}.whint{display:none}}
 /* Make your bear: the bear is the hero, filling the middle; choices sit low, right above Next (Dec 13) */
-#d2 .preview{flex:1;height:auto;min-height:220px;margin:4px 0 16px}
+#d2 .preview{flex:none;height:var(--pvh);min-height:0;margin:4px 0 16px}
+#d2 .opt:has(#oFace){margin-top:auto}
 #d2 .preview .pv{position:absolute;inset:9% 6%;height:auto}#d2 .preview .pv svg{width:100%;height:100%}
 #d2 .optrow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:visible;padding:0}
 #d2 .ob{width:auto;height:auto;aspect-ratio:1}
@@ -332,7 +333,7 @@ h1{font-size:30px;margin:0 0 10px}
 #d2 .nick{margin:4px 0 16px}
 #d2 .btn{margin-top:0}
 /* What can you share: bear fills the middle, skills sit low; Wi-Fi presence card replaces the plain time button (Dec 13) */
-#d3 .kwrap{flex:1 0 var(--pvh);height:auto;max-height:360px;position:relative;display:flex;flex-direction:column;min-height:0;margin:4px 0 14px}
+#d3 .kwrap{flex:none;height:var(--pvh);position:relative;display:flex;flex-direction:column;min-height:0;margin:4px 0 14px}
 #d3 .kwrap .preview{flex:1;height:auto;margin:0}
 #d3 .kwrap .preview .pv{position:absolute;inset:10% 6%;height:auto}#d3 .kwrap .preview .pv svg{width:100%;height:100%}
 #d3 .kwrap .unl{position:absolute;top:12px;left:12px;margin:0}
@@ -346,7 +347,7 @@ h1{font-size:30px;margin:0 0 10px}
 .wifi .stay,.cta .wifi .stay{margin:0;border:0;border-top:2px dashed var(--grey-30);border-radius:0;padding:9px 14px;font-size:15px;min-height:44px}
 .wifi .stay u{font-size:14px}
 .wtop{padding:8px 12px}.wic{width:34px;height:34px}.wic svg{width:20px;height:20px}
-@media (max-height:880px){#d3 .tile{min-height:92px;padding:9px 4px 7px;gap:4px}#d3 .grid3{margin-bottom:8px}#d3 .addbtn{min-height:46px;padding:8px 14px}}
+@media (max-height:880px){:root{--pvh:clamp(150px,calc(100svh - 604px),300px)}#d3 .tile{min-height:92px;padding:9px 4px 7px;gap:4px}#d3 .grid3{margin-bottom:8px}#d3 .addbtn{min-height:46px;padding:8px 14px}}
 @media (max-height:700px){#d3 .kwrap{margin-bottom:10px}#d3 .grid3{margin-bottom:8px}#d3 .tile{min-height:84px;padding:8px 4px 6px;gap:4px}#d3 .addbtn{min-height:44px;padding:8px 14px;font-size:16px}#d3 .chips{margin-bottom:6px}.wtop span:not(.wic){display:none}.wifi .stay{min-height:38px;padding:6px 12px}}
 .rules{gap:8px}
 .rule{font-size:15px}
@@ -442,7 +443,6 @@ h1{font-size:30px;margin:0 0 10px}
     <div class="sec"><span>On the wall</span><span id="nearCount"></span></div>
     <div id="near"></div>
     
-    <button class="link" type="button" id="leave3">Take me off the wall</button>
   </section>
 </main>
 
@@ -705,7 +705,7 @@ function renderHub(){
   $('outbox').innerHTML='';
   /* you */
   const on=onWall();
-  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Around till ~${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Edit</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
+  $('meRow').innerHTML=`<div class="row me"><span class="pic">${ava(meP())}</span><div class="tx"><b>${esc(me.n)}</b><em class="until">${on?`Till about ${hhmm(me.until)} · <button class="link inl" type="button" data-stay>Edit</button>`:'Not on the wall'}</em></div><button class="sbtn ghost" type="button" id="toggleMe">${on?'Take off':'Show me'}</button></div>`;
   /* people on the wall */
   const ids=Object.keys(others).filter(id=>isLive(others[id])).sort((a,b)=>(others[b].ts||0)-(others[a].ts||0));
   $('nearCount').textContent=ids.length?ids.length+(ids.length===1?' bear':' bears'):'';
@@ -867,7 +867,6 @@ $('closeWall').onclick=()=>{$('wallV').hidden=true;$('wFrame').removeAttribute('
 addEventListener('resize',fitWall);
 $('putMe').onclick=()=>{me.until=Date.now()+(me.stay||60)*60e3;me.help=0;store.set('me',me);publish();show('d4')};
 $('toast').onclick=()=>{$('toast').hidden=true;if(!$('toastT').textContent.startsWith('+1'))show('d8')};
-$('leave3').onclick=()=>{leaveWall();show('d1')};
 
 const last0=store.get('screen'),last=last0==='d6'||last0==='d7'?'d8':last0;show(ORDER.includes(last)&&last!=='d1'&&me.until>Date.now()?last:'d1');
 }
