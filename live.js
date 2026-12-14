@@ -25,7 +25,9 @@ window.BLO = (function(){
     return Promise.resolve(fallbackHash(s));
   }
 
-  var clients = [], subs = [];
+  var clients = [], subs = [], taps = [];
+  /* extra listeners by topic prefix (presentation mirror, demo reset); they never reach onMessage/onOther */
+  function on(prefix, fn){ taps.push([prefix, fn]); subscribe(prefix ? prefix.replace(/\/?$/, '/#') : '#'); }
   function subscribe(suffix){ if (subs.indexOf(suffix) < 0) subs.push(suffix); clients.forEach(function(c){ if (c.connected) c.subscribe(ROOT + suffix, {qos:1}); }); }
   function connect(opts){
     opts = opts || {};
@@ -42,10 +44,12 @@ window.BLO = (function(){
       function down(){ if (c._up){ c._up = false; up--; status(); } }
       c.on('close', down); c.on('offline', down); c.on('error', function(){});
       c.on('message', function(topic, buf){
-        if (!opts.onMessage) return;
         var data = null;
         try { data = JSON.parse(buf.toString() || 'null'); } catch(e){ return; }
         var rel = topic.slice(ROOT.length);
+        taps.forEach(function(t){ if (rel.indexOf(t[0]) === 0) t[1](rel, data); });
+        if (rel.indexOf('mirror/') === 0 || rel.indexOf('ctl/') === 0) return;
+        if (!opts.onMessage) return;
         if (rel.indexOf('p/') === 0) opts.onMessage(rel.slice(2), data, rel);
         else if (opts.onOther) opts.onOther(rel, data);
       });
@@ -59,7 +63,12 @@ window.BLO = (function(){
     clients.forEach(function(c){ c.publish(ROOT + suffix, payload, {retain:true, qos:1}); });
   }
   function publish(id, obj){ send('p/' + id, obj); }
-  return {ROOM:ROOM, ROOT:ROOT, BASE:BASE, KINDS:KINDS, SPOTS:SPOTS, label:label, uidFor:uidFor, connect:connect, publish:publish, send:send, subscribe:subscribe};
+  /* fast, fire-and-forget (used by the presentation mirror); retain keeps the latest for late joiners */
+  function pub(suffix, obj, retain){
+    var payload = obj == null ? '' : JSON.stringify(obj);
+    clients.forEach(function(c){ if (c.connected) c.publish(ROOT + suffix, payload, {retain:!!retain, qos:0}); });
+  }
+  return {ROOM:ROOM, ROOT:ROOT, BASE:BASE, KINDS:KINDS, SPOTS:SPOTS, label:label, uidFor:uidFor, connect:connect, publish:publish, send:send, pub:pub, on:on, subscribe:subscribe};
 })();
 
 /* pixel icons shared by the phone and the wall */

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berkeley Looks Out · phone mirror</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style id="mstyle">
+/* view only: what the phone shows, live. Opened by present.html as mirror.html?room=demo&as=A */
+html,body{pointer-events:none!important;scrollbar-width:none}
+::-webkit-scrollbar{display:none}
+[data-mfocus]{outline:3px solid #fdb515!important;outline-offset:2px}
+.mlayer{position:fixed;inset:0;pointer-events:none;z-index:2147483647}
+.mtap{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(253,181,21,.45);border:3px solid #fdb515;animation:mtap .7s ease-out forwards}
+@keyframes mtap{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.mwait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:#f5f3ee;color:#6e6b66;font:800 22px/1.4 Nunito,system-ui,sans-serif;z-index:2147483646}
+.mwait[hidden]{display:none}
+</style>
+</head>
+<body>
+<script src="vendor/mqtt.min.js"></script>
+<script src="live.js"></script>
+<script src="vendor/morphdom.min.js"></script>
+<script>
+(function(){
+  const qs=new URLSearchParams(location.search);
+  const AS=(qs.get('as')||'A').replace(/[^a-z0-9]/gi,'').slice(0,4).toUpperCase();
+  const layer=document.createElement('div');layer.className='mlayer';
+  const wait=document.createElement('div');wait.className='mwait';wait.innerHTML='Waiting for phone '+AS+'…';
+  document.documentElement.append(layer,wait);   // outside <body>, so the morph never touches them
+
+  /* take the phone page's own styles, so the copy looks exactly the same */
+  const ready=fetch('demo.html',{cache:'no-cache'}).then(r=>r.text()).then(t=>{
+    const d=new DOMParser().parseFromString(t,'text/html'),ms=document.getElementById('mstyle');
+    d.head.querySelectorAll('style').forEach(n=>document.head.insertBefore(document.importNode(n,true),ms));
+  }).catch(()=>{});
+
+  let lastSeq=-1,lastTs=0,pending=null,busy=false;
+  function apply(st){
+    if(!st||!st.html)return;
+    document.documentElement.className=(st.cls||'')+' mirror';
+    document.body.className=st.bcls||'';
+    morphdom(document.body,'<body>'+st.html+'</body>',{childrenOnly:true});
+    scrollTo(st.sx||0,st.sy||0);
+    document.querySelectorAll('[data-msy],[data-msx]').forEach(el=>{el.scrollTop=+el.dataset.msy||0;el.scrollLeft=+el.dataset.msx||0});
+    wait.hidden=true;
+    tell(st);
+  }
+  function tell(st){try{parent.postMessage({blo:'mirror',as:AS,w:st.w,h:st.h,scr:st.scr,ts:Date.now()},'*')}catch(e){}}
+  /* the phone sends the page gzipped (st.z, base64) when it can */
+  function unzip(st){
+    if(!st||!st.z)return Promise.resolve(st);
+    const bin=atob(st.z),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(h=>{st.html=h;delete st.z;return st});
+  }
+  function take(st){
+    if(!st){wait.hidden=false;lastSeq=-1;try{parent.postMessage({blo:'mirror',as:AS,gone:1},'*')}catch(e){}return}
+    /* both brokers deliver each message: keep only newer ones (a reloaded phone starts its count again) */
+    if(st.seq<=lastSeq&&st.ts<=lastTs)return;
+    lastSeq=st.seq;lastTs=st.ts;
+    pending=st;if(busy)return;busy=true;
+    requestAnimationFrame(()=>{busy=false;const s=pending;pending=null;apply(s)});
+  }
+  function tap(p){if(!p)return;const r=document.createElement('i');r.className='mtap';r.style.left=p.x+'px';r.style.top=p.y+'px';layer.append(r);setTimeout(()=>r.remove(),800)}
+
+  ready.then(()=>{
+    BLO.on('mirror/'+AS+'/',(rel,d)=>{if(rel.endsWith('/s')){if(d&&d.z){const s0=d.seq,t0=d.ts;if(s0<=lastSeq&&t0<=lastTs)return;unzip(d).then(take).catch(()=>{})}else take(d)}else if(rel.endsWith('/t'))tap(d)});
+    BLO.connect({subscribe:false});
+  });
+})();
+</script>
+</body>
+</html>
