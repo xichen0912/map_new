@@ -28,10 +28,6 @@ body{font:700 16px/1.35 Nunito,system-ui,sans-serif;color:#fff}
 .brand{display:flex;align-items:baseline;gap:16px}
 .brand b{font-weight:900;font-size:30px;letter-spacing:-.01em}
 .brand span{font-weight:800;font-size:18px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
-.stat{margin-left:auto;display:flex;gap:10px}
-.chip{display:flex;align-items:center;gap:8px;padding:8px 14px;border:1.5px solid var(--line);border-radius:99px;font-size:15px;color:var(--dim)}
-.chip i{width:10px;height:10px;border-radius:50%;background:#5a6675}
-.chip.on{color:#fff}.chip.on i{background:#4cd17a;box-shadow:0 0 0 4px rgba(76,209,122,.18)}
 
 /* labels */
 .lab{position:absolute;font-weight:900;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
@@ -40,9 +36,6 @@ body{font:700 16px/1.35 Nunito,system-ui,sans-serif;color:#fff}
 /* the wall */
 .wall{position:absolute;left:56px;top:176px;width:1152px;height:648px;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 2px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.45)}
 .wall iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform:scale(.9);transform-origin:0 0}
-.note{position:absolute;left:56px;top:846px;width:1152px;display:flex;gap:14px;align-items:flex-start;font-size:20px;color:var(--dim)}
-.note svg{flex:none;margin-top:3px}
-.note b{color:#fff;font-weight:900}
 
 /* phones */
 .phones{position:absolute;left:1256px;top:140px;width:608px;height:690px;display:flex;justify-content:space-between}
@@ -85,13 +78,10 @@ body.mouse .ctl{opacity:1}
 <div class="stage" id="stage">
   <div class="top">
     <div class="brand"><b>Berkeley Looks Out</b><span>Live demo</span></div>
-    <div class="stat"><span class="chip" id="cW"><i></i>Wall</span><span class="chip" id="cA"><i></i>Phone A</span><span class="chip" id="cB"><i></i>Phone B</span></div>
   </div>
 
-  <div class="lab" style="left:56px;top:124px">The wall<small>What everyone in Wurster sees</small></div>
+  <div class="lab" style="left:56px;top:140px">The wall</div>
   <div class="wall"><iframe id="wallF" title="The wall, live" tabindex="-1"></iframe></div>
-  <div class="note"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#fdb515" stroke-width="2.4"/><path d="M12 11v6M12 7.2v.1" stroke="#fdb515" stroke-width="2.6" stroke-linecap="round"/></svg>
-    <span>The wall shows <b>what people can share</b>, never who helps whom. <b>The connection stays on the two phones.</b></span></div>
 
   <div class="phones">
     <div class="ph wait" id="pA"><div class="lab">Phone A<small id="capA"></small></div>
@@ -165,9 +155,7 @@ addEventListener('message',e=>{const m=e.data;if(!m||m.blo!=='mirror'||!PH[m.as]
 
 /* live status */
 setInterval(()=>{const now=Date.now();
-  ['A','B'].forEach(as=>{const live=PH[as].ts&&now-PH[as].ts<12000;$('c'+as).classList.toggle('on',!!live);$('p'+as).classList.toggle('stale',!!PH[as].ts&&!live)});
-  let w=false;try{const d=$('wallF').contentDocument,ld=d&&d.getElementById('liveDot');w=!!ld&&!ld.classList.contains('off')}catch(e){}
-  $('cW').classList.toggle('on',w)},1000);
+  ['A','B'].forEach(as=>{const live=PH[as].ts&&now-PH[as].ts<12000;$('p'+as).classList.toggle('stale',!!PH[as].ts&&!live)});},1000);
 
 /* controls */
 function toast(t,ms=2600){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{$('toast').hidden=true},ms)}
