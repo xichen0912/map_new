@@ -224,6 +224,9 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .sheet #kChips{display:flex!important;flex-wrap:wrap;gap:8px}
 .sheet #kChips .chip{flex:0 0 auto;max-width:100%;display:inline-flex;align-items:center;gap:7px;width:auto;white-space:nowrap;padding:10px 14px;min-height:48px;font-size:16px}
 .sheet #kChips .chip svg{width:20px;height:20px;flex:none}
+.sheet #kChips .ownlab{flex:0 0 100%;margin:6px 0 0;font-size:13px;font-weight:800;color:var(--grey)}
+.sheet #kChips .chip.own{min-height:40px;padding:6px 12px;font-size:14px;font-weight:800;border-width:2px;border-style:dashed;color:var(--grey)}
+.sheet #kChips .chip.own[aria-pressed=true]{border-style:solid;color:var(--ink)}
 .sheet .avail{margin:-4px 0 10px;font-size:14px;font-weight:800;color:var(--grey)}
 .sheet .lrow + .for{margin:0 0 14px}
 .ced{grid-template-columns:repeat(4,1fr)!important;gap:8px}
@@ -718,11 +721,13 @@ const timeChips=(id,list,sel)=>`<div class="chips times" id="${id}">${list.map((
 const sheetHd=t=>`<div class="hd"><h2 id="s2T">${t}</h2><button class="x" type="button" data-x aria-label="Close">×</button></div>`;
 /* asker: what and when */
 const availTxt=(nm,until)=>until?`${nm} is around until ${hhmm(until)}`:`${nm} didn’t set an end time, so ask for now`;
-function openAsk(id,d){if(!d||!isLive(d))return;let kind=d.k[0];const S=slots(d.until);let at=0;
+/* preset skills (with an icon) vs. what people wrote themselves */
+const isPre=k=>k!=='other'&&!!((ALL.find(s=>s.id===k)||{}).label||LABEL[k]);
+function openAsk(id,d){if(!d||!isLive(d))return;const pre=d.k.filter(isPre),own=d.k.filter(k=>!isPre(k));let kind=(pre[0]||own[0]);const S=slots(d.until);let at=0;
   const one=d.k.length===1,nm=esc(d.n||'them');
   openSheet2(sheetHd(`Ask ${nm} for help`)+`
     <div class="lrow"><label class="f">Here’s how ${nm} can help</label>${one?'':'<span>Pick one</span>'}</div>
-    ${one?`<p class="for">${skIcon(kind)}${esc(skLabel(kind,d))}</p>`:`<div class="chips times" id="kChips">${d.k.map((k,i)=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${i===0}">${skIcon(k)}${esc(skLabel(k,d))}</button>`).join('')}</div>`}
+    ${one?`<p class="for">${skIcon(kind)}${esc(skLabel(kind,d))}</p>`:`<div class="chips times" id="kChips">${pre.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k===kind}">${skIcon(k)}${esc(skLabel(k,d))}</button>`).join('')}${own.length?`<p class="ownlab">${pre.length?'Also, in their own words':'In their own words'}</p>${own.map(k=>`<button class="chip own" type="button" data-k="${k}" aria-pressed="${k===kind}">${esc(skLabel(k,d))}</button>`).join('')}`:''}</div>`}
     <button type="button" class="urgtog" id="urgTog" aria-pressed="false"><span class="box"></span><span><b>It’s urgent</b><small>Goes to the top of their list</small></span></button>
     <button type="button" class="tip" id="askHint" hidden></button>
     <div class="lrow"><label class="f">When can you meet?</label></div><p class="avail">${availTxt(nm,d.until)}</p>${timeChips('tChips',S,0)}
