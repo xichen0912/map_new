@@ -525,10 +525,13 @@ function toBear(id,d){const b=d.bear||{},O=window.BEAR.OPTIONS;
 function realPeople(){const shown=[],quiet=[];for(const [id,d] of Object.entries(msgs)){if(!isLive(d))continue;(d.show?shown:quiet).push(toBear(id,d))}return {shown,quiet}}
 function recast(newId){
   const {shown,quiet}=realPeople();
-  for(const id of Object.keys(slotOf))if(!shown.find(p=>p.id===id))delete slotOf[id];
+  /* the wall has SLOTS.length places. When more people are on, the newest ones get the places
+     (before, a full wall silently left newcomers out — they joined but never appeared) */
+  const onWall=[...shown].sort((a,b)=>(msgs[b.id].ts||0)-(msgs[a.id].ts||0)).slice(0,SLOTS.length);
+  for(const id of Object.keys(slotOf))if(!onWall.find(p=>p.id===id))delete slotOf[id];
   const used=new Set(Object.values(slotOf));
-  shown.sort((a,b)=>(msgs[a.id].ts||0)-(msgs[b.id].ts||0));
-  const placed=[];for(const p of shown){if(slotOf[p.id]==null){const free=SLOTS.findIndex((_,i)=>!used.has(i));if(free<0)continue;slotOf[p.id]=free;used.add(free)}placed.push({...p,slot:slotOf[p.id],...SLOTS[slotOf[p.id]]})}
+  onWall.sort((a,b)=>(msgs[a.id].ts||0)-(msgs[b.id].ts||0));
+  const placed=[];for(const p of onWall){if(slotOf[p.id]==null){const free=SLOTS.findIndex((_,i)=>!used.has(i));if(free<0)continue;slotOf[p.id]=free;used.add(free)}placed.push({...p,slot:slotOf[p.id],...SLOTS[slotOf[p.id]]})}
   const samples=(DEMO||!placed.length)?SAMPLE.filter(s=>!placed.some(p=>p.slot===SAMPLE.indexOf(s))).map((s,i)=>({...s,slot:SAMPLE.indexOf(s)})):[];
   PEOPLE=[...placed,...samples,OEM];
   const helper=helperId();
