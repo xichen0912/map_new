@@ -6,6 +6,11 @@ window.BLO = (function(){
   var qs = new URLSearchParams(location.search);
   var ROOM = (qs.get('room') || 'jacobs-hall').replace(/[^a-z0-9_-]/gi, '').toLowerCase() || 'jacobs-hall';
   var BROKERS = (qs.get('broker') || 'wss://broker.hivemq.com:8884/mqtt,wss://test.mosquitto.org:8081/mqtt').split(',');
+  /* ?offline=1 → no broker at all: pages open in the same browser talk to each other directly
+     (BroadcastChannel), and "retained" messages are kept in this browser's localStorage.
+     Used by present.html?drive=1&offline=1, where the wall and both phones run on one computer. */
+  var OFFLINE = qs.has('offline') && 'BroadcastChannel' in window;
+  if (OFFLINE) BROKERS = ['local'];
   var ROOT = 'berkeleylooksout/v1/' + ROOM + '/';
   var BASE = ROOT + 'p/';
   /* meeting places offered when someone accepts a request — edit freely */
@@ -25,6 +30,39 @@ window.BLO = (function(){
     return Promise.resolve(fallbackHash(s));
   }
 
+  /* the offline stand-in for an MQTT client: same calls (connect, subscribe, publish, on) */
+  function matches(filter, topic){
+    var f = filter.split('/'), t = topic.split('/');
+    for (var i = 0; i < f.length; i++){
+      if (f[i] === '#') return true;
+      if (i >= t.length) return false;
+      if (f[i] !== '+' && f[i] !== t[i]) return false;
+    }
+    return f.length === t.length;
+  }
+  var STORE = 'blo-offline-retained';
+  function readStore(){ try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e){ return {}; } }
+  function localClient(){
+    var handlers = {}, filters = [], bc = new BroadcastChannel('blo-offline');
+    var c = {connected:false,
+      on:function(ev, fn){ (handlers[ev] = handlers[ev] || []).push(fn); return c; },
+      subscribe:function(filter){
+        if (filters.indexOf(filter) < 0) filters.push(filter);
+        var st = readStore();
+        Object.keys(st).forEach(function(topic){ if (matches(filter, topic)) setTimeout(function(){ emit('message', topic, st[topic]); }, 0); });
+      },
+      publish:function(topic, payload, opts){
+        if (opts && opts.retain){ var st = readStore(); if (payload === '') delete st[topic]; else st[topic] = payload; try { localStorage.setItem(STORE, JSON.stringify(st)); } catch(e){} }
+        bc.postMessage({topic:topic, payload:payload});
+        setTimeout(function(){ deliver(topic, payload); }, 0);   // like MQTT, you also hear your own messages
+      }};
+    function emit(ev){ var a = Array.prototype.slice.call(arguments, 1); (handlers[ev] || []).forEach(function(fn){ fn.apply(null, a); }); }
+    function deliver(topic, payload){ if (filters.some(function(f){ return matches(f, topic); })) emit('message', topic, payload); }
+    bc.onmessage = function(e){ if (e.data) deliver(e.data.topic, e.data.payload); };
+    setTimeout(function(){ c.connected = true; emit('connect'); }, 0);
+    return c;
+  }
+
   var clients = [], subs = [], taps = [];
   /* extra listeners by topic prefix (presentation mirror, demo reset); they never reach onMessage/onOther */
   function on(prefix, fn){ taps.push([prefix, fn]); subscribe(prefix ? prefix.replace(/\/?$/, '/#') : '#'); }
@@ -34,7 +72,7 @@ window.BLO = (function(){
     var up = 0;
     function status(){ opts.onStatus && opts.onStatus(up, clients.length); }
     clients = BROKERS.map(function(url){
-      var c = mqtt.connect(url, {clientId:'blo-' + Math.random().toString(16).slice(2,10), reconnectPeriod:3000, connectTimeout:8000, clean:true, keepalive:30});
+      var c = OFFLINE ? localClient() : mqtt.connect(url, {clientId:'blo-' + Math.random().toString(16).slice(2,10), reconnectPeriod:3000, connectTimeout:8000, clean:true, keepalive:30});
       c._up = false;
       c.on('connect', function(){
         if (!c._up){ c._up = true; up++; status(); }

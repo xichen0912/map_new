@@ -488,7 +488,9 @@ h1{font-size:30px;margin:0 0 10px}
 {
 const $=id=>document.getElementById(id);
 const B=window.BEAR;
-const store={get:k=>{try{return JSON.parse(localStorage.getItem('blo-demo2-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('blo-demo2-'+k,JSON.stringify(v))}catch(e){}}};
+/* demo phones (?as=A / B) keep their own data, so two of them can run side by side in one browser (present.html?drive=1) */
+const NS='blo-demo2-'+(()=>{const a=(new URLSearchParams(location.search).get('as')||'').replace(/[^a-z0-9]/gi,'').slice(0,4).toUpperCase();return a?a+'-':''})();
+const store={get:k=>{try{return JSON.parse(localStorage.getItem(NS+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}}};
 const NICKS=['Maya','Jordan','Alex','Sam','Priya','Leo','Emma','Daniel','Chloe','Ethan','Sofia','Kevin','Grace','Ryan','Nina','Marcus','Olivia','Diego','Hannah','Jason'];
 let me=store.get('me')||{face:'smile',acc:'none',color:'cream',id:'d'+Math.random().toString(36).slice(2,10),n:'',bear:'polar',k:[],own:[],ownOn:[]};
 const myOutfit=()=>me.k.length?B.outfitOf([...me.k].reverse()):'plain';
