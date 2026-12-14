@@ -446,7 +446,7 @@ me.acc='none'; // no extras at this step: skill outfits dress the bear later (De
 const BASE_OUTFIT='plain'; // a bare bear: no clothes until a skill unlocks an outfit
 function renderDress(){
   fitPrev('preview',pic(meP({outfit:BASE_OUTFIT}),210));
-  optRow('oFace','face',B.FACES,o=>zoom(ava(meP({outfit:BASE_OUTFIT,face:o,acc:'none'}),60),'50 70 100 100'));
+  optRow('oFace','face',B.FACES,o=>zoom(ava(meP({outfit:BASE_OUTFIT,face:o,acc:'none'}),60),'38 60 124 124'));
   optRow('oColor','color',B.COLORS,o=>`<span class="sw" style="background:${B.BODY[o][0]}"></span>`);
 }
 document.querySelector('#d2').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;me[b.dataset.k]=b.dataset.v;store.set('me',me);renderDress()});
