@@ -200,7 +200,7 @@ label.f{font-weight:900;font-size:15px;margin:0 0 8px;display:block}
 .acts2{display:grid;gap:10px}.acts2 .btn{margin:0}
 /* the share step can outgrow short screens (iPhone SE, in-app browsers with toolbars, several own skills):
    keep the time + main button pinned to the bottom, content scrolls under it */
-.cta{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;margin:0 -24px calc(-1 * (env(safe-area-inset-bottom) + 24px));padding:12px 24px calc(env(safe-area-inset-bottom) + 20px);background:var(--paper)}
+.cta{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;margin:0 -20px calc(-1 * (env(safe-area-inset-bottom) + 16px));padding:12px 20px calc(env(safe-area-inset-bottom) + 20px);background:var(--paper)}
 .cta::before{content:"";position:absolute;left:0;right:0;top:-18px;height:18px;background:linear-gradient(rgba(245,243,238,0),var(--paper));pointer-events:none}
 .cta .stay{margin:0 0 10px}
 @media (max-height:700px){.app .preview,.app .preview.kit{height:150px}#d3 .unl{top:-148px}}
@@ -325,7 +325,7 @@ h1{font-size:30px;margin:0 0 10px}
 #d2 .nick{margin:4px 0 16px}
 #d2 .btn{margin-top:0}
 /* What can you share: bear fills the middle, skills sit low; Wi-Fi presence card replaces the plain time button (Dec 13) */
-#d3 .kwrap{flex:none;height:var(--pvh);position:relative;display:flex;flex-direction:column;min-height:0;margin:4px 0 14px}
+#d3 .kwrap{flex:1 0 var(--pvh);height:auto;max-height:360px;position:relative;display:flex;flex-direction:column;min-height:0;margin:4px 0 14px}
 #d3 .kwrap .preview{flex:1;height:auto;margin:0}
 #d3 .kwrap .preview .pv{position:absolute;inset:10% 6%;height:auto}#d3 .kwrap .preview .pv svg{width:100%;height:100%}
 #d3 .kwrap .unl{position:absolute;top:12px;left:12px;margin:0}
